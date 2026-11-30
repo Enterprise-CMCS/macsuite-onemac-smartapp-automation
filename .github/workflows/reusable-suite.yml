@@ -50,7 +50,7 @@ jobs:
       cancel-in-progress: false
     env:
       SPA_STATE: ${{ inputs.state }}
-      TEST_ENV: DEV
+      TEST_ENV: QA
       BROWSER: ${{ inputs.browser }}
       HEADLESS: '1'
       SUITE_LANE: ${{ inputs.lane }}
