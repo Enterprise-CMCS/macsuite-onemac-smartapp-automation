@@ -4,17 +4,40 @@
   "state": "GA",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 1,
+  "lastSuffix": 2,
   "latestSubmittedSpaId": null,
   "records": [
     {
       "spaId": "GA-26-0001-QA01",
-      "onemacStatus": "approved",
-      "smartStatus": "approved",
       "reservedAt": "2026-01-01T00:00:00.000Z",
       "submittedAt": "2026-01-01T00:00:00.000Z",
       "underReviewAt": "2026-01-01T00:00:00.000Z",
-      "smartStatusAt": "2026-01-01T00:00:00.000Z"
+      "smartStatusAt": "2026-01-01T00:00:00.000Z",
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "GA-26-0001-QA02",
+      "reservedAt": "2026-11-30T15:11:47.743Z",
+      "submittedAt": "2026-11-30T15:12:04.114Z",
+      "smartStatusAt": "2026-11-30T15:16:50.081Z",
+      "details": {
+        "state": "Georgia",
+        "initialSubmissionDate": "11/30/2026",
+        "proposedEffectiveDate": "December 30, 2026",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-11-30T15:13:46.813Z",
+      "reviewsCompleted": {
+        "srt": "2026-11-30T15:15:49.762Z",
+        "cpoc": "2026-11-30T15:16:24.977Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "disapproved"
     }
   ]
 }
