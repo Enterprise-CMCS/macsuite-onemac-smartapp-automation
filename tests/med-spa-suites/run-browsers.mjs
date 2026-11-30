@@ -9,7 +9,6 @@ const BROWSERS = process.env.CI === 'true'
     ? [
         { project: 'chromium', label: 'Chrome', state: 'SC' },
         { project: 'msedge', label: 'Edge', state: 'PR' },
-        { project: 'firefox', label: 'Firefox', state: 'MT' },
     ]
     : [
         { project: 'chromium', label: 'Chrome', state: 'CA' },

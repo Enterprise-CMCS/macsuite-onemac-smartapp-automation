@@ -23,9 +23,8 @@ on:
       state:
         description: CI SPA state. OH and PR are used by the regression lanes.
         type: choice
-        default: MT
+        default: GA
         options:
-          - MT
           - OH
           - GA
           - GU

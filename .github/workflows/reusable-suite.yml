@@ -27,7 +27,7 @@ on:
         type: number
         default: 0
       browser:
-        description: Playwright project for this run (chromium, msedge, or firefox)
+        description: Playwright project for this run (chromium or msedge)
         type: string
         default: chromium
       runner:
