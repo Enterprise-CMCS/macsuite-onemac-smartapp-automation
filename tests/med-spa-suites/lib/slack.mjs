@@ -67,7 +67,7 @@ const groupBy = (items, keyOf) => {
 };
 
 // One suite per run in CI. The test view can be a multi-file report, so each file is its own block.
-function buildMessage({ suiteCount, suiteNameFor, tests }) {
+function buildMessage({ suiteCount, suiteNameFor, tests, env }) {
     const sections = [];
     const allPassed = tests.every((test) => test.status === 'passed' || test.status === 'skipped');
     sections.push(`${allPassed ? '✅' : '❌'} *Total Med SPA suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}*`);
@@ -78,12 +78,10 @@ function buildMessage({ suiteCount, suiteNameFor, tests }) {
         const summary = STATUS_ORDER.map((status) => `${counts[status]} ${status}`).join(', ');
         const lines = [`${suiteFailed ? '✗' : '✓'} *${suite}*  ${summary}`];
         for (const [browser, browserTests] of groupBy(suiteTests, (test) => test.browser)) {
-            const browserCounts = countStatuses(browserTests);
-            const browserSummary = STATUS_ORDER.filter((status) => browserCounts[status])
-                .map((status) => `${browserCounts[status]} ${status}`)
-                .join(', ');
-            const browserFailed = browserCounts.failed > 0;
-            lines.push(`${INDENT}${browserFailed ? '❌' : '✅'} ${BROWSER_LABELS[browser] ?? browser}: ${browserSummary}`);
+            const browserFailed = browserTests.some((test) => test.status === 'failed');
+            const envPrefix = env ? `Environment: ${env}${INDENT}` : '';
+            const marker = browserFailed ? '❌ ' : '';
+            lines.push(`${INDENT}${marker}${envPrefix}Browser: ${BROWSER_LABELS[browser] ?? browser}`);
         }
         sections.push(lines.join('\n'));
     }
@@ -103,7 +101,7 @@ function buildMessage({ suiteCount, suiteNameFor, tests }) {
     const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID } = process.env;
     if (GITHUB_SERVER_URL && GITHUB_REPOSITORY && GITHUB_RUN_ID) {
         const runUrl = `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`;
-        sections.push(`<${runUrl}|View the run in GitHub Actions>`);
+        sections.push(`View Run: ${runUrl}`);
     }
     return sections.join('\n\n');
 }
@@ -133,7 +131,7 @@ export function sendSlackSummary({ suiteNames, jsonFile }) {
     // prefixed with its suite name (see combineReports), so tests group under that suite instead of one line per step.
     const suiteNameFor = (fileTitle) =>
         suiteNames.length === 1 ? suiteNames[0] : (suiteNames.find((name) => fileTitle.startsWith(`${name}/`)) ?? fileTitle);
-    const text = buildMessage({ suiteCount: suiteNames.length, suiteNameFor, tests });
+    const text = buildMessage({ suiteCount: suiteNames.length, suiteNameFor, tests, env: process.env.TEST_ENV });
     try {
         writeFileSync(curlConfigFile, `url = "${webhookUrl}"\nheader = "Content-Type: application/json"\n`, { mode: 0o600 });
         const send = spawnSync(
