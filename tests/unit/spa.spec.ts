@@ -126,8 +126,8 @@ for (const scenario of ['http-error', 'invalid-response', 'missing-validation'] 
         });
         await spaForm(page);
         await expect(chooseSpaId(page, { ...options, validationTimeout: 500 })).rejects.toThrow();
-        // A validation call that never answers is retried by retyping the ID, then fails with the same ID still in the field.
-        expect(requests).toBe(scenario === 'missing-validation' ? 3 : 1);
+        // A validation call that never answers is retried by retyping the ID, then the form is reloaded and retried once more.
+        expect(requests).toBe(scenario === 'missing-validation' ? 6 : 1);
         await expect(page.getByRole('textbox')).toHaveValue('CA-26-0036');
     });
 }

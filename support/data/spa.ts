@@ -3,6 +3,7 @@ import { ciStates, localStates } from '../config/states';
 
 export const spaStates = [...new Set([...localStates, ...ciStates, 'FL'])] as const;
 const validationTries = 3;
+const validationPageLoads = 2;
 export const duplicateSpaMessage = 'According to our records, this SPA ID already exists. Please check the SPA ID and try entering it again.';
 
 export type SpaOptions = {
@@ -64,7 +65,7 @@ export function spaOptionsFromEnv(): SpaOptions {
         year: String(new Date().getFullYear()).slice(-2),
         startSequence: Number(process.env.SPA_START_SEQUENCE ?? '1'),
         maxAttempts: Number(process.env.SPA_MAX_ATTEMPTS ?? '25'),
-        validationTimeout: 10_000,
+        validationTimeout: 30_000,
     };
     formatSpaId(options.state, options.year, options.startSequence);
     if (!Number.isInteger(options.maxAttempts) || options.maxAttempts < 1 || options.maxAttempts > 100) {
@@ -99,19 +100,23 @@ export async function chooseSpaId(page: Page, options: SpaOptions, reserve?: () 
             }
         };
         let response: Response | undefined;
-        for (let tryNumber = 0; tryNumber < validationTries && !response; tryNumber++) {
-            if (tryNumber > 0) await input.fill('');
-            try {
-                [response] = await Promise.all([
-                    page.waitForResponse(validationAnswer, { timeout: options.validationTimeout }),
-                    input.fill(spaId),
-                ]);
-            } catch (error) {
-                if (!(error instanceof errors.TimeoutError)) throw error;
+        // A backend error can reach the browser as a CORS block with no answer. Reloading the form clears that state; the reserved ID stays the same.
+        for (let pageLoad = 0; pageLoad < validationPageLoads && !response; pageLoad++) {
+            if (pageLoad > 0) await page.reload();
+            for (let tryNumber = 0; tryNumber < validationTries && !response; tryNumber++) {
+                if (tryNumber > 0) await input.fill('');
+                try {
+                    [response] = await Promise.all([
+                        page.waitForResponse(validationAnswer, { timeout: options.validationTimeout }),
+                        input.fill(spaId),
+                    ]);
+                } catch (error) {
+                    if (!(error instanceof errors.TimeoutError)) throw error;
+                }
             }
         }
         if (!response) {
-            throw new Error(`SPA ID validation for ${spaId} did not answer after ${validationTries} tries of ${options.validationTimeout} ms.`);
+            throw new Error(`SPA ID validation for ${spaId} did not answer after ${validationPageLoads} page loads of ${validationTries} tries each (${options.validationTimeout} ms per try).`);
         }
 
         if (!response.ok()) {
