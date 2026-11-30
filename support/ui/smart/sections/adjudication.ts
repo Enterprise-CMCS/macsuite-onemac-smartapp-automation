@@ -26,8 +26,11 @@ export class SmartAdjudication {
             ? grid.getByRole('row').filter({ hasNotText: /Return to Review|Approve|Disapprove|Concur/ }).getByRole('checkbox', { name: /Select Item/ }).first()
             : grid.getByRole('checkbox', { name: new RegExp(`Select Item ${options.rowNumber ?? 1}\\b`) });
         // The row checkbox's label intercepts pointer clicks, so the input is checked with force.
-        await rowCheckbox.check({ force: true });
-        await expect(rowCheckbox).toBeChecked();
+        // The grid can re-render after a click and clear the check, so retry until it sticks.
+        await expect(async () => {
+            if (!(await rowCheckbox.isChecked())) await rowCheckbox.check({ force: true });
+            await expect(rowCheckbox).toBeChecked({ timeout: 2000 });
+        }).toPass({ timeout: 30_000 });
         await grid.getByRole('button', { name: 'Record Decision', exact: true }).click();
 
         const dialog = this.page.getByRole('dialog');
