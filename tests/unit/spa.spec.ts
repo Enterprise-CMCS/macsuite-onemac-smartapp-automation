@@ -7,6 +7,7 @@ import { createSpaRecordStore, selectSpaTarget } from '../../support/data/spa-st
 import { createCompanionLetterStore } from '../../support/data/companion-letter-store';
 import { currentSpaSummary } from '../../support/data/current-spa';
 import { onemacDisplayDate, toSmartDate } from '../../support/data/onemac-dates';
+import { ciStates } from '../../support/config/states';
 
 const options: SpaOptions = {
     state: 'CA', year: '26', startSequence: 36, maxAttempts: 3, validationTimeout: 2000,
@@ -126,8 +127,8 @@ for (const scenario of ['http-error', 'invalid-response', 'missing-validation'] 
         });
         await spaForm(page);
         await expect(chooseSpaId(page, { ...options, validationTimeout: 500 })).rejects.toThrow();
-        // A validation call that never answers is retried by retyping the ID, then fails with the same ID still in the field.
-        expect(requests).toBe(scenario === 'missing-validation' ? 3 : 1);
+        // A validation call that never answers is retried by retyping the ID, then the form is reloaded and retried once more.
+        expect(requests).toBe(scenario === 'missing-validation' ? 6 : 1);
         await expect(page.getByRole('textbox')).toHaveValue('CA-26-0036');
     });
 }
@@ -498,4 +499,11 @@ test('keeps local and CI states separate', () => {
     } finally {
         process.env = original;
     }
+});
+test('the CI state dropdown offers exactly the CI states', async () => {
+    const workflow = await readFile(path.resolve('.github/workflows/playwright.yml'), 'utf8');
+    const dropdown = workflow.match(/\n {6}state:\n[\s\S]*?options:\n((?: {10}- \w+\n?)+)/);
+    expect(dropdown, 'state dropdown not found in playwright.yml').not.toBeNull();
+    const options = [...dropdown![1].matchAll(/- (\w+)/g)].map((m) => m[1]);
+    expect([...options].sort()).toEqual([...ciStates].sort());
 });
