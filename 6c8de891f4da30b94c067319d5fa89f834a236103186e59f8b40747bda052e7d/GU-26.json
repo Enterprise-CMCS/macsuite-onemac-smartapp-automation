@@ -4,17 +4,39 @@
   "state": "GU",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 1,
+  "lastSuffix": 2,
   "latestSubmittedSpaId": null,
   "records": [
     {
       "spaId": "GU-26-0001-QA01",
-      "onemacStatus": "approved",
-      "smartStatus": "approved",
       "reservedAt": "2026-01-01T00:00:00.000Z",
       "submittedAt": "2026-01-01T00:00:00.000Z",
       "underReviewAt": "2026-01-01T00:00:00.000Z",
-      "smartStatusAt": "2026-01-01T00:00:00.000Z"
+      "smartStatusAt": "2026-01-01T00:00:00.000Z",
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "GU-26-0001-QA02",
+      "reservedAt": "2026-11-30T14:25:16.130Z",
+      "submittedAt": "2026-11-30T14:25:28.943Z",
+      "smartStatusAt": "2026-11-30T14:30:06.970Z",
+      "details": {
+        "state": "Guam",
+        "initialSubmissionDate": "11/30/2026",
+        "proposedEffectiveDate": "December 30, 2026",
+        "additionalInformation": "this is a test"
+      },
+      "reviewsCompleted": {
+        "srt": "2026-11-30T14:28:23.151Z",
+        "cpoc": "2026-11-30T14:29:04.654Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
     }
   ]
 }
