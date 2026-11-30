@@ -111,6 +111,11 @@ function buildMessage({ suiteCount, suiteNameFor, tests }) {
 // Sends one plain-text message to the Slack workflow webhook. The URL is kept in a temporary curl config and removed afterward.
 // suiteNames lists the suites in run order. jsonFile is the Playwright JSON report for the run.
 export function sendSlackSummary({ suiteNames, jsonFile }) {
+    // GitHub Actions sets CI=true. Local runs skip Slack even when SLACK_WEBHOOK_URL is in .env.
+    if (process.env.CI !== 'true') {
+        console.warn('\nNot running in CI. Skipping the Slack summary.');
+        return;
+    }
     const webhookUrl = process.env.SLACK_WEBHOOK_URL;
     if (!webhookUrl) {
         console.warn('\nSLACK_WEBHOOK_URL is not set. Skipping the Slack summary.');
