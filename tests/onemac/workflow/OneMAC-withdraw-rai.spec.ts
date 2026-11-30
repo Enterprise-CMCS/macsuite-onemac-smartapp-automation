@@ -55,4 +55,7 @@ test('OneMAC withdraws the formal RAI response for an RAI withdrawal', async ({ 
             contentType: 'image/png',
         });
     });
+    await test.step('Record that the formal RAI response is withdrawn', async () => {
+        await store.markRaiWithdrawn(spaId);
+    });
 });

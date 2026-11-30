@@ -322,6 +322,12 @@ export function createSpaRecordStore(
         }),
         // Called after SMART shows Pending - Second Clock for the RAI response. The SPA moves from Pending RAI.
         markPendingSecondClock: (spaId: string) => update((data) => moveSmartStatus(data, spaId, 'pending_rai', 'pending_second_clock')),
+        // Called after OneMAC withdraws the formal RAI response. The SPA returns to Pending RAI so it can be answered again.
+        markRaiWithdrawn: (spaId: string) => update((data) => {
+            moveSmartStatus(data, spaId, 'pending_second_clock', 'pending_rai');
+            const record = findRecord(data, spaId);
+            if (record) delete record.formalRaiResponseDate;
+        }),
         // Called when SRT or CPOC finishes the second clock review. Once both finish, the SPA moves to Pending - Concurrence.
         markRaiReviewCompleted: (spaId: string, role: ReviewRole) => update((data) => {
             const record = findRecord(data, spaId);

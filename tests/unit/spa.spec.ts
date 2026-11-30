@@ -371,6 +371,20 @@ test('a Second Clock split is tracked per role, so SRT and CPOC each finish the 
     expect((await store.latestSecondClockWorkflow('cpoc')).map((record) => record.spaId)).toEqual([parentId, splitId]);
 });
 
+test('a withdrawn formal RAI response returns the SPA to Pending RAI so it can be answered again', async () => {
+    const store = createSpaRecordStore(environment, seed, directory);
+    const spaId = await store.reserve();
+    await store.markSubmitted(spaId);
+    await store.markPendingFirstClock(spaId);
+    await store.markPendingRai(spaId, { issuedDate: '01/02/2027', expiresDate: '03/02/2027' });
+    await store.markFormalRaiResponse(spaId, '01/05/2027');
+    await store.markPendingSecondClock(spaId);
+    await store.markRaiWithdrawn(spaId);
+    expect(await store.find(spaId)).toMatchObject({ smartStatus: 'pending_rai' });
+    expect(await store.find(spaId)).not.toHaveProperty('formalRaiResponseDate');
+    expect((await store.latestPendingRai()).spaId).toBe(spaId);
+});
+
 test('an interrupted reservation is never reused or handed off', async () => {
         const firstRun = createSpaRecordStore(environment, seed, directory);
         await firstRun.reserve();

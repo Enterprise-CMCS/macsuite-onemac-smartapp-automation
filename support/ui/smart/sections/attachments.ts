@@ -43,10 +43,12 @@ export class SmartAttachments {
         await this.open();
         const section = this.onemacAttachments;
         await expect(section).toBeVisible();
-        // The grid name appends the submission timestamp after the submitter.
+        // The grid name appends the submission timestamp after the submitter. SMART lists submissions newest first,
+        // so the first match is the latest response; an earlier response before a withdrawal can also match.
         const submission = section.locator('.slds-accordion__content')
-            .filter({ has: this.page.getByRole('grid', { name: new RegExp(`^RAI Response Submitted By ${submitter} - `) }) });
-        await expect(submission).toHaveCount(1);
+            .filter({ has: this.page.getByRole('grid', { name: new RegExp(`^RAI Response Submitted By ${submitter} - `) }) })
+            .first();
+        await expect(submission).toBeVisible();
         for (const fileName of expectedFileNames) {
             await expect(submission.getByRole('link', { name: fileName, exact: true })).toBeVisible();
         }
