@@ -4,7 +4,7 @@
   "state": "PR",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 26,
+  "lastSuffix": 30,
   "latestSubmittedSpaId": null,
   "records": [
     {
@@ -446,6 +446,123 @@
       ],
       "onemacStatus": "submitted",
       "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0001-QA27",
+      "reservedAt": "2026-12-01T14:24:17.059Z",
+      "submittedAt": "2026-12-01T14:24:34.683Z",
+      "smartStatusAt": "2026-12-01T14:31:00.010Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/1/2026",
+        "proposedEffectiveDate": "December 31, 2026",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-01T14:26:27.398Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-01T14:30:02.421Z",
+        "cpoc": "2026-12-01T14:30:32.880Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "disapproved"
+    },
+    {
+      "spaId": "PR-26-0001-QA28",
+      "reservedAt": "2026-12-01T14:31:12.819Z",
+      "submittedAt": "2026-12-01T14:31:28.044Z",
+      "smartStatusAt": "2026-12-01T14:37:41.199Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/1/2026",
+        "proposedEffectiveDate": "December 31, 2026",
+        "additionalInformation": "this is a test"
+      },
+      "reviewsCompleted": {
+        "srt": "2026-12-01T14:34:26.000Z",
+        "cpoc": "2026-12-01T14:35:04.178Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "PR-26-0001-QA29",
+      "reservedAt": "2026-12-01T14:38:37.142Z",
+      "submittedAt": "2026-12-01T14:38:53.882Z",
+      "smartStatusAt": "2026-12-01T14:45:47.654Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/1/2026",
+        "proposedEffectiveDate": "December 31, 2026",
+        "additionalInformation": "this is a test"
+      },
+      "raiDetails": {
+        "issuedDate": "12/1/2026",
+        "expiresDate": "3/2/2027"
+      },
+      "formalRaiResponseDate": "12/1/2026",
+      "underReviewAt": "2026-12-01T14:44:52.702Z",
+      "raiReviewsCompleted": {
+        "srt": "2026-12-01T14:45:57.733Z"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_second_clock"
+    },
+    {
+      "spaId": "PR-26-0001-QA30",
+      "reservedAt": "2026-12-01T14:46:18.115Z",
+      "submittedAt": "2026-12-01T14:46:33.674Z",
+      "smartStatusAt": "2026-12-01T14:54:24.979Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/1/2026",
+        "proposedEffectiveDate": "December 31, 2026",
+        "additionalInformation": "this is a test"
+      },
+      "splits": [
+        {
+          "spaId": "PR-26-0001-QA30-A",
+          "reservedAt": "2026-12-01T14:47:28.291Z",
+          "submittedAt": "2026-12-01T14:46:33.674Z",
+          "smartStatusAt": "2026-12-01T14:54:39.237Z",
+          "details": {
+            "state": "Puerto Rico",
+            "initialSubmissionDate": "12/1/2026",
+            "proposedEffectiveDate": "December 31, 2026",
+            "additionalInformation": "this is a test"
+          },
+          "onemacStatus": "approved",
+          "smartStatus": "approved",
+          "splitIdentifier": "A",
+          "splitReason": "Split before intake for parallel approval",
+          "splitAt": "2026-12-01T14:47:28.291Z",
+          "reviewsCompleted": {
+            "srt": "2026-12-01T14:52:07.911Z",
+            "cpoc": "2026-12-01T14:53:08.379Z"
+          },
+          "reviewRecommendations": {
+            "srt": "approve",
+            "cpoc": "approve"
+          }
+        }
+      ],
+      "reviewsCompleted": {
+        "srt": "2026-12-01T14:51:55.740Z",
+        "cpoc": "2026-12-01T14:52:48.182Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
     }
   ]
 }
