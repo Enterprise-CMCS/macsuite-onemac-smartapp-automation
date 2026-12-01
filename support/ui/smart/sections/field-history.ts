@@ -65,12 +65,40 @@ export class SmartFieldHistory {
         await expect(historyGrid).toHaveCount(1);
         await expect(historyGrid).toBeVisible();
 
+        // The grid is paginated (10 rows per page), so a field's row may be on any page.
+        const pager = this.page.getByText(/^\d+-\d+ of \d+ items$/).first();
+        const nextButton = this.page.getByRole('button', { name: 'Next', exact: true });
+        const previousButton = this.page.getByRole('button', { name: 'Previous', exact: true });
+
+        const goToPage = async (button: typeof nextButton) => {
+            const before = await pager.textContent();
+            await button.click();
+            await expect(pager).not.toHaveText(before ?? '');
+        };
+
         // History is newest-first, so the first match reflects the latest change to that field.
-        const rowFor = (field: string) => historyGrid.getByRole('row').filter({
+        const rowOnCurrentPage = (field: string) => historyGrid.getByRole('row').filter({
             has: this.page.getByRole('gridcell', { name: field, exact: true }),
         }).first();
+
+        // Each lookup starts from page 1 so it does not depend on where the previous lookup left the grid.
+        const findRow = async (field: string) => {
+            while (await previousButton.count() > 0 && await previousButton.isEnabled()) {
+                await goToPage(previousButton);
+            }
+            while (true) {
+                if (await rowOnCurrentPage(field).count() > 0) {
+                    return rowOnCurrentPage(field);
+                }
+                if (await nextButton.count() === 0 || await nextButton.isDisabled()) {
+                    throw new Error(`Field history row "${field}" was not found on any page`);
+                }
+                await goToPage(nextButton);
+            }
+        };
         const expectNewValue = async (field: string, value: string) => {
-            await expect(rowFor(field).locator('[role="gridcell"][data-label="New Value"]')).toHaveText(value);
+            const row = await findRow(field);
+            await expect(row.locator('[role="gridcell"][data-label="New Value"]')).toHaveText(value);
         };
 
         await expectNewValue('Subject', expected.subject);
@@ -80,23 +108,17 @@ export class SmartFieldHistory {
             await expectNewValue(field, value);
         }
 
-        const status = rowFor('Status');
+        const status = await findRow('Status');
         await expect(status.locator('[role="gridcell"][data-label="Original Value"]')).toHaveText('Intake Needed');
         await expect(status.locator('[role="gridcell"][data-label="New Value"]')).toHaveText('Pending - First Clock');
 
         // The Intake Complete value is a checkbox icon, so only its presence is checked.
-        await expect(rowFor('Intake Complete')).toBeVisible();
+        await expect(await findRow('Intake Complete')).toBeVisible();
         await expectNewValue('Intake Complete Date', expected.intakeCompleteDate);
 
         if (expected.expectOnemacCreated) {
-            // "Created." is the oldest entry, so it sits on the last page of the history grid.
-            const createdRow = historyGrid.getByRole('row').filter({
-                has: this.page.getByRole('gridcell', { name: 'Created.', exact: true }),
-            });
-            if (await createdRow.count() === 0) {
-                await this.page.getByRole('button', { name: 'Next', exact: true }).click();
-            }
-            await expect(createdRow).toHaveCount(1);
+            // "Created." is the oldest entry, so it is usually on the last page.
+            const createdRow = await findRow('Created.');
             await expect(createdRow.getByRole('gridcell', { name: 'Mulesoft Integration User', exact: true })).toBeVisible();
         }
     }

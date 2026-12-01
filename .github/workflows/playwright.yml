@@ -8,7 +8,6 @@ on:
         type: choice
         default: run-suite-approval
         options:
-          - create-spa-only
           - run-suite-approval
           - run-suite-approve-return-disapprove
           - run-suite-approve-return-disapprove-divison
@@ -30,6 +29,13 @@ on:
           - GU
           - SC
           - PR
+      browser:
+        description: Browser for this run
+        type: choice
+        default: chrome
+        options:
+          - chrome
+          - edge
 jobs:
   run:
     permissions:
@@ -37,7 +43,8 @@ jobs:
     uses: ./.github/workflows/reusable-suite.yml
     secrets: inherit
     with:
-      command: ${{ inputs.suite == 'create-spa-only' && 'npx playwright test tests/onemac/workflow/OneMAC-new-SPA.spec.ts --project=chromium' || format('node tests/med-spa-suites/{0}.mjs', inputs.suite) }}
+      command: ${{ inputs.suite == 'create-spa-only' && format('npx playwright test tests/onemac/workflow/OneMAC-new-SPA.spec.ts --project={0}', inputs.browser == 'edge' && 'msedge' || 'chromium') || format('node tests/med-spa-suites/{0}.mjs', inputs.suite) }}
       state: ${{ inputs.state }}
       artifact: ${{ inputs.suite }}
+      browser: ${{ inputs.browser == 'edge' && 'msedge' || 'chromium' }}
       post-slack: true

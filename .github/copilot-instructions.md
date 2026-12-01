@@ -9,6 +9,13 @@
 - Inspect actual UI before adding locators. Screenshots alone do not establish
   accessible names, roles, frame boundaries, or shadow-root behavior. Follow the
   [locator skill](skills/salesforce-locators/SKILL.md) for Lightning components.
+- When debugging a failing SMART or OneMAC test, or validating a locator, open the
+  live app in a real browser with the Playwright MCP browser tools and check the
+  page yourself: paginate, open tabs, and take fresh snapshots. Do not infer what
+  is on another page from failure output, traces, or screenshots. Read-only
+  inspection needs no mutation approval, but never click save, submit, approve,
+  or other transition controls unless the task authorizes them. If the page
+  needs login, ask the user to authenticate in the browser.
 - Do not use `page.waitForLoadState('networkidle')` or fixed `waitForTimeout`
   delays to decide a page has loaded. Wait for specific visible elements or text
   that only appear once the page is ready, then act or capture evidence.
