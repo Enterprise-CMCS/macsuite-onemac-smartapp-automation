@@ -39,8 +39,9 @@ jobs:
       with:
         pattern: lane-*
         path: lanes
-    - name: Post one Slack summary
+    - name: Post one Slack and Teams summary
       env:
         SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
         RUN_STATUS: ${{ needs.lanes.result == 'success' && 'passed' || 'failed' }}
       run: node scripts/ci/post-regression-summary.mjs lanes

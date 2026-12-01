@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import path from 'node:path';
 import { loadSuites } from '../../tests/med-spa-suites/lib/suite-list.mjs';
 import { sendSlackSummary } from '../../tests/med-spa-suites/lib/slack.mjs';
+import { sendTeamsSummary } from '../../tests/med-spa-suites/lib/teams.mjs';
 
 // Combines each lane's suite-results.json into one report and posts a single Slack message.
 // Usage: node scripts/ci/post-regression-summary.mjs <directory holding one folder per lane artifact>
@@ -43,3 +44,4 @@ sendSlackSummary({
     suiteNames,
     jsonFile,
 });
+sendTeamsSummary({ suiteNames, jsonFile });

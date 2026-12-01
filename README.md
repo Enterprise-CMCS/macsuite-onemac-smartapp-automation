@@ -28,6 +28,8 @@ Suites run their steps in order against one SPA, one step at a time, and stop at
 
 When `SLACK_WEBHOOK_URL` is set, each run posts one plain-text Slack message through a Slack Workflow Builder webhook that takes a `text` variable. The message is built in `tests/med-spa-suites/lib/slack.mjs`. Set the variable in your shell with `read -s SLACK_WEBHOOK_URL && export SLACK_WEBHOOK_URL` so the URL stays out of shell history. If the variable is unset, the run skips Slack and continues.
 
+When `TEAMS_WEBHOOK_URL` is set, each run also posts an Adaptive Card to a Teams channel through a Power Automate Workflows webhook, with the same counts and failed tests. The card is built in `tests/med-spa-suites/lib/teams.mjs`. Set it the same way as the Slack URL. In CI it comes from the `TEAMS_WEBHOOK_URL` secret, and a failed run's card includes a "View failed run" button. Use a channel webhook, not a group chat, because group chats with external users reject the bot.
+
 When the suite finishes, open `playwright-report/index.html` (or run `npx playwright show-report`) for one report that covers every step that ran. Its title is the suite name. Each step's JUnit file is saved as `test-results/junit-<suite>-<step number>.xml` for TestRail, where `<suite>` is the suite name in lowercase with hyphens (for example `med-spa-rai-suite-3`).
 
 ## Project Layout
