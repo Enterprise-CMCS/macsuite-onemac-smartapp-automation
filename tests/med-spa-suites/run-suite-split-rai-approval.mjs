@@ -3,7 +3,7 @@ import { runSuites } from './lib/run-suite.mjs';
 
 // Edit this list to change the run order. Steps run one at a time and the suite stops at the first failure.
 // Runs every step against one SPA_STATE, e.g. SPA_STATE=CO npm run ..., so each step finds the SPA the earlier steps created.
-// The first seven steps match the Med SPA RAI suite. The split happens after OneMAC responds, at Pending - Second Clock.
+// The first seven steps match the Med SPA RAI approve suite. The split happens after OneMAC responds, at Pending - Second Clock.
 const steps = [
     {
         name: 'OneMAC: Med SPA - create SPA',
@@ -97,7 +97,7 @@ const steps = [
     },
 ];
 
-export const suite = { name: 'Split Med SPA RAI approval suite', steps };
+export const suite = { name: 'Split Med SPA RAI approval suite at Pending - Second Clock', steps };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     runSuites([suite], { title: suite.name });

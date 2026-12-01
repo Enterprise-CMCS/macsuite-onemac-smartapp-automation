@@ -20,6 +20,7 @@
     "test:rai": "node tests/med-spa-suites/run-suite-rai-approve.mjs",
     "test:rai-withdrawal": "node tests/med-spa-suites/run-suite-rai-withdrawal.mjs",
     "test:companion-letter": "node tests/med-spa-suites/run-suite-companion-letter.mjs",
+    "test:companion-letter-division": "node tests/med-spa-suites/run-suite-companion-letter-division.mjs",
     "test:all-suites": "node tests/med-spa-suites/run-all.mjs",
     "test:browsers": "node tests/med-spa-suites/run-browsers.mjs tests/onemac/workflow/OneMAC-new-SPA.spec.ts \"Create new Med SPA\""
   },

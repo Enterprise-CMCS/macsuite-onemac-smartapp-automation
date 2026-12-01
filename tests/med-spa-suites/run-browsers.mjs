@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { sendSlackSummary } from './lib/slack.mjs';
+import { sendTeamsSummary } from './lib/teams.mjs';
 
 // Each browser gets its own SPA state, so the parallel runs don't write to the same store.
 // CI uses its own states (see support/config/states.ts) so it never shares SPA IDs with local runs.
@@ -103,6 +104,7 @@ sendSlackSummary({
         projects: BROWSERS.map((b) => b.project),
         jsonFile,
     });
+sendTeamsSummary({ suiteNames: [suiteName], jsonFile });
 
 cleanup();
 

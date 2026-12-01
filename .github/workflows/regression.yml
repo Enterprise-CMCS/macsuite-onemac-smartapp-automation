@@ -1,9 +1,6 @@
 name: Full regression
 # Runs every Med SPA suite in two parallel lanes, each on its own CI state, then posts one Slack summary.
 on:
-  schedule:
-    # 7 PM Central in standard time (01:00 UTC). Shifts to 8 PM during daylight saving time.
-    - cron: '0 1 * * *'
   workflow_dispatch:
 jobs:
   lanes:
@@ -42,8 +39,10 @@ jobs:
       with:
         pattern: lane-*
         path: lanes
-    - name: Post one Slack summary
+    - name: Post one Slack and Teams summary
       env:
         SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        TEST_ENV: QA
         RUN_STATUS: ${{ needs.lanes.result == 'success' && 'passed' || 'failed' }}
       run: node scripts/ci/post-regression-summary.mjs lanes

@@ -88,7 +88,7 @@ const steps = [
     },
 ];
 
-export const suite = { name: 'Med SPA RAI suite', steps };
+export const suite = { name: 'Med SPA RAI approve suite', steps };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     runSuites([suite], { title: suite.name });

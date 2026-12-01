@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { sendSlackSummary } from './slack.mjs';
+import { sendTeamsSummary } from './teams.mjs';
 
 const blobDir = 'blob-report';
 const suiteReportDir = 'test-results/suite-reports';
@@ -162,7 +163,12 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
         writeFileSync(jsonFile, JSON.stringify(combineReports(parts)));
     }
     const runStatus = failedSuites.length || mergeFailed || htmlMerge.status !== 0 ? 'failed' : 'passed';
-    sendSlackSummary({ runStatus, suiteNames: keys.map((k) => k.name), jsonFile });
+    const suiteNames = keys.map((k) => k.name);
+    // Lane runs leave posting to scripts/ci/post-regression-summary.mjs, which sends one message for all lanes.
+    if (!process.env.SUITE_LANE?.trim()) {
+        sendSlackSummary({ runStatus, suiteNames, jsonFile });
+        sendTeamsSummary({ suiteNames, jsonFile });
+    }
 
     if (failedSuites.length) {
         console.error(`\nFailed suites: ${failedSuites.join(', ')}`);

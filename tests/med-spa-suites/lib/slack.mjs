@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const curlConfigFile = 'test-results/slack-curl-config.txt';
-const BROWSER_LABELS = { chromium: 'Chrome', msedge: 'Edge', firefox: 'Firefox' };
+export const BROWSER_LABELS = { chromium: 'Chrome', msedge: 'Edge', firefox: 'Firefox' };
 const STATUS_LABELS = { expected: 'passed', unexpected: 'failed', flaky: 'flaky', skipped: 'skipped' };
 const MAX_FAILURES_LISTED = 15;
 const DETAIL_MAX_LENGTH = 150;
@@ -67,21 +67,26 @@ const groupBy = (items, keyOf) => {
 };
 
 // One suite per run in CI. The test view can be a multi-file report, so each file is its own block.
-function buildMessage({ suiteCount, suiteNameFor, tests, env }) {
+function buildMessage({ suiteCount, suiteNames, suiteNameFor, tests, env }) {
     const sections = [];
-    const allPassed = tests.every((test) => test.status === 'passed' || test.status === 'skipped');
+    const grouped = groupBy(tests, (test) => suiteNameFor(test.suite));
+    const allReported = suiteNames.every((name) => grouped.has(name));
+    const allPassed = allReported && tests.every((test) => test.status === 'passed' || test.status === 'skipped');
     sections.push(`${allPassed ? '✅' : '❌'} *Total Med SPA suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}*`);
 
-    for (const [suite, suiteTests] of groupBy(tests, (test) => suiteNameFor(test.suite))) {
+    for (const suite of new Set([...suiteNames, ...grouped.keys()])) {
+        const suiteTests = grouped.get(suite) ?? [];
+        if (!suiteTests.length) {
+            sections.push(`❌ *${suite}*  No results recorded`);
+            continue;
+        }
         const counts = countStatuses(suiteTests);
         const suiteFailed = counts.failed > 0;
         const summary = STATUS_ORDER.map((status) => `${counts[status]} ${status}`).join(', ');
-        const lines = [`${suiteFailed ? '✗' : '✓'} *${suite}*  ${summary}`];
+        const lines = [`${suiteFailed ? '❌' : '✓'} *${suite}*  ${summary}`];
         for (const [browser, browserTests] of groupBy(suiteTests, (test) => test.browser)) {
-            const browserFailed = browserTests.some((test) => test.status === 'failed');
             const envPrefix = env ? `Environment: ${env}${INDENT}` : '';
-            const marker = browserFailed ? '❌ ' : '';
-            lines.push(`${INDENT}${marker}${envPrefix}Browser: ${BROWSER_LABELS[browser] ?? browser}`);
+            lines.push(`${INDENT}${envPrefix}Browser: ${BROWSER_LABELS[browser] ?? browser}`);
         }
         sections.push(lines.join('\n'));
     }
@@ -106,6 +111,19 @@ function buildMessage({ suiteCount, suiteNameFor, tests, env }) {
     return sections.join('\n\n');
 }
 
+// Reads the Playwright JSON report into one entry per test. suiteNameFor maps each test to its suite name.
+// A single CI suite covers the whole report, so its name labels every test. With several suites, each step file is
+// prefixed with its suite name (see combineReports), so tests group under that suite instead of one line per step.
+export function readTests({ suiteNames, jsonFile }) {
+    const report = JSON.parse(readFileSync(jsonFile, 'utf8'));
+    const tests = (report.suites ?? []).flatMap((suite) =>
+        collectTests(suite).map((test) => ({ ...test, suite: suite.title || 'Tests' })),
+    );
+    const suiteNameFor = (fileTitle) =>
+        suiteNames.length === 1 ? suiteNames[0] : (suiteNames.find((name) => fileTitle.startsWith(`${name}/`)) ?? fileTitle);
+    return { tests, suiteNameFor };
+}
+
 // Sends one plain-text message to the Slack workflow webhook. The URL is kept in a temporary curl config and removed afterward.
 // suiteNames lists the suites in run order. jsonFile is the Playwright JSON report for the run.
 export function sendSlackSummary({ suiteNames, jsonFile }) {
@@ -123,15 +141,8 @@ export function sendSlackSummary({ suiteNames, jsonFile }) {
         console.warn(`\nNo ${jsonFile} was written. Skipping the Slack summary.`);
         return;
     }
-    const report = JSON.parse(readFileSync(jsonFile, 'utf8'));
-    const tests = (report.suites ?? []).flatMap((suite) =>
-        collectTests(suite).map((test) => ({ ...test, suite: suite.title || 'Tests' })),
-    );
-    // A single CI suite covers the whole report, so its name labels every test. With several suites, each step file is
-    // prefixed with its suite name (see combineReports), so tests group under that suite instead of one line per step.
-    const suiteNameFor = (fileTitle) =>
-        suiteNames.length === 1 ? suiteNames[0] : (suiteNames.find((name) => fileTitle.startsWith(`${name}/`)) ?? fileTitle);
-    const text = buildMessage({ suiteCount: suiteNames.length, suiteNameFor, tests, env: process.env.TEST_ENV });
+    const { tests, suiteNameFor } = readTests({ suiteNames, jsonFile });
+    const text = buildMessage({ suiteCount: suiteNames.length, suiteNames, suiteNameFor, tests, env: process.env.TEST_ENV });
     try {
         writeFileSync(curlConfigFile, `url = "${webhookUrl}"\nheader = "Content-Type: application/json"\n`, { mode: 0o600 });
         const send = spawnSync(

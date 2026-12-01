@@ -55,6 +55,7 @@ jobs:
       HEADLESS: '1'
       SUITE_LANE: ${{ inputs.lane }}
       SLACK_WEBHOOK_URL: ${{ inputs.post-slack && secrets.SLACK_WEBHOOK_URL || '' }}
+      TEAMS_WEBHOOK_URL: ${{ inputs.post-slack && secrets.TEAMS_WEBHOOK_URL || '' }}
       ONEMAC_USERNAME: ${{ secrets.ONEMAC_USERNAME }}
       ONEMAC_PASSWORD: ${{ secrets.ONEMAC_PASSWORD }}
       SF_INTAKE_USERNAME: ${{ secrets.SF_INTAKE_USERNAME }}
