@@ -18,6 +18,16 @@ const textBlock = (text, extra = {}) => ({ type: 'TextBlock', text, wrap: true, 
 
 // Two columns keep the suite name on one line: the name stretches and the counts take only the space they need.
 function suiteRow({ suite, suiteTests, env }) {
+    if (!suiteTests.length) {
+        return {
+            type: 'Container',
+            separator: true,
+            items: [
+                textBlock(`❌ **${suite}**`, { weight: 'Bolder' }),
+                textBlock('No results recorded', { isSubtle: true, spacing: 'None', color: 'Attention' }),
+            ],
+        };
+    }
     const passed = suiteTests.filter((t) => t.status === 'passed').length;
     const failed = suiteTests.filter((t) => t.status === 'failed').length;
     const skipped = suiteTests.filter((t) => t.status === 'skipped').length;
@@ -52,9 +62,11 @@ function suiteRow({ suite, suiteTests, env }) {
 }
 
 // Builds an Adaptive Card that matches the Slack summary: total suites, one row per suite, then failed tests.
-export function buildTeamsCard({ suiteCount, suiteNameFor, tests, env, runUrl }) {
+export function buildTeamsCard({ suiteCount, suiteNames, suiteNameFor, tests, env, runUrl }) {
     const failed = tests.filter((t) => t.status === 'failed');
-    const allPassed = failed.length === 0 && tests.every((t) => t.status === 'passed' || t.status === 'skipped');
+    const grouped = groupBy(tests, (t) => suiteNameFor(t.suite));
+    const allReported = suiteNames.every((name) => grouped.has(name));
+    const allPassed = failed.length === 0 && allReported && tests.every((t) => t.status === 'passed' || t.status === 'skipped');
     const body = [
         textBlock(
             `${allPassed ? '✅' : '❌'} Total Med SPA suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}`,
@@ -62,8 +74,8 @@ export function buildTeamsCard({ suiteCount, suiteNameFor, tests, env, runUrl })
         ),
     ];
 
-    for (const [suite, suiteTests] of groupBy(tests, (t) => suiteNameFor(t.suite))) {
-        body.push(suiteRow({ suite, suiteTests, env }));
+    for (const suite of new Set([...suiteNames, ...grouped.keys()])) {
+        body.push(suiteRow({ suite, suiteTests: grouped.get(suite) ?? [], env }));
     }
 
     if (failed.length) {
@@ -111,6 +123,7 @@ export function sendTeamsSummary({ suiteNames, jsonFile }) {
         : undefined;
     const card = buildTeamsCard({
         suiteCount: suiteNames.length,
+        suiteNames,
         suiteNameFor,
         tests,
         env: process.env.TEST_ENV,

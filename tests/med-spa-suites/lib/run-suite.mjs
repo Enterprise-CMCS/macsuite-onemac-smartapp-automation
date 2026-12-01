@@ -164,8 +164,11 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
     }
     const runStatus = failedSuites.length || mergeFailed || htmlMerge.status !== 0 ? 'failed' : 'passed';
     const suiteNames = keys.map((k) => k.name);
-    sendSlackSummary({ runStatus, suiteNames, jsonFile });
-    sendTeamsSummary({ suiteNames, jsonFile });
+    // Lane runs leave posting to scripts/ci/post-regression-summary.mjs, which sends one message for all lanes.
+    if (!process.env.SUITE_LANE?.trim()) {
+        sendSlackSummary({ runStatus, suiteNames, jsonFile });
+        sendTeamsSummary({ suiteNames, jsonFile });
+    }
 
     if (failedSuites.length) {
         console.error(`\nFailed suites: ${failedSuites.join(', ')}`);

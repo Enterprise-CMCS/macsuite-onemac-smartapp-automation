@@ -67,12 +67,19 @@ const groupBy = (items, keyOf) => {
 };
 
 // One suite per run in CI. The test view can be a multi-file report, so each file is its own block.
-function buildMessage({ suiteCount, suiteNameFor, tests, env }) {
+function buildMessage({ suiteCount, suiteNames, suiteNameFor, tests, env }) {
     const sections = [];
-    const allPassed = tests.every((test) => test.status === 'passed' || test.status === 'skipped');
+    const grouped = groupBy(tests, (test) => suiteNameFor(test.suite));
+    const allReported = suiteNames.every((name) => grouped.has(name));
+    const allPassed = allReported && tests.every((test) => test.status === 'passed' || test.status === 'skipped');
     sections.push(`${allPassed ? '✅' : '❌'} *Total Med SPA suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}*`);
 
-    for (const [suite, suiteTests] of groupBy(tests, (test) => suiteNameFor(test.suite))) {
+    for (const suite of new Set([...suiteNames, ...grouped.keys()])) {
+        const suiteTests = grouped.get(suite) ?? [];
+        if (!suiteTests.length) {
+            sections.push(`❌ *${suite}*  No results recorded`);
+            continue;
+        }
         const counts = countStatuses(suiteTests);
         const suiteFailed = counts.failed > 0;
         const summary = STATUS_ORDER.map((status) => `${counts[status]} ${status}`).join(', ');
@@ -135,7 +142,7 @@ export function sendSlackSummary({ suiteNames, jsonFile }) {
         return;
     }
     const { tests, suiteNameFor } = readTests({ suiteNames, jsonFile });
-    const text = buildMessage({ suiteCount: suiteNames.length, suiteNameFor, tests, env: process.env.TEST_ENV });
+    const text = buildMessage({ suiteCount: suiteNames.length, suiteNames, suiteNameFor, tests, env: process.env.TEST_ENV });
     try {
         writeFileSync(curlConfigFile, `url = "${webhookUrl}"\nheader = "Content-Type: application/json"\n`, { mode: 0o600 });
         const send = spawnSync(

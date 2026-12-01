@@ -73,7 +73,7 @@ const steps = [
     },
 ];
 
-export const suite = { name: 'Split Med SPA Approval suite', steps };
+export const suite = { name: 'Split Med SPA approval suite at Pending - First Clock', steps };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     runSuites([suite], { title: suite.name });
