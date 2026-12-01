@@ -12,6 +12,14 @@ hypothesis and a cheap check that could disprove it. Confirm the role, record
 preconditions, expected outcome, and authorization for any live mutation. Keep
 changes small; do not refactor unrelated captured locators or bypass failing gates.
 
+## Debugging Failures
+
+For a failing live test or an unverified locator, open the app in a real browser
+(Playwright MCP) and reproduce the step: paginate grids, open tabs, and inspect
+fresh snapshots. Failure output, traces, and screenshots do not show off-page
+content. Read-only inspection needs no mutation approval; do not click transition
+controls.
+
 ## Required Gates
 
 1. After the first substantive edit, run the smallest affected local check before
