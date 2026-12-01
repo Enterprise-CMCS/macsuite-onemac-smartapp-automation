@@ -76,12 +76,10 @@ function buildMessage({ suiteCount, suiteNameFor, tests, env }) {
         const counts = countStatuses(suiteTests);
         const suiteFailed = counts.failed > 0;
         const summary = STATUS_ORDER.map((status) => `${counts[status]} ${status}`).join(', ');
-        const lines = [`${suiteFailed ? '✗' : '✓'} *${suite}*  ${summary}`];
+        const lines = [`${suiteFailed ? '❌' : '✓'} *${suite}*  ${summary}`];
         for (const [browser, browserTests] of groupBy(suiteTests, (test) => test.browser)) {
-            const browserFailed = browserTests.some((test) => test.status === 'failed');
             const envPrefix = env ? `Environment: ${env}${INDENT}` : '';
-            const marker = browserFailed ? '❌ ' : '';
-            lines.push(`${INDENT}${marker}${envPrefix}Browser: ${BROWSER_LABELS[browser] ?? browser}`);
+            lines.push(`${INDENT}${envPrefix}Browser: ${BROWSER_LABELS[browser] ?? browser}`);
         }
         sections.push(lines.join('\n'));
     }
