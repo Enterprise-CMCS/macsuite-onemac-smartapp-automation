@@ -29,6 +29,13 @@
       "recordId": "a1iSL000006sy3mYAA",
       "createdByRole": "group_director",
       "createdAt": "2026-12-01T14:35:34.769Z"
+    },
+    {
+      "spaId": "PR-26-0001-QA32",
+      "letterName": "PR-26-0001-QA32-CL",
+      "recordId": "a1iSL000006tC3VYAU",
+      "createdByRole": "group_director",
+      "createdAt": "2026-12-01T19:23:04.259Z"
     }
   ]
 }
