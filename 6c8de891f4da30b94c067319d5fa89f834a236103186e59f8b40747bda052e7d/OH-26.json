@@ -4,7 +4,7 @@
   "state": "OH",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 60,
+  "lastSuffix": 61,
   "latestSubmittedSpaId": null,
   "records": [
     {
@@ -1268,6 +1268,12 @@
       },
       "onemacStatus": "approved",
       "smartStatus": "approved"
+    },
+    {
+      "spaId": "OH-26-0001-QA61",
+      "onemacStatus": "reserved",
+      "smartStatus": null,
+      "reservedAt": "2026-12-02T19:51:05.135Z"
     }
   ]
 }
