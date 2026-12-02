@@ -80,7 +80,7 @@ const steps = [
     },
 ];
 
-export const suite = { name: 'Med SPA division director companion letter suite', steps };
+export const suite = { name: 'Med SPA approval with Division director companion letter suite', steps };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     runSuites([suite], { title: suite.name });
