@@ -52,6 +52,21 @@ docs/test-authoring.md       Guide for capturing and adding SMART tests
 scripts/checks/check-customizations.cjs
 ```
 
+## Useful Commands
+
+```sh
+npm run test:list
+npm run quality
+npm run spa:current
+SF_ROLE=INTAKE npx playwright test tests/smart/med-spa/intake/intake.spec.ts --headed --project=chromium
+SF_ROLE=CPOC npm run test:smart -- intake.spec.ts --headed
+npm run test:onemac -- --list
+npx playwright test --config=playwright.unit.config.ts
+SPA_STATE=CA npx playwright test --project=chromium --headed
+```
+
+`--headed` displays the browser; `--project=chromium` selects the browser project. Append `--list` to discover tests without logging in or changing the application.
+
 ## Configurations
 
 - `playwright.config.ts`: default Playwright suite (SMART and OneMAC), Chromium only, one worker, no retries.

@@ -37,5 +37,4 @@
   beyond that boundary. Do not replay completed transitions to prove repeatability.
 - `npm run quality` performs local checks and discovery only. It does not prove
   live app behavior. Report live validation separately and honestly.
-- See [TASKS.md](../TASKS.md) for current capabilities and incomplete features.
 - See [test authoring](../docs/test-authoring.md) for agent usage and MCP setup.
