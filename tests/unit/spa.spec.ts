@@ -499,6 +499,13 @@ test('an interrupted reservation is never reused or handed off', async () => {
         await expect(createCompanionLetterStore(environment, directory).record({ ...letter, recordId: 'a1iSL000006other' }))
             .rejects.toThrow('already has companion letter');
     });
+
+    test('the latest companion letter is the one saved most recently, whatever its SPA status', async () => {
+        const store = createCompanionLetterStore(environment, directory);
+        await store.record({ spaId: 'CA-26-0100-QA01', letterName: 'CA-26-0100-QA01-CL', recordId: 'a1iSL000000first', createdByRole: 'group_director' });
+        await store.record({ spaId: 'CA-26-0101-QA01', letterName: 'CA-26-0101-QA01-CL', recordId: 'a1iSL000000second', createdByRole: 'division_director' });
+        expect(await store.latest()).toMatchObject({ spaId: 'CA-26-0101-QA01', createdByRole: 'division_director' });
+    });
 });
 test('keeps local and CI states separate', () => {
     const original = { ...process.env };

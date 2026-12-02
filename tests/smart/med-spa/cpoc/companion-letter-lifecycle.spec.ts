@@ -1,25 +1,22 @@
 import path from 'node:path';
 import { expect, test } from '../../../../support/fixtures/smart.fixture';
 import { appUrls } from '../../../../support/config/urls';
-import { spaOptionsFromEnv } from '../../../../support/data/spa';
 import { createCompanionLetterStore } from '../../../../support/data/companion-letter-store';
-import { createSpaRecordStore, currentSpaStore } from '../../../../support/data/spa-store';
 import { CompanionLetterRecord } from '../../../../support/ui/smart/sections/companion-letter';
 import { SmartFieldHistory } from '../../../../support/ui/smart/sections/field-history';
 
-// RECORD_SPA_ID targets a specific letter. Without it, the newest SPA awaiting the Group Director is used.
+// The letter can sit on a Pending - Concurrence SPA (Group Director suite) or a Pending - Approval SPA (Division Director suite),
+// so the SPA comes from the letter store rather than a status-based lookup.
+// RECORD_SPA_ID targets a specific letter. Without it, the most recently saved letter is used.
 let targetSpaId: string;
 let savedLetter: { letterName: string; recordId: string };
 test.beforeAll(async () => {
-    // An explicit SPA ID uses SPA_STATE and year. The latest-submission pointer can point at another state.
-    const record = process.env.RECORD_SPA_ID
-        ? await createSpaRecordStore(appUrls.onemac, spaOptionsFromEnv()).find(process.env.RECORD_SPA_ID)
-        : await (await currentSpaStore(appUrls.onemac, spaOptionsFromEnv())).latestAwaitingGroupDirector();
-    const letter = await createCompanionLetterStore(appUrls.onemac).find(record.spaId);
+    const store = createCompanionLetterStore(appUrls.onemac);
+    const letter = process.env.RECORD_SPA_ID ? await store.find(process.env.RECORD_SPA_ID) : await store.latest();
     if (!letter) {
-        throw new Error(`${record.spaId} has no companion letter in the store. Create one first.`);
+        throw new Error('No companion letter in the store. Run the Group or Division Director create step first.');
     }
-    targetSpaId = record.spaId;
+    targetSpaId = letter.spaId;
     savedLetter = letter;
 });
 test.use({ smartRole: 'CPOC', spaId: async ({ }, use) => use(targetSpaId) });

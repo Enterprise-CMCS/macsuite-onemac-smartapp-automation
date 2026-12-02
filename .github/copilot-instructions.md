@@ -1,5 +1,8 @@
 # Automation Conventions
 
+- Before editing any file, describe the planned change (files and the exact
+  edit) and wait for the user's explicit approval. A reported CI failure is not
+  approval to change code. Read-only investigation needs no approval.
 - SMART tests import `test` and `expect` from `support/fixtures/smart.fixture.ts`.
   The fixture owns role-based login, confirmed SPA selection, and page objects.
   Select users with `SF_ROLE`; do not duplicate login in specs or page objects.
