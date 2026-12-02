@@ -103,6 +103,30 @@ test('waits for delayed validation and advances only confirmed duplicates', asyn
     await expect(page.getByRole('textbox')).toHaveValue('CA-26-0038');
 });
 
+test('advances on a server duplicate even when the duplicate message never renders', async ({ page }) => {
+    const candidates: string[] = [];
+    await page.route('**/itemExists', async (route) => {
+        const id = route.request().postDataJSON().id;
+        candidates.push(id);
+        await route.fulfill({ json: { exists: id === 'CA-26-0036' } });
+    });
+    await page.route('https://spa.test/', (route) => route.fulfill({
+        contentType: 'text/html',
+        body: `<label>SPA ID *<input aria-invalid="false" /></label>
+        <script>
+        const input = document.querySelector('input');
+        input.addEventListener('input', () => fetch('/itemExists', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ id: input.value }),
+        }));
+        </script>`,
+    }));
+    await page.goto('https://spa.test/');
+    expect(await chooseSpaId(page, options)).toBe('CA-26-0037');
+    expect(candidates).toEqual(['CA-26-0036', 'CA-26-0037']);
+});
+
 test('stops at the duplicate retry limit', async ({ page }) => {
     await page.route('**/itemExists', (route) => route.fulfill({ json: { exists: true } }));
     await spaForm(page);
