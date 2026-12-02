@@ -30,10 +30,12 @@ export class OneMacDashboard {
     // Accepts one or more allowed statuses and returns the one OneMAC shows.
     async expectPackageStatus<T extends string>(spaId: string, status: T | T[], testInfo: TestInfo): Promise<T> {
         const allowed = Array.isArray(status) ? status : [status];
-        const spaLink = await findPackageOnDashboard(this.page, spaId);
         const spaRow = this.page.getByTestId('os-table').getByRole('row').filter({ has: this.page.getByRole('link', { name: spaId, exact: true }) });
+        let spaLink: Locator | undefined;
         let observed: T | undefined;
-        await expect.poll(async () => {
+        // Search again on every attempt. A row read before OneMAC finishes updating does not change on its own.
+        await expect(async () => {
+            spaLink = await findPackageOnDashboard(this.page, spaId);
             for (const candidate of allowed) {
                 // The cell can hold a sub-status after the status, e.g. "Under Review · Withdraw Formal RAI Response - Enabled".
                 if (await spaRow.getByRole('cell', { name: new RegExp(`^${candidate}\\b`) }).isVisible()) {
@@ -41,14 +43,14 @@ export class OneMacDashboard {
                     break;
                 }
             }
-            return observed;
-        }).toBeDefined();
+            expect(observed).toBeDefined();
+        }).toPass({ timeout: 180_000, intervals: [5_000] });
         const shown = observed as T;
 
         // The row link can ignore a click while the table is still re-rendering, so retry until the route changes.
         // "Page not found" can replace the page after a click, and the row link is gone then. Search the dashboard again before each click.
         const notFound = this.page.getByText(/Sorry, we couldn.t find that page/);
-        let link = spaLink;
+        let link = spaLink!;
         await expect(async () => {
             if (await notFound.isVisible()) {
                 link = await findPackageOnDashboard(this.page, spaId);

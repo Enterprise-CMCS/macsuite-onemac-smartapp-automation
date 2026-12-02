@@ -7,6 +7,9 @@ test.use({ smartRole: 'SUPERUSR' });
 const splitIdentifier = 'A';
 const splitReason = 'SRT reviews documents and CPOC reviews financials';
 
+// SMART's split copy can list the same review members in a different order, so compare them as a set.
+const asSortedRows = (rows: string[][]) => rows.map(row => row.join('|')).sort();
+
 test('Super User splits a Pending - First Clock Med SPA', async ({ navigation, page, recordSearch, spaId, spaStore }) => {
     const childSpaId = `${spaId}-${splitIdentifier}`;
     const parent = new SpaRecord(page);
@@ -43,7 +46,7 @@ test('Super User splits a Pending - First Clock Med SPA', async ({ navigation, p
 
     await test.step('Verify the child Submission Review Team matches the parent', async () => {
         const child = new SpaRecord(childPage!);
-        expect(await child.review.readReviewGridRows()).toEqual(parentReviewRows);
+        expect(asSortedRows(await child.review.readReviewGridRows())).toEqual(asSortedRows(parentReviewRows));
     });
 
     await test.step('Verify the child Notes carry over with the parent note dates', async () => {
