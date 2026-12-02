@@ -12,6 +12,7 @@ on:
           - run-suite-approve-return-disapprove
           - run-suite-approve-return-disapprove-divison
           - run-suite-companion-letter
+          - run-suite-companion-letter-division
           - run-suite-disapproval
           - run-suite-disapprove-return-approve
           - run-suite-rai-approve
