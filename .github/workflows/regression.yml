@@ -60,4 +60,5 @@ jobs:
         TESTRAIL_PROJECT_NAME: MacPRO OneMAC SMART
         TESTRAIL_PROJECT_ID: '193'
         TESTRAIL_PLAN_ID: '50856'
+        TESTRAIL_MILESTONE_ID: ${{ vars.TESTRAIL_MILESTONE_ID }}
       run: node scripts/ci/testrail-regression.mjs lanes
