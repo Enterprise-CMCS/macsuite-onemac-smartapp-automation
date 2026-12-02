@@ -36,15 +36,41 @@ on:
         options:
           - chrome
           - edge
+  repository_dispatch:
+    types: [run-med-spa-suite]
 jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      suite: ${{ steps.values.outputs.suite }}
+      state: ${{ steps.values.outputs.state }}
+      browser: ${{ steps.values.outputs.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: values
+        env:
+          SUITE: ${{ github.event.inputs.suite || github.event.client_payload.suite || 'run-suite-approval' }}
+          STATE: ${{ github.event.inputs.state || github.event.client_payload.state || 'GA' }}
+          BROWSER: ${{ github.event.inputs.browser || github.event.client_payload.browser || 'chrome' }}
+        run: |
+          if [[ ! "$SUITE" =~ ^run-suite-[a-z0-9-]+$ || ! -f "tests/med-spa-suites/$SUITE.mjs" ]]; then
+            echo "Unknown suite: $SUITE" >&2
+            exit 1
+          fi
+          case "$STATE" in OH|GA|GU|SC|PR) ;; *) echo "Unknown state: $STATE" >&2; exit 1 ;; esac
+          case "$BROWSER" in chrome|edge) ;; *) echo "Unknown browser: $BROWSER" >&2; exit 1 ;; esac
+          echo "suite=$SUITE" >> "$GITHUB_OUTPUT"
+          echo "state=$STATE" >> "$GITHUB_OUTPUT"
+          echo "browser=$BROWSER" >> "$GITHUB_OUTPUT"
   run:
+    needs: resolve
     permissions:
       contents: write
     uses: ./.github/workflows/reusable-suite.yml
     secrets: inherit
     with:
-      command: ${{ inputs.suite == 'create-spa-only' && format('npx playwright test tests/onemac/workflow/OneMAC-new-SPA.spec.ts --project={0}', inputs.browser == 'edge' && 'msedge' || 'chromium') || format('node tests/med-spa-suites/{0}.mjs', inputs.suite) }}
-      state: ${{ inputs.state }}
-      artifact: ${{ inputs.suite }}
-      browser: ${{ inputs.browser == 'edge' && 'msedge' || 'chromium' }}
+      command: ${{ needs.resolve.outputs.suite == 'create-spa-only' && format('npx playwright test tests/onemac/workflow/OneMAC-new-SPA.spec.ts --project={0}', needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium') || format('node tests/med-spa-suites/{0}.mjs', needs.resolve.outputs.suite) }}
+      state: ${{ needs.resolve.outputs.state }}
+      artifact: ${{ needs.resolve.outputs.suite }}
+      browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
       post-slack: true
