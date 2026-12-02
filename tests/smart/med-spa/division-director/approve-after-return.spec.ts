@@ -5,7 +5,7 @@ import { spaOptionsFromEnv } from '../../../../support/data/spa';
 import { currentSpaStore } from '../../../../support/data/spa-store';
 
 // ADJUDICATION_SPA_ID targets a specific Pending - Approval record. Without it, the newest Pending - Approval SPA is used.
-// After a disapproval and return, the Adjudication grid has the Group Director's decided row 1 and the Division Director's pending row 2.
+// After a disapproval and return, the Adjudication grid has the Group Director's returned row (with a decision) and the Division Director's pending row (no decision). Row order is not fixed, so the pending row is selected by its blank status.
 // The lookup runs before login, so the test fails without opening a browser when no record is ready.
 const divisionDirectorName = 'DivisionPW DirectorPW';
 let targetSpaId: string;
@@ -21,7 +21,7 @@ test('Approves SPA after return: Division Director approves the pending row and 
         await spaRecord.adjudication.open();
     });
     await test.step('Record Approve on the Division Director row', async () => {
-        await spaRecord.adjudication.recordDecision('Adjudication', 'Approve', { rowNumber: 2 });
+        await spaRecord.adjudication.recordDecision('Adjudication', 'Approve', { blankStatus: true });
     });
     await test.step('Verify the Division Director is recorded as Acted By User', async () => {
         await spaRecord.adjudication.expectActedBy('Adjudication', divisionDirectorName);

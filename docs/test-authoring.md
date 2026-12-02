@@ -179,7 +179,7 @@ the selected status for CPOC handoff.
 
 All roles share these objects. `SF_ROLE` selects the account. Do not hardcode a
 SPA ID, duplicate login, or create a fresh SPA as a hidden fallback. Active-SPA
-reuse until terminal approval/disapproval is planned in `TASKS.md`, not enforced
+reuse until terminal approval/disapproval is planned, not enforced
 by current OneMAC creation or the latest-confirmed-record lookup.
 
 ## Validation and Reporting

@@ -103,6 +103,30 @@ test('waits for delayed validation and advances only confirmed duplicates', asyn
     await expect(page.getByRole('textbox')).toHaveValue('CA-26-0038');
 });
 
+test('advances on a server duplicate even when the duplicate message never renders', async ({ page }) => {
+    const candidates: string[] = [];
+    await page.route('**/itemExists', async (route) => {
+        const id = route.request().postDataJSON().id;
+        candidates.push(id);
+        await route.fulfill({ json: { exists: id === 'CA-26-0036' } });
+    });
+    await page.route('https://spa.test/', (route) => route.fulfill({
+        contentType: 'text/html',
+        body: `<label>SPA ID *<input aria-invalid="false" /></label>
+        <script>
+        const input = document.querySelector('input');
+        input.addEventListener('input', () => fetch('/itemExists', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ id: input.value }),
+        }));
+        </script>`,
+    }));
+    await page.goto('https://spa.test/');
+    expect(await chooseSpaId(page, options)).toBe('CA-26-0037');
+    expect(candidates).toEqual(['CA-26-0036', 'CA-26-0037']);
+});
+
 test('stops at the duplicate retry limit', async ({ page }) => {
     await page.route('**/itemExists', (route) => route.fulfill({ json: { exists: true } }));
     await spaForm(page);
@@ -490,6 +514,14 @@ test('an interrupted reservation is never reused or handed off', async () => {
         await expect(exhausted.reserve()).rejects.toThrow('between 1 and 9999');
     });
 
+    test('rolls from sequence 0001 QA99 to 0002 QA01 and continues', async () => {
+        const store = createSpaRecordStore(environment, { ...seed, state: 'OH', startSequence: 1 }, directory);
+        await store.reserve();
+        await writeFile(store.file, JSON.stringify({ ...JSON.parse(await readFile(store.file, 'utf8')), lastSuffix: 99 }));
+        expect(await store.reserve()).toBe('OH-26-0002-QA01');
+        expect(await store.reserve()).toBe('OH-26-0002-QA02');
+    });
+
     test('a saved companion letter is found by a later run, and a second letter for the same SPA is refused', async () => {
         const letter = { spaId: 'CA-26-0086-QA14', letterName: 'CA-26-0086-QA14-CL', recordId: 'a1iSL000006qb4rYAA', createdByRole: 'group_director' as const };
         await createCompanionLetterStore(environment, directory).record(letter);
@@ -498,6 +530,13 @@ test('an interrupted reservation is never reused or handed off', async () => {
         await createCompanionLetterStore(environment, directory).record(letter);
         await expect(createCompanionLetterStore(environment, directory).record({ ...letter, recordId: 'a1iSL000006other' }))
             .rejects.toThrow('already has companion letter');
+    });
+
+    test('the latest companion letter is the one saved most recently, whatever its SPA status', async () => {
+        const store = createCompanionLetterStore(environment, directory);
+        await store.record({ spaId: 'CA-26-0100-QA01', letterName: 'CA-26-0100-QA01-CL', recordId: 'a1iSL000000first', createdByRole: 'group_director' });
+        await store.record({ spaId: 'CA-26-0101-QA01', letterName: 'CA-26-0101-QA01-CL', recordId: 'a1iSL000000second', createdByRole: 'division_director' });
+        expect(await store.latest()).toMatchObject({ spaId: 'CA-26-0101-QA01', createdByRole: 'division_director' });
     });
 });
 test('keeps local and CI states separate', () => {

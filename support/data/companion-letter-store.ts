@@ -89,5 +89,11 @@ export function createCompanionLetterStore(environmentUrl: string, directory = d
             const data = await read();
             return data.records.find((candidate) => candidate.spaId === spaId);
         },
+        // The most recently saved letter, whichever SPA status the Group or Division Director step left it in.
+        latest: async (): Promise<CompanionLetterRecord | undefined> => {
+            const data = await read();
+            return data.records.reduce<CompanionLetterRecord | undefined>((newest, candidate) =>
+                !newest || Date.parse(candidate.createdAt) >= Date.parse(newest.createdAt) ? candidate : newest, undefined);
+        },
     };
 }

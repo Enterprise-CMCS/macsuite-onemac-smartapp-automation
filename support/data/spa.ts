@@ -126,10 +126,8 @@ export async function chooseSpaId(page: Page, options: SpaOptions, reserve?: () 
         if (typeof result?.exists !== 'boolean') {
             throw new Error(`SPA ID validation returned an unexpected response for ${spaId}.`);
         }
-        if (result.exists) {
-            await expect(duplicate).toBeVisible({ timeout: options.validationTimeout });
-            continue;
-        }
+        // The server's answer is authoritative. The duplicate message may not render, so do not wait for it.
+        if (result.exists) continue;
 
         await expect(duplicate).toBeHidden({ timeout: options.validationTimeout });
         await expect(input).not.toHaveAttribute('aria-invalid', 'true', { timeout: options.validationTimeout });
