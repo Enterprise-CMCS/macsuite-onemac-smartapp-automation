@@ -16,6 +16,11 @@
   inspection needs no mutation approval, but never click save, submit, approve,
   or other transition controls unless the task authorizes them. If the page
   needs login, ask the user to authenticate in the browser.
+- Do not assume the user has the failing page open in a browser or knows its state.
+  When a SMART or OneMAC failure needs live evidence, open the app yourself with the
+  Playwright MCP browser tools and navigate to the record. Ask the user only for things
+  you cannot do yourself, such as logging in or authorizing a mutation, and say exactly
+  what you need. Do not ask questions that assume the browser is already on the failed record.
 - Do not use `page.waitForLoadState('networkidle')` or fixed `waitForTimeout`
   delays to decide a page has loaded. Wait for specific visible elements or text
   that only appear once the page is ready, then act or capture evidence.
