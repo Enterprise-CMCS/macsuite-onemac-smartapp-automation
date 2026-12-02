@@ -4,7 +4,7 @@
   "state": "OH",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 61,
+  "lastSuffix": 67,
   "latestSubmittedSpaId": null,
   "records": [
     {
@@ -1271,9 +1271,61 @@
     },
     {
       "spaId": "OH-26-0001-QA61",
+      "reservedAt": "2026-12-02T19:51:05.135Z",
       "onemacStatus": "reserved",
-      "smartStatus": null,
-      "reservedAt": "2026-12-02T19:51:05.135Z"
+      "smartStatus": null
+    },
+    {
+      "spaId": "OH-26-0001-QA62",
+      "reservedAt": "2026-12-02T20:09:03.431Z",
+      "onemacStatus": "reserved",
+      "smartStatus": null
+    },
+    {
+      "spaId": "OH-26-0001-QA63",
+      "reservedAt": "2026-12-02T20:09:06.900Z",
+      "onemacStatus": "reserved",
+      "smartStatus": null
+    },
+    {
+      "spaId": "OH-26-0001-QA64",
+      "reservedAt": "2026-12-02T20:09:07.800Z",
+      "onemacStatus": "reserved",
+      "smartStatus": null
+    },
+    {
+      "spaId": "OH-26-0001-QA65",
+      "reservedAt": "2026-12-02T20:09:08.764Z",
+      "onemacStatus": "reserved",
+      "smartStatus": null
+    },
+    {
+      "spaId": "OH-26-0001-QA66",
+      "reservedAt": "2026-12-02T20:09:09.629Z",
+      "onemacStatus": "reserved",
+      "smartStatus": null
+    },
+    {
+      "spaId": "OH-26-0001-QA67",
+      "reservedAt": "2026-12-02T20:09:10.434Z",
+      "submittedAt": "2026-12-02T20:09:21.655Z",
+      "smartStatusAt": "2026-12-02T20:14:38.871Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/2/2026",
+        "proposedEffectiveDate": "February 1, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "reviewsCompleted": {
+        "srt": "2026-12-02T20:11:59.380Z",
+        "cpoc": "2026-12-02T20:12:35.672Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
     }
   ]
 }
