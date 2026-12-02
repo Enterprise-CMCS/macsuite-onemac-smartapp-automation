@@ -514,6 +514,14 @@ test('an interrupted reservation is never reused or handed off', async () => {
         await expect(exhausted.reserve()).rejects.toThrow('between 1 and 9999');
     });
 
+    test('rolls from sequence 0001 QA99 to 0002 QA01 and continues', async () => {
+        const store = createSpaRecordStore(environment, { ...seed, state: 'OH', startSequence: 1 }, directory);
+        await store.reserve();
+        await writeFile(store.file, JSON.stringify({ ...JSON.parse(await readFile(store.file, 'utf8')), lastSuffix: 99 }));
+        expect(await store.reserve()).toBe('OH-26-0002-QA01');
+        expect(await store.reserve()).toBe('OH-26-0002-QA02');
+    });
+
     test('a saved companion letter is found by a later run, and a second letter for the same SPA is refused', async () => {
         const letter = { spaId: 'CA-26-0086-QA14', letterName: 'CA-26-0086-QA14-CL', recordId: 'a1iSL000006qb4rYAA', createdByRole: 'group_director' as const };
         await createCompanionLetterStore(environment, directory).record(letter);

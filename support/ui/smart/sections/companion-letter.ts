@@ -160,10 +160,20 @@ export class CompanionLetterRecord {
     }
 
     async createIssue(issueName: string, citation: string): Promise<void> {
-        await this.page.getByRole('button', { name: 'New Issue', exact: true }).click();
+        const newIssue = this.page.getByRole('button', { name: 'New Issue', exact: true });
         const dialog = this.page.getByRole('dialog', { name: 'New Issue' });
-        await expect(dialog).toBeVisible();
-        await dialog.getByRole('textbox', { name: 'Monitoring Action Issue', exact: true }).fill(issueName);
+        const issueField = dialog.getByRole('textbox', { name: 'Monitoring Action Issue', exact: true });
+        await newIssue.click();
+        try {
+            await expect(issueField).toBeVisible({ timeout: 20_000 });
+        } catch {
+            // The New Issue modal can stay on Lightning's "Loading" state. Cancel it without saving and reopen once.
+            await dialog.getByRole('button', { name: 'Cancel and close', exact: true }).click();
+            await expect(dialog).toBeHidden();
+            await newIssue.click();
+            await expect(issueField).toBeVisible();
+        }
+        await issueField.fill(issueName);
         await dialog.getByRole('textbox', { name: 'Citation', exact: true }).fill(citation);
         await dialog.getByLabel('*Issue Status').selectOption({ label: 'Open' });
         await dialog.getByRole('button', { name: 'Next', exact: true }).click();
