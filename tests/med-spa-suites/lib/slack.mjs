@@ -125,6 +125,23 @@ export function readTests({ suiteNames, jsonFile }) {
 }
 
 // Sends one plain-text message to the Slack workflow webhook. The URL is kept in a temporary curl config and removed afterward.
+export function postSlackText(text) {
+    const webhookUrl = process.env.SLACK_WEBHOOK_URL;
+    try {
+        writeFileSync(curlConfigFile, `url = "${webhookUrl}"\nheader = "Content-Type: application/json"\n`, { mode: 0o600 });
+        const send = spawnSync(
+            'curl',
+            ['--silent', '--show-error', '--fail', '--config', curlConfigFile, '--data-binary', '@-'],
+            { input: JSON.stringify({ text }), encoding: 'utf8' },
+        );
+        if (send.status !== 0) {
+            console.error(`\nCould not send the Slack summary. ${send.stderr}`);
+        }
+    } finally {
+        rmSync(curlConfigFile, { force: true });
+    }
+}
+
 // suiteNames lists the suites in run order. jsonFile is the Playwright JSON report for the run.
 export function sendSlackSummary({ suiteNames, jsonFile }) {
     // GitHub Actions sets CI=true. Local runs skip Slack even when SLACK_WEBHOOK_URL is in .env.
@@ -143,17 +160,5 @@ export function sendSlackSummary({ suiteNames, jsonFile }) {
     }
     const { tests, suiteNameFor } = readTests({ suiteNames, jsonFile });
     const text = buildMessage({ suiteCount: suiteNames.length, suiteNames, suiteNameFor, tests, env: process.env.TEST_ENV });
-    try {
-        writeFileSync(curlConfigFile, `url = "${webhookUrl}"\nheader = "Content-Type: application/json"\n`, { mode: 0o600 });
-        const send = spawnSync(
-            'curl',
-            ['--silent', '--show-error', '--fail', '--config', curlConfigFile, '--data-binary', '@-'],
-            { input: JSON.stringify({ text }), encoding: 'utf8' },
-        );
-        if (send.status !== 0) {
-            console.error(`\nCould not send the Slack summary. ${send.stderr}`);
-        }
-    } finally {
-        rmSync(curlConfigFile, { force: true });
-    }
+    postSlackText(text);
 }

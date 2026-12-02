@@ -46,3 +46,18 @@ jobs:
         TEST_ENV: QA
         RUN_STATUS: ${{ needs.lanes.result == 'success' && 'passed' || 'failed' }}
       run: node scripts/ci/post-regression-summary.mjs lanes
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install TestRail CLI
+      run: pip install trcli==1.15.3
+    - name: Upload regression to TestRail and post cumulative metrics
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        TESTRAIL_HOST: ${{ secrets.TESTRAIL_HOST }}
+        TESTRAIL_USERNAME: ${{ secrets.TESTRAIL_USERNAME }}
+        TESTRAIL_API_KEY: ${{ secrets.TESTRAIL_API_KEY }}
+        TESTRAIL_PROJECT_NAME: MacPRO OneMAC SMART
+        TESTRAIL_PROJECT_ID: '193'
+        TESTRAIL_PLAN_ID: '50856'
+      run: node scripts/ci/testrail-regression.mjs lanes
