@@ -176,8 +176,14 @@ export class CompanionLetterRecord {
         await issueField.fill(issueName);
         await dialog.getByRole('textbox', { name: 'Citation', exact: true }).fill(citation);
         await dialog.getByLabel('*Issue Status').selectOption({ label: 'Open' });
-        await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-        await dialog.getByRole('button', { name: 'Finish', exact: true }).click();
+        // Next can be unstable while the dialog animates, so retry the click until the Finish step appears.
+        const next = dialog.getByRole('button', { name: 'Next', exact: true });
+        const finish = dialog.getByRole('button', { name: 'Finish', exact: true });
+        await expect(async () => {
+            if (!(await finish.isVisible())) await next.click({ timeout: 5_000 });
+            await expect(finish).toBeVisible({ timeout: 5_000 });
+        }).toPass({ timeout: 60_000, intervals: [2_000] });
+        await finish.click();
         await expect(dialog).toBeHidden();
         await expect(this.issueLink(issueName)).toHaveCount(1);
     }

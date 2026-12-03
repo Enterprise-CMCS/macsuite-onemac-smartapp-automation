@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, open, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { defaultRecordsDirectory, environmentFolder } from './spa-store';
 
@@ -21,15 +21,17 @@ type CompanionLetterData = {
     records: CompanionLetterRecord[];
 };
 
-const fileName = 'companion-letters.json';
-
 export function createCompanionLetterStore(environmentUrl: string, directory = defaultRecordsDirectory) {
     const environment = new URL(environmentUrl).origin;
-    const folder = environmentFolder(directory, environmentUrl);
-    const file = path.join(folder, fileName);
-    const lockFile = `${file}.lock`;
+    const folder = path.join(environmentFolder(directory, environmentUrl), 'companion-letters');
 
-    async function read(): Promise<CompanionLetterData> {
+    // Letters are grouped by state and year, the same as SPA records: CA-26-0086-QA14 is saved in companion-letters/CA-26.json.
+    function fileFor(spaId: string) {
+        const [state, year] = spaId.split('-');
+        return path.join(folder, `${state}-${year}.json`);
+    }
+
+    async function read(file: string): Promise<CompanionLetterData> {
         let text: string;
         try {
             text = await readFile(file, 'utf8');
@@ -47,7 +49,8 @@ export function createCompanionLetterStore(environmentUrl: string, directory = d
         return stored;
     }
 
-    async function update<Result>(change: (data: CompanionLetterData) => Result): Promise<Result> {
+    async function update<Result>(file: string, change: (data: CompanionLetterData) => Result): Promise<Result> {
+        const lockFile = `${file}.lock`;
         await mkdir(folder, { recursive: true, mode: 0o700 });
         let lock;
         try {
@@ -60,7 +63,7 @@ export function createCompanionLetterStore(environmentUrl: string, directory = d
         }
         const temporary = `${file}.${randomUUID()}.tmp`;
         try {
-            const data = await read();
+            const data = await read(file);
             const result = change(data);
             await writeFile(temporary, `${JSON.stringify(data, null, 2)}\n`, { flag: 'wx', mode: 0o600 });
             await rename(temporary, file);
@@ -73,9 +76,9 @@ export function createCompanionLetterStore(environmentUrl: string, directory = d
     }
 
     return {
-        file,
+        folder,
         // Saving the same letter again is a no-op. A different letter for the same SPA is refused.
-        record: (letter: Omit<CompanionLetterRecord, 'createdAt'>) => update((data) => {
+        record: (letter: Omit<CompanionLetterRecord, 'createdAt'>) => update(fileFor(letter.spaId), (data) => {
             const existing = data.records.find((candidate) => candidate.spaId === letter.spaId);
             if (existing) {
                 if (existing.recordId === letter.recordId) return existing;
@@ -86,13 +89,18 @@ export function createCompanionLetterStore(environmentUrl: string, directory = d
             return saved;
         }),
         find: async (spaId: string): Promise<CompanionLetterRecord | undefined> => {
-            const data = await read();
+            const data = await read(fileFor(spaId));
             return data.records.find((candidate) => candidate.spaId === spaId);
         },
-        // The most recently saved letter, whichever SPA status the Group or Division Director step left it in.
+        // The most recently saved letter across all states, whichever SPA status the Group or Division Director step left it in.
         latest: async (): Promise<CompanionLetterRecord | undefined> => {
-            const data = await read();
-            return data.records.reduce<CompanionLetterRecord | undefined>((newest, candidate) =>
+            const names = await readdir(folder).catch((error) => {
+                if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+                throw error;
+            });
+            const records = (await Promise.all(names.filter((name) => name.endsWith('.json'))
+                .map((name) => read(path.join(folder, name))))).flatMap((data) => data.records);
+            return records.reduce<CompanionLetterRecord | undefined>((newest, candidate) =>
                 !newest || Date.parse(candidate.createdAt) >= Date.parse(newest.createdAt) ? candidate : newest, undefined);
         },
     };
