@@ -121,8 +121,29 @@ jobs:
         git commit -m "Update CI SPA state (${{ inputs.artifact }}, run ${{ github.run_id }})"
         for attempt in 1 2 3 4 5; do
           git push origin HEAD:ci-state && exit 0
-          git pull --rebase origin ci-state
+          if git pull --rebase origin ci-state; then continue; fi
+          # Lanes append to companion-letters.json, so merge that file by SPA ID. Any other conflict stops the save.
+          conflicted=$(git diff --name-only --diff-filter=U)
+          if [ -z "$conflicted" ] || printf '%s\n' "$conflicted" | grep -qvE '/companion-letters\.json$'; then
+            git rebase --abort
+            echo "::error::Unexpected conflict saving CI state: $conflicted"
+            exit 1
+          fi
+          for file in $conflicted; do
+            # During a rebase, stage 2 is upstream ci-state and stage 3 is this run's commit.
+            git show ":2:$file" > "$RUNNER_TEMP/upstream.json"
+            git show ":3:$file" > "$RUNNER_TEMP/ours.json"
+            node "$GITHUB_WORKSPACE/scripts/ci/merge-companion-letters.cjs" "$RUNNER_TEMP/upstream.json" "$RUNNER_TEMP/ours.json" "$file"
+            if grep -q '^<<<<<<<' "$file"; then
+              git rebase --abort
+              echo "::error::Merge did not resolve $file"
+              exit 1
+            fi
+            git add -- "$file"
+          done
+          GIT_EDITOR=true git rebase --continue
         done
+        echo "::error::Could not push CI state after 5 attempts"
         exit 1
     - name: Collect report files
       if: ${{ !cancelled() }}
