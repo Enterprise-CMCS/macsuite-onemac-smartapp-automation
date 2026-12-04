@@ -6,7 +6,7 @@ const steps = [
     {
         name: 'OneMAC: create Med SPA',
         config: 'playwright.config.ts',
-        file: 'tests/onemac/workflow/OneMAC-new-SPA.spec.ts',
+        file: 'tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts',
         args: ['--headed'],
     },
     {
@@ -19,7 +19,7 @@ const steps = [
     {
         name: 'OneMAC: Med SPA status is Under Review',
         config: 'playwright.config.ts',
-        file: 'tests/onemac/status/OneMAC-status-under-review.spec.ts',
+        file: 'tests/onemac/med-spa/status/OneMAC-status-under-review.spec.ts',
         args: ['--headed'],
     },
     {
@@ -60,7 +60,7 @@ const steps = [
     {
         name: 'OneMAC: Med SPA - final review is Approved',
         config: 'playwright.config.ts',
-        file: 'tests/onemac/status/OneMAC-final-review-approved.spec.ts',
+        file: 'tests/onemac/med-spa/status/OneMAC-final-review-approved.spec.ts',
         args: ['--headed'],
     },
 ];

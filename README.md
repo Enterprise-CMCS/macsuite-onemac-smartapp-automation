@@ -8,6 +8,92 @@ Playwright end-to-end automation for two related Medicaid workflows:
 The goal is to create a OneMAC submission once per new sequential SPA ID, persist that ID locally, and let separate SMART test runs reuse it without recreating a submission or depending on OneMAC.
 
 
+## Framework Architecture
+
+```text
+Playwright config
+├── projects: chromium, msedge, firefox
+├── reporters: html, junit, blob (suite merge only)
+└── use: trace, screenshots, viewport
+Projects and configs
+├── OneMAC project (chromium, OneMAC specs only)
+└── Report-merge config (combines step reports)
+Test files (*.spec.ts)
+├── OneMAC specs (SPA creation, RAI, status)
+├── SMART specs (role workflows)
+└── Unit specs (ID and record logic)
+Custom test fixture (test.extend)
+├── Option: smartRole (set per spec with test.use)
+├── Fixtures: spaTarget, spaId, spaStore, onemacSubmission
+├── page: role login, trace starts after login
+├── Page-object fixtures: navigation, recordSearch, spaRecord
+└── afterEach hook: failure screenshot for TestRail
+Page objects and helpers
+├── Page objects (SMART navigation, record search, SPA record, sections)
+├── Auth helpers (logins, TOTP)
+├── Config (environment, URLs, roles)
+└── Data (SPA ID allocation, record store)
+Outputs
+├── Persistent SPA record store
+└── Reports and JUnit results
+Suite runner (outside Playwright)
+└── npm scripts → suite runners → step results merged into one report
+```
+
+> **Custom fixtures** are defined in `test.extend` and used by specs in place of raw `page` setup. `smartRole` picks the login role. `spaTarget`, `spaId`, `spaStore`, and `onemacSubmission` supply the SPA under test and its saved details. `page` logs in and starts tracing. `navigation`, `recordSearch`, and `spaRecord` provide page objects. A failure hook attaches a screenshot to the TestRail result.
+
+Test structure
+
+```text
+tests/
+├── onemac/                          one product per folder
+│   ├── chip-spa/                    program type
+│   │   └── workflow/                specs for creating the SPA
+│   └── med-spa/
+│       ├── workflow/                create, respond to RAI, withdraw RAI
+│       └── status/                  status and final-review checks
+├── smart/
+│   └── med-spa/                     one folder per role
+│       ├── intake/                  intake and SME assignment
+│       ├── srt/                     review team recommendations
+│       ├── cpoc/                    recommendations and RAI controls
+│       ├── group-director/          concur, disapprove, return
+│       ├── division-director/       approve, return, companion letter
+│       └── super-user/              split SPA steps
+├── smoke/                           login check
+├── unit/                            local ID and record checks
+└── med-spa-suites/                  ordered suites (run in sequence)
+    ├── run-suite-*.mjs              one file per suite, steps in order
+    └── lib/                         shared suite runner and notifications
+```
+
+## CI Architecture
+
+```text
+CI triggers
+├── push and pull request → quality checks
+├── manual or dispatch → single suite run
+└── manual → full regression (two lanes, then summary)
+Reusable suite job
+├── environment: live QA, one run per SPA state at a time
+├── restore saved SPA state (ci-state branch)
+├── install dependencies and browser, set Central timezone
+├── run suite
+├── save SPA state back to ci-state (retries on conflict)
+└── upload reports as artifacts (30-day retention)
+Summary job (regression only)
+├── Slack summary
+├── Teams summary
+└── TestRail upload
+External systems
+├── OneMAC QA
+├── Salesforce SMART QA
+├── Slack and Teams webhooks
+└── TestRail
+Secrets
+└── role credentials and TOTP seeds, from the environment
+```
+
 ## How It Works
 
 1. **SPA ID allocation.** IDs follow `STATE-YY-NNNN-QANN` (for example `CA-26-0086-QA01`), where `QA01`-`QA99` marks automation-created IDs under each base number. The generator uses the current two-digit year and an explicitly selected state. It cycles `QA01`-`QA99` under a base number before advancing the base, and checks each candidate against OneMAC's `/itemExists` validation before use.

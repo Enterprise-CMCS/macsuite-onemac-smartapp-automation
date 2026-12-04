@@ -1,5 +1,6 @@
 import { errors, expect, Page, Response } from '@playwright/test';
 import { ciStates, localStates } from '../config/states';
+import type { SpaType } from './spa-store';
 
 export const spaStates = [...new Set([...localStates, ...ciStates, 'FL'])] as const;
 const validationTries = 3;
@@ -8,6 +9,7 @@ export const duplicateSpaMessage = 'According to our records, this SPA ID alread
 
 export type SpaOptions = {
     state: string;
+    spaType?: SpaType;
     year: string;
     startSequence: number;
     maxAttempts: number;
@@ -60,8 +62,13 @@ export function spaOptionsFromEnv(): SpaOptions {
     }
     // GitHub Actions sets CI=true. Each environment may only use its own states so local and CI stores never share SPA IDs.
     assertSpaStateAllowed(process.env.SPA_STATE);
+    const spaType = process.env.SPA_TYPE?.trim() || 'med';
+    if (spaType !== 'med' && spaType !== 'chip') {
+        throw new Error(`SPA_TYPE must be med or chip, not ${spaType}.`);
+    }
     const options = {
         state: process.env.SPA_STATE,
+        spaType: spaType as SpaType,
         year: String(new Date().getFullYear()).slice(-2),
         startSequence: Number(process.env.SPA_START_SEQUENCE ?? '1'),
         maxAttempts: Number(process.env.SPA_MAX_ATTEMPTS ?? '25'),

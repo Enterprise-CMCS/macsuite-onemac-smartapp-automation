@@ -1,12 +1,12 @@
 import path from 'node:path';
-import { test } from '../../../support/fixtures/onemac.fixture';
-import { appUrls } from '../../../support/config/urls';
-import { spaOptionsFromEnv, SpaOptions } from '../../../support/data/spa';
-import { createSpaRecordStore } from '../../../support/data/spa-store';
-import { OneMacRespondToRai } from '../../../support/ui/onemac/respond-to-rai';
-import { OneMacPackageDetails } from '../../../support/ui/onemac/package-details';
-import { OneMacDashboard } from '../../../support/ui/onemac/dashboard';
-import { raiResponseFiles } from '../../../support/data/onemac-attachments';
+import { test } from '../../../../support/fixtures/onemac.fixture';
+import { appUrls } from '../../../../support/config/urls';
+import { spaOptionsFromEnv, SpaOptions } from '../../../../support/data/spa';
+import { createSpaRecordStore } from '../../../../support/data/spa-store';
+import { OneMacRespondToRai } from '../../../../support/ui/onemac/respond-to-rai';
+import { OneMacPackageDetails } from '../../../../support/ui/onemac/package-details';
+import { OneMacDashboard } from '../../../../support/ui/onemac/dashboard';
+import { raiResponseFiles } from '../../../../support/data/onemac-attachments';
 
 // Submits a formal RAI response for an existing OneMAC package.
 // Required: SPA_STATE (no default). SPA_STATE must match the state of the RAI-issued SPA.
@@ -28,7 +28,7 @@ function toSpaDate(displayed: string): string {
 
 test('OneMAC responds to a formal RAI', async ({ page }, testInfo) => {
     const spaId = targetSpaId;
-    const letterPath = process.env.RAI_LETTER_PATH ?? path.resolve(__dirname, '../../../support/documents/upload', raiResponseFiles.letter);
+    const letterPath = process.env.RAI_LETTER_PATH ?? path.resolve(__dirname, '../../../../support/documents/upload', raiResponseFiles.letter);
     const additionalInformation = process.env.RAI_ADDITIONAL_INFORMATION ?? 'testing additional information';
 
     await new OneMacRespondToRai(page).submit(spaId, letterPath, additionalInformation);

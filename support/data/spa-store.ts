@@ -16,6 +16,8 @@ const reviewRoles: ReviewRole[] = ['srt', 'cpoc'];
 
 type SpaRecord = {
     spaId: string;
+    // Records saved before this field existed are MED.
+    spaType?: SpaType;
     onemacStatus: OnemacStatus;
     smartStatus: SmartStatus | null;
     reservedAt: string;
@@ -77,8 +79,16 @@ type SequenceData = {
     year: string;
     lastReserved: number;
     lastSuffix: number;
-    latestSubmittedSpaId: string | null;
+    latestSubmittedSpaIds: Partial<Record<SpaType, string | null>>;
     records: SpaRecord[];
+};
+
+// Stores written before per-type pointers kept one `latestSubmittedSpaId`, which is read as the MED pointer.
+type StoredSequence = Omit<SequenceData, 'records' | 'lastSuffix' | 'latestSubmittedSpaIds'> & {
+    lastSuffix?: number;
+    latestSubmittedSpaId?: string | null;
+    latestSubmittedSpaIds?: Partial<Record<SpaType, string | null>>;
+    records: StoredRecord[];
 };
 
 export const defaultRecordsDirectory = path.resolve(__dirname, '../../playwright/.records');
@@ -91,6 +101,7 @@ export function environmentFolder(directory: string, environmentUrl: string): st
 function hasInvalidFields(record: SpaRecord | SpaSplit): boolean {
     const smart = record.smartStatus;
     return !Number.isFinite(Date.parse(record.reservedAt))
+        || (record.spaType !== undefined && !spaTypes.includes(record.spaType))
         || !onemacStatuses.includes(record.onemacStatus)
         || (record.onemacStatus !== 'reserved' && !Number.isFinite(Date.parse(record.submittedAt ?? '')))
         || (record.onemacStatus === 'under_review' && !Number.isFinite(Date.parse(record.underReviewAt ?? '')))
@@ -117,14 +128,21 @@ function findRecord(data: SequenceData, spaId: string): SpaRecord | SpaSplit | u
     return undefined;
 }
 
+// MED and CHIP share one store per state and year, so they share one sequence and one set of IDs.
+// Each record carries its type, and each store only reads records of its own type.
+export type SpaType = 'med' | 'chip';
+const spaTypes: SpaType[] = ['med', 'chip'];
+type StoreOptions = Pick<SpaOptions, 'state' | 'year' | 'startSequence'> & { spaType?: SpaType };
+
 export function createSpaRecordStore(
     environmentUrl: string,
-    options: Pick<SpaOptions, 'state' | 'year' | 'startSequence'>,
+    options: StoreOptions,
     directory = defaultRecordsDirectory,
 ) {
     const environment = new URL(environmentUrl).origin;
     const state = formatSpaId(options.state, options.year, options.startSequence).split('-')[0];
     const folder = environmentFolder(directory, environmentUrl);
+    const spaType: SpaType = options.spaType ?? 'med';
     const file = path.join(folder, `${state}-${options.year}.json`);
     const lockFile = `${file}.lock`;
 
@@ -133,6 +151,9 @@ export function createSpaRecordStore(
         const { status, onemacStatus, smartStatus, ...rest } = record;
         return { ...rest, onemacStatus: onemacStatus ?? (status as OnemacStatus), smartStatus: smartStatus ?? null };
     }
+
+    // Lookups see only this store's type. Records saved before the type field existed are MED.
+    const ofType = (records: SpaRecord[]) => records.filter((record) => (record.spaType ?? 'med') === spaType);
 
     async function read(): Promise<SequenceData> {
         let text: string;
@@ -143,18 +164,22 @@ export function createSpaRecordStore(
             return {
                 version: 1, environment, state, year: options.year,
                 lastReserved: options.startSequence - 1, lastSuffix: 0,
-                latestSubmittedSpaId: null, records: [],
+                latestSubmittedSpaIds: {}, records: [],
             };
         }
-        const stored = JSON.parse(text) as Omit<SequenceData, 'records' | 'lastSuffix'> & { lastSuffix?: number; records: StoredRecord[] };
+        const stored = JSON.parse(text) as StoredSequence;
+        const pointers = stored.latestSubmittedSpaIds ?? (stored.latestSubmittedSpaId !== undefined ? { med: stored.latestSubmittedSpaId } : {});
         if (stored.version !== 1 || stored.environment !== environment || stored.state !== state
             || stored.year !== options.year || !Number.isInteger(stored.lastReserved)
             || stored.lastReserved < 0 || stored.lastReserved > 9999 || !Array.isArray(stored.records)
-            || (stored.latestSubmittedSpaId !== null && typeof stored.latestSubmittedSpaId !== 'string')
+            || Object.entries(pointers).some(([type, id]) => !spaTypes.includes(type as SpaType) || (id !== null && typeof id !== 'string'))
             || !Number.isInteger(stored.lastSuffix ?? 0) || (stored.lastSuffix ?? 0) < 0 || (stored.lastSuffix ?? 0) > 99) {
             throw new Error(`Invalid SPA sequence store: ${file}. Refusing to reset it.`);
         }
-        const data: SequenceData = { ...stored, lastSuffix: stored.lastSuffix ?? 0, records: stored.records.map(migrateRecord) };
+        const data: SequenceData = {
+            version: 1, environment, state, year: options.year, lastReserved: stored.lastReserved,
+            lastSuffix: stored.lastSuffix ?? 0, latestSubmittedSpaIds: pointers, records: stored.records.map(migrateRecord),
+        };
         const ids = new Set<string>();
         const invalid = () => new Error(`Invalid SPA record in ${file}. Refusing to reset it.`);
         for (const record of data.records) {
@@ -174,9 +199,11 @@ export function createSpaRecordStore(
                 ids.add(split.spaId);
             }
         }
-        if (data.latestSubmittedSpaId !== null
-            && !data.records.some((record) => record.spaId === data.latestSubmittedSpaId && record.onemacStatus === 'submitted')) {
-            throw new Error(`Invalid submitted SPA reference in ${file}.`);
+        for (const [type, id] of Object.entries(data.latestSubmittedSpaIds)) {
+            if (id !== null && id !== undefined
+                && !data.records.some((record) => record.spaId === id && record.onemacStatus === 'submitted' && (record.spaType ?? 'med') === type)) {
+                throw new Error(`Invalid submitted SPA reference in ${file}.`);
+            }
         }
         return data;
     }
@@ -193,7 +220,7 @@ export function createSpaRecordStore(
 
     async function latestInSmartStatus(status: SmartStatus): Promise<SpaRecord & { environment: string; state: string; year: string }> {
         const data = await read();
-        const record = [...data.records].reverse().find((candidate) => candidate.smartStatus === status);
+        const record = [...ofType(data.records)].reverse().find((candidate) => candidate.smartStatus === status);
         if (!record) {
             throw new Error(`No SPA in ${status} for ${environment}, ${state}-${options.year}. Run the earlier suite steps first.`);
         }
@@ -210,7 +237,7 @@ export function createSpaRecordStore(
         const data = await read();
         const wanted = Array.isArray(statuses) ? statuses : [statuses];
         const waiting = (record: SpaRecord | SpaSplit) => wanted.includes(record.smartStatus as SmartStatus) && (role === undefined || !record[finished]?.[role]);
-        const parent = [...data.records].reverse().find((candidate) => waiting(candidate) || (candidate.splits ?? []).some(waiting));
+        const parent = [...ofType(data.records)].reverse().find((candidate) => waiting(candidate) || (candidate.splits ?? []).some(waiting));
         if (!parent) {
             throw new Error(`No SPA in ${wanted.join(' or ')}${role ? ` waiting for ${role}` : ''} in ${environment}, ${state}-${options.year}. Run the earlier suite steps first.`);
         }
@@ -222,7 +249,7 @@ export function createSpaRecordStore(
     async function latestSubmittedWorkflow(): Promise<Array<SpaRecord & { environment: string; state: string; year: string }>> {
         const data = await read();
         const waiting = (record: SpaRecord | SpaSplit) => record.smartStatus === 'pending_first_clock' && record.onemacStatus === 'submitted';
-        const parent = [...data.records].reverse().find((candidate) => waiting(candidate) || (candidate.splits ?? []).some(waiting));
+        const parent = [...ofType(data.records)].reverse().find((candidate) => waiting(candidate) || (candidate.splits ?? []).some(waiting));
         if (!parent) {
             throw new Error(`No submitted SPA waiting for OneMAC Under Review in ${environment}, ${state}-${options.year}. Run OneMAC creation and intake first.`);
         }
@@ -264,7 +291,7 @@ export function createSpaRecordStore(
             const spaId = formatSpaId(state, options.year, sequence, `QA${String(suffix).padStart(2, '0')}`);
             data.lastReserved = sequence;
             data.lastSuffix = suffix;
-            data.records.push({ spaId, onemacStatus: 'reserved', smartStatus: null, reservedAt: new Date().toISOString() });
+            data.records.push({ spaId, spaType, onemacStatus: 'reserved', smartStatus: null, reservedAt: new Date().toISOString() });
             return spaId;
         }),
         markSubmitted: async (spaId: string) => {
@@ -277,7 +304,7 @@ export function createSpaRecordStore(
                 // OneMAC creation is the start of the SMART workflow, so the SPA waits for intake.
                 record.smartStatus = 'intake_needed';
                 record.smartStatusAt = record.submittedAt;
-                data.latestSubmittedSpaId = spaId;
+                data.latestSubmittedSpaIds[record.spaType ?? 'med'] = spaId;
             });
         },
         markPendingFirstClock: (spaId: string) => update((data) => {
@@ -287,7 +314,8 @@ export function createSpaRecordStore(
             record.smartStatus = 'pending_first_clock';
             record.smartStatusAt = new Date().toISOString();
             // Intake is done for this SPA, so the latest-submitted lookup must not return it again.
-            if (data.latestSubmittedSpaId === spaId) data.latestSubmittedSpaId = null;
+            const type = record.spaType ?? 'med';
+            if (data.latestSubmittedSpaIds[type] === spaId) data.latestSubmittedSpaIds[type] = null;
         }),
         // Called when a reviewer finishes. Once SRT and CPOC are both done, the SPA moves to Pending - Concurrence,
         // or to Pending - Disapproval when either reviewer recommended disapproval (disapproval skips concurrence).
@@ -414,14 +442,14 @@ export function createSpaRecordStore(
         // The newest SPA still awaiting intake; cleared once intake marks it Pending - First Clock.
         latestSubmitted: async () => {
             const data = await read();
-            const record = data.records.find((candidate) => candidate.spaId === data.latestSubmittedSpaId);
+            const record = ofType(data.records).find((candidate) => candidate.spaId === data.latestSubmittedSpaIds[spaType]);
             if (!record) throw new Error(`No confirmed SPA submission for ${environment}, ${state}-${options.year}. Run OneMAC creation first.`);
             return { ...record, environment, state, year: options.year };
         },
         // The newest SPA submitted from OneMAC in this state. Unlike latestSubmitted it stays set after intake moves the SPA on.
         newestSubmitted: async () => {
             const data = await read();
-            const record = [...data.records].reverse().find((candidate) => candidate.onemacStatus !== 'reserved');
+            const record = [...ofType(data.records)].reverse().find((candidate) => candidate.onemacStatus !== 'reserved');
             if (!record) throw new Error(`No confirmed SPA submission for ${environment}, ${state}-${options.year}. Run OneMAC creation first.`);
             return { ...record, environment, state, year: options.year };
         },
@@ -455,7 +483,7 @@ export function createSpaRecordStore(
         // The newest SPA the Group Director returns to review, from either Pending - Concurrence or Pending - Disapproval.
         latestAwaitingGroupDirector: async () => {
             const data = await read();
-            const record = [...data.records].reverse().find((candidate) => candidate.smartStatus === 'pending_concurrence' || candidate.smartStatus === 'pending_disapproval');
+            const record = [...ofType(data.records)].reverse().find((candidate) => candidate.smartStatus === 'pending_concurrence' || candidate.smartStatus === 'pending_disapproval');
             if (!record) {
                 throw new Error(`No SPA awaiting the Group Director for ${environment}, ${state}-${options.year}. Run the earlier suite steps first.`);
             }
@@ -468,7 +496,7 @@ export function createSpaRecordStore(
 export async function selectSpaTarget(
     environmentUrl: string,
     overrideSpaId: string | undefined,
-    envOptions: Pick<SpaOptions, 'state' | 'year' | 'startSequence'>,
+    envOptions: StoreOptions,
     directory = defaultRecordsDirectory,
 ): Promise<{ spaId: string; state: string; year: string }> {
     if (overrideSpaId) {
@@ -482,9 +510,9 @@ export async function selectSpaTarget(
 // Store for SPA_STATE and year, once that state has a confirmed submission, so SMART lookups match the target.
 export async function currentSpaStore(
     environmentUrl: string,
-    envOptions: Pick<SpaOptions, 'state' | 'year' | 'startSequence'>,
+    envOptions: StoreOptions,
     directory = defaultRecordsDirectory,
 ) {
     const target = await selectSpaTarget(environmentUrl, undefined, envOptions, directory);
-    return createSpaRecordStore(environmentUrl, { state: target.state, year: target.year, startSequence: 1 }, directory);
+    return createSpaRecordStore(environmentUrl, { state: target.state, year: target.year, startSequence: 1, spaType: envOptions.spaType }, directory);
 }

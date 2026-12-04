@@ -4,7 +4,7 @@ Environment variables go before the command. Run from the repository root.
 
 `playwright.config.ts` runs all specs (`tests/`, excluding `tests/unit`) at a 1820x980 viewport.
 
-`SPA_STATE` selects the state whose record store the OneMAC specs read. The OneMAC workflow specs (`OneMAC-new-SPA`,
+`SPA_STATE` selects the state whose record store the OneMAC specs read. `SPA_TYPE` selects the SPA type the SMART steps read: `med` (default) or `chip`. MED and CHIP records share one store per state and year, so a SMART run with `SPA_TYPE=chip` picks the newest CHIP submission and ignores MED records, and the reverse for MED. `SPA_ID` still targets one record of either type. The OneMAC workflow specs (`OneMAC-new-SPA`,
 `OneMAC-respond-rai`, `OneMAC-withdraw-rai`, and `cpoc-enable-rai-withdrawal`) have no default, so you must set it on every run, and they fail before any browser step if it's
 missing. The other specs still default to `CA`. Use the same value for every step of a run. If no record in the store
 matches, the spec stops with `No SPA in <status> for <env>, <state>-<year>`.
@@ -19,8 +19,8 @@ matches, the spec stops with `No SPA in <status> for <env>, <state>-<year>`.
 | Run SMART test as a role | `SF_ROLE=INTAKE npx playwright test tests/smart/med-spa/intake/intake.spec.ts --project=chromium --headed` |
 | Run SMART test on a chosen stored SPA (runs only that SPA) | `SPA_ID=CA-26-0086-QA13 SF_ROLE=INTAKE npx playwright test tests/smart/med-spa/intake/intake.spec.ts --project=chromium --headed` |
 | Run SMART tests via npm script | `SF_ROLE=CPOC npm run test:smart -- intake.spec.ts --headed` |
-| Create a new OneMAC SPA (live: submits a record) | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/workflow/OneMAC-new-SPA.spec.ts` |
-| Create a new OneMAC SPA on Edge or Firefox (live: submits a record) | `SPA_STATE=VA npx playwright test --project=msedge --headed tests/onemac/workflow/OneMAC-new-SPA.spec.ts` (use `--project=firefox` for Firefox) |
+| Create a new OneMAC SPA (live: submits a record) | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts` |
+| Create a new OneMAC SPA on Edge or Firefox (live: submits a record) | `SPA_STATE=VA npx playwright test --project=msedge --headed tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts` (use `--project=firefox` for Firefox) |
 | Create a new OneMAC SPA in Chrome, Edge, and Firefox in parallel (live: submits three records, one per browser; one merged report and one Slack message) | `npm run test:browsers` |
 | Run OneMAC new-SPA workflow (live: submits a record) | `SPA_STATE=CA npm run test:onemac` |
 | Run OneMAC RAI response workflow (live: starts the review clock) | `SPA_STATE=CO npm run test:onemac-rai-response` |
@@ -69,12 +69,12 @@ Each row uses its own account: the Division Director and Group Director steps ru
 
 | Spec | Command |
 | --- | --- |
-| New SPA (creates a record) | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/workflow/OneMAC-new-SPA.spec.ts` |
-| Respond to RAI (live: starts the review clock) | `SPA_STATE=CO npx playwright test --project=chromium --headed tests/onemac/workflow/OneMAC-respond-rai.spec.ts` |
-| Status: under review + subsequent documents upload (live: submits a subsequent-documents package to the newest Pending - First Clock SPA on every run) | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/status/OneMAC-status-under-review.spec.ts` |
-| Withdraw RAI response (live: notifies CMS; needs CPOC enable first) | `SPA_STATE=CO npx playwright test --project=chromium --headed tests/onemac/workflow/OneMAC-withdraw-rai.spec.ts` |
-| Status: RAI issued | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/status/OneMAC-status-rai-issued.spec.ts` |
-| Status: final review approved | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/status/OneMAC-final-review-approved.spec.ts` |
+| New SPA (creates a record) | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts` |
+| Respond to RAI (live: starts the review clock) | `SPA_STATE=CO npx playwright test --project=chromium --headed tests/onemac/med-spa/workflow/OneMAC-respond-rai.spec.ts` |
+| Status: under review + subsequent documents upload (live: submits a subsequent-documents package to the newest Pending - First Clock SPA on every run) | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/med-spa/status/OneMAC-status-under-review.spec.ts` |
+| Withdraw RAI response (live: notifies CMS; needs CPOC enable first) | `SPA_STATE=CO npx playwright test --project=chromium --headed tests/onemac/med-spa/workflow/OneMAC-withdraw-rai.spec.ts` |
+| Status: RAI issued | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/med-spa/status/OneMAC-status-rai-issued.spec.ts` |
+| Status: final review approved | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/med-spa/status/OneMAC-final-review-approved.spec.ts` |
 
 The RAI response row uses `CO` because `CO-26-0001-QA06` is the SPA in `pending_rai`. Use the state of the
 pending SPA. The status rows use `CA`, the default. Change `SPA_STATE` to match the SPA you're checking.

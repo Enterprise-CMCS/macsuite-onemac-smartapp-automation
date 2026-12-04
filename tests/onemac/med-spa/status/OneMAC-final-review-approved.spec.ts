@@ -1,10 +1,10 @@
-import { test } from '../../../support/fixtures/onemac.fixture';
-import { appUrls } from '../../../support/config/urls';
-import { spaOptionsFromEnv } from '../../../support/data/spa';
-import { createSpaRecordStore } from '../../../support/data/spa-store';
-import { OneMacDashboard } from '../../../support/ui/onemac/dashboard';
-import { OneMacPackageDetails } from '../../../support/ui/onemac/package-details';
-import { eachSpa } from '../../../support/ui/smart/each-spa';
+import { test } from '../../../../support/fixtures/onemac.fixture';
+import { appUrls } from '../../../../support/config/urls';
+import { spaOptionsFromEnv } from '../../../../support/data/spa';
+import { createSpaRecordStore } from '../../../../support/data/spa-store';
+import { OneMacDashboard } from '../../../../support/ui/onemac/dashboard';
+import { OneMacPackageDetails } from '../../../../support/ui/onemac/package-details';
+import { eachSpa } from '../../../../support/ui/smart/each-spa';
 
 const cpocName = 'CPOC4 Automation';
 // Final Disposition Date is set when the Division Director approves, so it is a date rather than a fixed value.

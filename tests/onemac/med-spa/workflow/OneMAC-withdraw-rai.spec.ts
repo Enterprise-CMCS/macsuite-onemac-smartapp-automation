@@ -1,11 +1,11 @@
 import path from 'node:path';
-import { test } from '../../../support/fixtures/onemac.fixture';
+import { test } from '../../../../support/fixtures/onemac.fixture';
 import { expect } from '@playwright/test';
-import { appUrls } from '../../../support/config/urls';
-import { spaOptionsFromEnv } from '../../../support/data/spa';
-import { createSpaRecordStore } from '../../../support/data/spa-store';
-import { OneMacDashboard } from '../../../support/ui/onemac/dashboard';
-import { raiResponseFiles } from '../../../support/data/onemac-attachments';
+import { appUrls } from '../../../../support/config/urls';
+import { spaOptionsFromEnv } from '../../../../support/data/spa';
+import { createSpaRecordStore } from '../../../../support/data/spa-store';
+import { OneMacDashboard } from '../../../../support/ui/onemac/dashboard';
+import { raiResponseFiles } from '../../../../support/data/onemac-attachments';
 
 // Withdraws a formal RAI response in OneMAC after CPOC enables RAI response withdrawal in SMART.
 // Required: SPA_STATE (no default). SPA_STATE must match the state of the SPA.
@@ -37,7 +37,7 @@ test('OneMAC withdraws the formal RAI response for an RAI withdrawal', async ({ 
         const fileChooserPromise = page.waitForEvent('filechooser');
         await page.getByTestId('supportingDocumentation-click').click();
         const fileChooser = await fileChooserPromise;
-        await fileChooser.setFiles(path.resolve(__dirname, '../../../support/documents/upload', raiResponseFiles.letter));
+        await fileChooser.setFiles(path.resolve(__dirname, '../../../../support/documents/upload', raiResponseFiles.letter));
         await expect(page.getByText(raiResponseFiles.letter, { exact: true })).toBeVisible();
         await page.getByRole('textbox', { name: 'Explain your need for withdrawal.', exact: true }).fill(withdrawalAdditionalInformation);
     });
