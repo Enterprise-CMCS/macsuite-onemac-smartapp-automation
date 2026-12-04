@@ -1938,6 +1938,1404 @@ Issue #1: The SRT Review table name should be "90 Day Clock Review"
 As a SMART Super User, I want to initiate a Split SPA (CHIP) from an existing SPA record in SMART, so that SMART creates a new Split SPA -and initiates creation of the corresponding SPA record in OneMAC-
 
 
+### OMO-2707: CHIP SPA | Review | 90-Day Clock Pause & Resume (Canceled)
+
+**Acceptance criteria:**
+
+*Given* a CHIP SPA review clock is active, paused, or resumed,
+*When* a business day passes,
+*Then* the system updates the elapsed review days based on the current clock status as follows:
+
+*Clock Accrues Days While Active*
+ * When the review clock is active and not paused, the elapsed days count increases by one for each applicable business day.
+
+*Clock Stops Accruing While Paused*
+ * When the review clock is paused, the elapsed days count does not increase while the clock remains paused.
+ * The following fields are cleared out when the clock for CHIP SPA pauses, while an RAI has been issued:
+   * The Days on Clock and Days Remaining fields are cleared out
+   * The 90th Day is cleared out
+   * The Milestone Date fields are cleared out
+   * The Alert Date 1, Alert Date 2 and Alert Date 3 fields are cleared out
+ * The fields above need to be re-calculated to resume the accrual based on how long the record was on RAI.
+
+*Clock Resumes After Pause*
+ * When a paused review clock is resumed, the elapsed days count resumes increasing from where it left off for each applicable business day.
+ * Days that occurred while the clock was paused are not added to the elapsed days count.
+
+**Description:**
+
+As a system, I want to continue accruing days on the review clock unless it is explicitly paused, so that the elapsed time accurately reflects ongoing active review periods.
+
+### OMO-2708: CHIP SPA | Review | Adjudication 90-Day Clock Impacts (Canceled)
+
+**Acceptance criteria:**
+
+*Given* a CHIP SPA review clock is active and a qualifying trigger event occurs,
+*When* an RAI is issued, an RAI response is received, the submission is adjudicated or withdrawn, or a Super User updates the status of a deemed approval submission,
+*Then* the system pauses, resumes, or stops the review clock as applicable and records the clock activity as follows:
+
+*Clock Pauses When an RAI Is Issued*
+ * When an RAI is issued on a CHIP SPA with an active review clock, the system pauses the clock.
+ * The RAI-related clock pause is logged with the date/time and reason or triggering event.
+
+*Clock Resumes After RAI Response*
+ * When the state's RAI response is received and recorded, the system resumes the review clock.
+ * The clock resumes accruing days from the point at which it was paused.
+
+*Clock Stops When CHIP SPA Is Adjudicated*
+ * When a CHIP SPA is adjudicated, the system stops the review clock.
+ * The clock activity is logged in Field History Tracking.
+
+*Clock Stops When CHIP SPA Is Withdrawn*
+ * When a CHIP SPA is withdrawn, the system stops the review clock.
+ * The clock activity is logged in Field History Tracking.
+
+*Clock Stops for Deemed Approval Submission*
+ * When a CHIP SPA has exceeded 90 days and is considered a deemed approval, a Super User can update the submission status.
+ * When the Super User updates the status, the system stops the review clock.
+ * The clock activity is logged in Field History Tracking.
+
+**Description:**
+
+As a system, I want to pause or stop the review clock when specific trigger events occur, including an RAI being issued, adjudication, withdrawal, or a Super User updating the status of a deemed approval submission, so that the clock accurately reflects only active CMS review time.
+
+### OMO-2752: CHIP SPA | Review | RAI Issued / RAI Response Received 90-Day Clock Impacts (Canceled)
+
+**Acceptance criteria:**
+
+*Given* a CHIP SPA submission has an active or paused 90-day review clock,
+*When* I view the submission record, or an RAI is issued or responded to,
+*Then* the system displays and manages the 90-day clock as follows:
+
+*RAI Dates*
+ * If the RAI Issue Date, RAI Response Received Date, or RAI Withdrawal Date falls on a weekend or federal holiday, the system recalculates it to the next business day.
+
+*Pause 90-Day Clock When RAI Is Issued*
+ * When the RAI Issue Date is recorded, the 90-day clock pauses.
+ * Days on Clock and Days Remaining accrued up to the pause are retained and displayed unchanged.
+ * The RAI Issue Date is displayed on the submission record.
+ * The SPA status changes to Pending RAI.
+ * Example: Clock Start Date is Monday, Jan 1, and the RAI Issue Date is Tuesday, Jan 30. The clock is paused with Days on Clock = 29 and Days Remaining = 61, and both values stay the same while paused.
+
+*Resume 90-Day Clock on RAI Response Received*
+ * When the RAI Response Received Date is recorded, the 90-day clock resumes.
+ * The 90-day clock resumes from the Days on Clock value it had at the point of pause, not from zero.
+ * A response received on a weekend or federal holiday resumes the clock on the next business day.
+ * The RAI Response Received Date is displayed on the submission record.
+
+**Description:**
+
+As a user, I want to see the 90-day review clock and elapsed days, with the 90-day clock pausing when an RAI is issued and resuming when a response is recorded, so that the single 90-day clock accurately reflects active review time throughout the RAI process.
+
+### OMO-2755: CHIP SPA | Review | RAI Withdrawal 90-Day Clock Impacts (Canceled)
+
+**Acceptance criteria:**
+
+*Given* a CHIP SPA's review clock had resumed after an RAI response was recorded,
+*When* the state withdraws that RAI response,
+*Then* the system applies the following rules:
+
+*Clock Pause on RAI Response Withdrawal*
+ * When the state withdraws an RAI response, the clock pauses.
+ * The state withdraws the response on a weekend: the RAI Withdrawal Date is recorded as the next business day. The clock pauses and the status returns to Pending RAI. No days accrue until a new response is received.
+
+*Clock Reset to Original RAI Issue Point*
+ * When the clock pauses due to a withdrawn RAI response, the elapsed days reset back to the value they were at when the most recent RAI was originally issued.
+ * Example: The RAI was issued at 20 Days on Clock / 70 Days Remaining. The response resumes the clock from 20. Ten days later the clock shows 30 / 60. When the state withdraws the response, the clock resets to 20 / 70 and is paused.
+
+**Description:**
+
+As a user, I want the 90-day clock to pause and reset when a state withdraws an RAI response, so that the clock accurately reflects an RAI that is open again.
+
+### OMO-2852: QA Validation - CHIP | Intake | 1.3 Clock Management (To Do)
+
+**Acceptance criteria:**
+
+ # System starts the 90-day CHIP SPA review clock using the Initial Submission Date as Day 0.
+ # System calculates and displays the current elapsed days for the 90-day clock.
+ # System continues accruing days unless the clock is paused.
+ # The clock is paused when an RAI is issued, the CHIP SPA is adjudicated or withdrawn, or a Super User updates the status of a deemed submission.
+ # System displays the elapsed review days on the CHIP SPA record.
+
+### OMO-3377: CHIP SPA | Review | Multiple RAIs 90-Day Clock Impacts (Canceled)
+
+**Acceptance criteria:**
+
+*Given* a CHIP SPA already has one completed RAI record,
+*When* a user creates a new RAI,
+*Then* a second, separate RAI record is created, and each record is independently tracked as follows:
+
+*Multiple RAI Records*
+ * A second (or subsequent) RAI record is created when a new RAI is initiated on the same submission.
+ * Each RAI record maintains its own issue date, questions, and response data, independent of the others.
+ * Each RAI's Issue Date and Response Received Date are tracked and displayed individually on the submission record.
+
+*RAI Record ID Format*
+ * Each RAI record's ID follows the format [Submission ID]-RAI-[sequence number] (e.g., CA-2342-12-RAI-1, CA-2342-12-RAI-2).
+ * The sequence number increments with each new RAI record created on the submission.
+
+*Multiple RAIs Within One 90-Day Clock*
+ * When a second (or subsequent) RAI is issued, the clock pauses again, using the same overall 90-day clock.
+ * Elapsed days reflect the cumulative active review time across all RAIs, not a reset count per RAI.
+
+*Resetting SRT Records for a New RAI*
+ * When a response is received from the state on the previous RAI, the system clears the RAI fields on each SRT member's SRT record (e.g., RAI question status, completeness status, and previously entered questions).
+ * When the RAI fields are cleared, the Review Progress status on each SRT record resets to "Assigned," so SRT members are prompted to re-engage for the new RAI.
+
+Note: We cannot track individual questions to each RAI but can have consolidated questions. SPIKE story to review the RAI: OMO-1530.
+
+**Description:**
+
+As a user, I want the system to support multiple, independently tracked RAI records per submission within a single 90-day clock, with SRT review progress reset for each new RAI, so that each round of questions and responses is tracked cleanly, and no stale data carries over from a prior RAI.
+
+### OMO-3465: CHIP SPA status is updated to Pending - First Clock when Intake is marked Complete (Test Passed)
+
+**Description:**
+
+Super User/CPOC marks Intake Complete.
+
+Expected: SPA Status should update to Pending.
+
+Actual: SPA status is updated to Pending - First Clock.
+
+### OMO-3533: CHIP SPA - Calculate / Manage 90-Day Review Clock (First RAI) (Testing)
+
+**Acceptance criteria:**
+
+**Initial Clock Calculation**
+ * *Given* a CHIP SPA has an Initial Submission Date, *when* the review clock is initiated, *then* the system:
+   * Sets the Days on Clock based on elapsed active days from the Initial Submission Date.
+   * Sets Days Remaining = 90 - Days on Clock.
+   * Calculates the 90th Day based on the Initial Submission Date, adjusting for weekend or recognized holiday, to move the 90th Day to the next business day.
+
+**When the (First) RAI Is Issued**
+ * *Given* the CHIP SPA review clock is actively accruing, *when* an RAI is issued and RAI issued date is added/updated, *then* the system:
+   * Pauses clock accrual as of the RAI Issued Date.
+   * Days on Clock = RAI Issued Date - Initial Submission Date.
+   * Days Remaining = 90 - Days on Clock.
+   * Clears the 90th Day.
+   * Updates the SPA status to Pending RAI.
+   * Prevents Days on Clock and Days Remaining from changing while the clock remains paused.
+   * The Initial Submission Date shouldn't be editable for all users including Super users. (added per discussion with Anthony on 11/24)
+
+**When the (First) RAI Response Is Received**
+ * *Given* the clock is paused for an RAI, *when* the RAI Response is received and RAI Response Received date > RAI Withdrawn Date, *then* the system:
+   * Resumes clock accrual on the RAI Response Received Date.
+   * Begins increasing Days on Clock as of RAI Response Received Date: (Current Date - RAI Response Received Date) + (RAI Issued Date - Initial Submission Date).
+   * Begins decreasing Days Remaining as of RAI Response Received Date: 90 - Days on Clock.
+   * Recalculates the 90th Day to [Current date + Days Remaining], adjusting for weekend/holiday to fall on the next business day, if applicable.
+   * Updates the Status of the CHIP SPA to Pending.
+   * The Initial Submission Date and RAI Issue Date shouldn't be editable for all users including Super users. (added per discussion with Anthony on 11/24)
+
+**When the (First) RAI Response Is Withdrawn**
+ * *Given* the First RAI Response was received and the clock resumed, *when* that RAI Response is withdrawn and RAI Response Withdrawn date > RAI Response Received Date, *then* the system:
+   * Pauses the clock again.
+   * Removes the active days that accrued after the withdrawn RAI Response.
+   * Resets Days on Clock = [First RAI Issued Date - Initial Submission Date].
+   * Resets Days Remaining = [90 - Days on Clock].
+   * Clears the 90th Day.
+   * Keeps Days on Clock and Days Remaining unchanged until a valid RAI Response is received again.
+   * The Initial Submission Date and RAI Issue Date shouldn't be editable for all users including Super users. (added per discussion with Anthony on 11/24)
+
+**When the First RAI Response Is Received Again**
+ * *Given* the First RAI Response was withdrawn and the clock is paused, *when* a subsequent valid response is received and RAI Response Received Date > RAI Response Withdrawn Date, *then* the system:
+   * Resumes clock accrual on the new RAI Response Received Date.
+   * Begins increasing Days on Clock as of RAI Response Received Date: (Current Date - RAI Response Received Date) + (RAI Issued Date - Initial Submission Date).
+   * Begins decreasing Days Remaining as of RAI Response Received Date: 90 - Days on Clock.
+   * Recalculates the 90th Day to [Current date + Days Remaining], adjusting for weekend/holiday to fall on the next business day, if applicable.
+   * The Initial Submission Date and RAI Issue Date shouldn't be editable for all users including Super users. (added per discussion with Anthony on 11/24)
+
+**Description:**
+
+As a SMART user, I want the system to automatically calculate and maintain the 90th Day, Days on Clock, and Days Remaining based on active review days, so that the CHIP SPA statutory review clock accurately reflects active CMS review time and excludes periods when the clock is paused for an RAI.
+
+### OMO-3549: CHIP SPA - Replace Pending - First Clock and Pending Second Clock with Pending (Test Passed)
+
+**Acceptance criteria:**
+
+ * When I submit a CHIP application, the SPA status should be Intake Needed.
+ * When I check the Intake Completed checkbox, the SPA status should be Pending.
+ * When I enter the RAI Issued Date for the CHIP RAI, the SPA status should be Pending RAI.
+ * When I enter the RAI Response Received Date, the SPA status should be Pending.
+ * When I enter the RAI Response Withdrawn Date and it is greater than the RAI Response Received Date, the SPA status should be Pending RAI.
+ * When I enter the RAI Response Withdrawn Date and the RAI Response Received Date is greater than or equal to it, the SPA status should be Pending.
+
+**Description:**
+
+The Medicaid statuses "Pending - First Clock" and "Pending - Second Clock" map to the CHIP status "Pending".
+
+### OMO-3581: Days On Clock and Days Remaining fields are not visible to any user except Super user (Test Passed)
+
+**Description:**
+
+Env: QA. SPA: CHIP SPA MD-26-1116-V1.
+
+Fields: Days On Clock and Days Remaining are not displayed for any user (Intake CPOC, SRT) except Super User.
+
+### OMO-3712: OMO-3533 Deploy Permission Sets (Test Passed)
+
+**Acceptance criteria:**
+
+*When the (First) RAI Is Issued*
+ * *Given* the CHIP SPA review clock is actively accruing, *when* an RAI is issued and RAI issued date is added/updated, *then* the system:
+   * Pauses clock accrual as of the RAI Issued Date.
+   * Preserves the current Days on Clock and Days Remaining.
+   * Clears the 90th Day.
+   * Updates the SPA status to Pending RAI.
+   * Prevents Days on Clock and Days Remaining from changing while the clock remains paused.
+   * The Initial Submission Date should be uneditable. (added per discussion with Anthony on 11/24)
+
+**Description:**
+
+As a SMART user, I want the system to automatically calculate and maintain the 90th Day, Days on Clock, and Days Remaining based on active review days, so that the CHIP SPA statutory review clock accurately reflects active CMS review time and excludes periods when the clock is paused for an RAI.
+
+### OMO-3716: OMO-3533 When the (First) RAI Response Is Received (Canceled)
+
+**Acceptance criteria:**
+
+*When the (First) RAI Response Is Received*
+ * *Given* the clock is paused for an RAI, *when* the RAI Response is received and RAI Response Received date > RAI Withdrawn Date, *then* the system:
+   * Resumes clock accrual on the RAI Response Received Date.
+   * Begins increasing Days on Clock as of RAI Response Received Date.
+   * Begins decreasing Days Remaining as of RAI Response Received Date.
+   * Recalculates the 90th day to [Current date + Days Remaining], adjusting for weekend/holiday to fall on the next business day, if applicable.
+   * Updates the Status of the CHIP SPA to Pending.
+   * The Initial Submission Date and RAI Issue Date should be uneditable. (added per discussion with Anthony on 11/24)
+
+**Description:**
+
+As a SMART user, I want the system to automatically calculate and maintain the 90th Day, Days on Clock, and Days Remaining based on active review days, so that the CHIP SPA statutory review clock accurately reflects active CMS review time and excludes periods when the clock is paused for an RAI.
+
+### OMO-3732: OMO-3533 When the (First) RAI Response Is Withdrawn (Canceled)
+
+**Acceptance criteria:**
+
+*When the (First) RAI Response Is Withdrawn*
+ * *Given* the First RAI Response was received and the clock resumed, *when* that RAI Response is withdrawn and RAI Response Withdrawn date > RAI Response Received Date, *then* the system:
+   * Pauses the clock again.
+   * Removes the active days that accrued after the withdrawn RAI Response.
+   * Resets Days on Clock = [First RAI Issued Date - Initial Submission Date].
+   * Resets Days Remaining = [90 - Days on Clock].
+   * Clears the 90th Day.
+   * Keeps Days on Clock and Days Remaining unchanged until a valid RAI Response is received again.
+   * The Initial Submission Date and RAI Issue Date should be uneditable. (added per discussion with Anthony on 11/24)
+
+**Description:**
+
+As a SMART user, I want the system to automatically calculate and maintain the 90th Day, Days on Clock, and Days Remaining based on active review days, so that the CHIP SPA statutory review clock accurately reflects active CMS review time and excludes periods when the clock is paused for an RAI.
+
+### OMO-3733: OMO-3533 Deploy Permission Sets (Test Passed)
+
+**Acceptance criteria:**
+
+*When the First RAI Response Is Received Again*
+ * *Given* the First RAI Response was withdrawn and the clock is paused, *when* a subsequent valid response is received and RAI Response Received Date > RAI Response Withdrawn Date, *then* the system:
+   * Resumes clock accrual on the new RAI Response Received Date.
+   * Begins increasing Days on Clock as of RAI Response Received Date.
+   * Begins decreasing Days Remaining as of RAI Response Received Date.
+   * Recalculates the 90th day to [Current date + Days Remaining], adjusting for weekend/holiday to fall on the next business day, if applicable.
+   * The Initial Submission Date and RAI Issue Date should be uneditable. (added per discussion with Anthony on 11/24)
+
+**Description:**
+
+As a SMART user, I want the system to automatically calculate and maintain the 90th Day, Days on Clock, and Days Remaining based on active review days, so that the CHIP SPA statutory review clock accurately reflects active CMS review time and excludes periods when the clock is paused for an RAI.
+
+### OMO-3766: CHIP SPA - Calculate / Manage 90-Day Review Clock (Second RAI) (Testing)
+
+**Acceptance criteria:**
+
+**When a Second RAI Is Issued**
+ * *Given* the clock has resumed following a prior RAI Response, *when* another RAI is issued and the RAI Issued Date is added/updated, *then* the system:
+   * Pauses the clock on the new RAI Issued Date.
+   * Days on Clock = (Second RAI Issued Date - First RAI Response Received Date) + (First RAI Issued Date - Initial Submission Date).
+   * Days Remaining = 90 - Days on Clock.
+   * Preserves all active days accumulated across prior active review periods.
+   * Clears the 90th Day.
+   * The previous RAI Response shouldn't be able to be withdrawn. (added per discussion with Anthony on 11/24)
+   * The Initial Submission Date shouldn't be editable. (added per discussion with Anthony on 11/24)
+
+**When the Second or Subsequent RAI Response Is Received**
+ * *Given* the clock is paused for a subsequent RAI, *when* its RAI Response is received AND RAI Response Received Date > RAI Response Withdrawn Date, *then* the system:
+   * Resumes clock accrual on the RAI Response Received Date.
+   * Days on Clock = (Current Date - Second RAI Response Received Date) + (Second RAI Issued Date - First RAI Response Received Date) + (First RAI Issued Date - Initial Submission Date).
+   * Days Remaining = 90 - Days on Clock.
+   * Recalculates the 90th day to [Current date + Days Remaining], adjusting for weekend/holiday to fall on the next business day, if applicable.
+   * The Initial Submission Date and RAI Issued Date shouldn't be editable. (added per discussion with Anthony on 11/24)
+
+**When the Second RAI Response Is Withdrawn**
+ * *Given* the clock resumed following an RAI Response, *when* that response is withdrawn AND RAI Response Withdrawn Date > RAI Response Received Date, *then* the system:
+   * Pauses the clock again.
+   * Removes the active days accrued as a result of the withdrawn response.
+   * Days on Clock = [(Second RAI Issued Date - First RAI Response Received Date) + (First RAI Issued Date - Initial Submission Date)].
+   * Resets Days Remaining = 90 - Days on Clock.
+   * Clears the 90th Day.
+   * Keeps the clock paused until another valid response is received.
+   * The Initial Submission Date and RAI Issued Date shouldn't be editable. (added per discussion with Anthony on 11/24)
+
+**When the Second RAI Response Is Received Again**
+ * *Given* the Second RAI Response was withdrawn and the clock is paused, *when* a subsequent valid response is received and RAI Response Received Date > RAI Response Withdrawn Date, *then* the system:
+   * Resumes clock accrual on the new RAI Response Received Date.
+   * Begins increasing Days on Clock as of RAI Response Received Date: (Current Date - Second RAI Response Received Date) + (Second RAI Issued Date - First RAI Response Received Date) + (First RAI Issued Date - Initial Submission Date).
+   * Begins decreasing Days Remaining as of RAI Response Received Date: 90 - Days on Clock.
+   * Recalculates the 90th day to [Current date + Days Remaining], adjusting for weekend/holiday to fall on the next business day, if applicable.
+   * The Initial Submission Date and RAI Issue Date shouldn't be editable. (added per discussion with Anthony on 11/24)
+
+**Description:**
+
+As a SMART user, I want the system to automatically calculate and maintain the 90th Day, Days on Clock, and Days Remaining based on active review days, so that the CHIP SPA statutory review clock accurately reflects active CMS review time and excludes periods when the clock is paused for an RAI.
+
+### OMO-3768: OMO-3533 Deploy CHIP SPA & RAI Flexipage (Test Passed)
+
+**Acceptance criteria:**
+
+Deploy CHIP SPA and RAI flexipages.
+
+### OMO-3773: Duplicate SRT's are getting displayed in "Assign Submission Review Team" of Review tab for CHIP SPA (On Hold)
+
+**Description:**
+
+Duplicate SRT's are getting displayed in "Assign Submission Review Team" of Review tab for CHIP SPA.
+
+### OMO-3775: OMO-3533 Deploy Permission Sets (Test Passed)
+
+**Acceptance criteria:**
+
+Deploy CHIP SPA and RAI flexipages.
+
+### OMO-3811: RAI Issued Date field is not visible to CPOC user on RAI Details Page (Test Passed)
+
+**Description:**
+
+SPA: CHIP SPA MD-26-1130-V2.
+
+Steps:
+ 1. Create a CHIP SPA.
+ 2. Complete CPOC/SRT assignment.
+ 3. Complete SRT review - recommending RAI.
+ 4. Prepare RAI - update RAI Issued Date.
+ 5. Respond to RAI - RAI Response Received Date is updated.
+
+Issue: RAI Issued Date is not displayed to CPOC user received.
+
+## OMO-1508: CHIP | Review | 2.2 Track review progress in the Review Tab (Implementing)
+
+### OMO-2856: QA Validation - CHIP | Review | 2.2 Track review progress in the Review Tab (Test Passed)
+
+**Acceptance criteria:**
+
+Same as the acceptance criteria for OMO-1508 (see the section above).
+
+### OMO-1168: CHIP weekly check-in documentation design (Test Passed)
+
+**Description:**
+
+Design an approach in SMART for documenting weekly CPOC check-ins for CHIP submissions, with the current *status memo* pain point in mind.
+
+*Background*
+
+CHIP submissions require weekly CPOC status updates, unlike Medicaid SPAs. Today, these updates are documented in C-tool using a *status memo* text box, and repeated entries like "no status update" make pulled reports long and hard to use.
+
+*Problem*
+
+The current *status memo* approach is a simple growing text box. Over time it becomes unwieldy, especially in reporting, where repeated weekly entries can take up entire pages.
+
+*Goal*
+
+Create a CHIP design recommendation for how weekly CPOC check-ins should be captured in SMART, including where this should live in the interface and whether the *status memo* should be adapted or replaced.
+
+*Inputs / references*
+ * CHIP meeting recording and transcript, especially around the 45-minute mark
+ * Figma with screenshots and references from the April 13 and April 23 CHIP meetings
+
+*Open questions*
+ * What is missing from the current *status memo* setup?
+ * Should weekly check-ins live in the *status memo* or in a new/restructured component?
+ * Would a repeater component work better for weekly updates and reporting?
+
+*Next steps*
+ * Review the recording for more detailed pain points
+ * Review the Figma (CHIP Weekly Updates) and referenced notes from April 13 and April 23
+ * Follow up with Lauren, Kim, and Ritika in group chat if questions remain
+
+### OMO-1525: QA Validate - CHIP | Review | RAI Record Detail Page (Test Passed)
+
+**Acceptance criteria:**
+
+*As a* CPOC user, *given* I'm on a CHIP SPA submission, *when* I create or open an RAI record, *then* the system captures, displays, and saves the RAI information according to the following criteria:
+
+*Creating an RAI Record*
+ * CPOC and Super Users can create a new RAI record for a submission.
+
+*RAI Dates*
+ * The RAI record captures the **RAI Issued Date**.
+ * The RAI record captures the **RAI Request Expires**.
+ * The RAI record captures the **RAI Response Received Date**. (The value comes from OneMAC and cannot be edited by any users in SMART. Super User can edit this field.)
+ * The RAI record captures the **RAI Response Withdrawn Date**. (The value comes from OneMAC and cannot be edited by any users in SMART. A Super User can edit this field.)
+ * The RAI record displays Time Since RAI Issued, which is system-calculated.
+
+*Consolidated RAI Questions*
+ * CPOC and Super Users can enter and update the Consolidated RAI Questions.
+
+*Save and Display*
+ * RAI record data is saved and persists upon refresh or re-entry.
+ * Updates are reflected accurately in the submission record.
+
+**Description:**
+
+*As a* CPOC user, *I want to* create and manage RAI (Request for Additional Information) records, *so that* I can track RAI issuance, responses, and associated questions throughout the review process.
+
+### OMO-1530: SPIKE Review Support Multiple RAIs for CHIP SPAs (Test Passed)
+
+**Description:**
+
+Review Support for Multiple RAIs for CHIP SPAs
+ * Spike to review the best solution for Multiple RAIs
+ * Goal is to have more out of the box solutioning rather than customization
+ * Output: feasibility, gaps, and recommended approach.
+ * Tracking multiple RAIs in FHT
+
+Note: multiple RAIs cannot be issued at the same time. One at a time (subsequent).
+
+Related: OMO-2761
+
+### OMO-2735: Access Review Tab & View Assigned SRT Members (Test Passed)
+
+**Acceptance criteria:**
+
+*Scenario 1: Accessing the Review tab*
+Given I'm viewing a CHIP SPA record, when I navigate to the Review tab, then the Review tab opens and displays its contents.
+
+*Scenario 2: Viewing assigned SRT members*
+Given a CHIP SPA has SRT members assigned (per 1.2 Assignment), when I view the Review tab, then the assigned SRT members are displayed.
+
+*Scenario 3: No SRT members assigned yet*
+Given a CHIP SPA has no SRT members assigned, when I view the Review tab, then the tab displays an empty/no-assignments state.
+
+**Description:**
+
+*As a* user, *I want to* access the Review tab and see the assigned SRT members on a CHIP SPA record, *so that* I know who is involved in reviewing this submission.
+
+### OMO-2736: Designs for CHIP progress bar (Test Passed)
+
+**Acceptance criteria:**
+ * Send out designs to CMS for review
+ * Iterate based on feedback if applicable
+
+**Description:**
+
+Designs in Figma (CHIP Page Layout).
+
+### OMO-2737: SRT/CPOC Review Progress, RAI Questions & RAI-Specific Recommendations under Review Tab (CHIP) (Test Passed)
+
+**Acceptance criteria:**
+
+*As a* SRT/CPOC user, *given* I'm on the Review tab of a CHIP SPA and select an SRT member or CPOC assigned under the SRT Information section to open their detail page, *when* I update my Review Progress, RAI information, or recommendation and click Save, *then* the system saves the updates and maintains them according to the following criteria:
+
+*Review Progress*
+ * The Review Progress field in the Information section is a picklist with the values: Assigned, Reviewing, Recommending RAI, Recommending Approval, and Recommending Disapproval.
+ * The status updates based on the selection of Review Progress.
+
+*RAI Needed, Questions, and Completeness*
+ * In the RAI section, the user selects Yes or No for **RAI Needed**.
+ * When RAI Needed is Yes, the user can enter one or more **RAI Questions**, which are attributed to them as the author.
+ * The user selects Yes or No for **RAI Questions Completed**.
+ * When RAI Needed is Yes, RAI Questions are required. The page displays the message "If RAI Needed, RAI Questions are required."
+ * The user can update RAI Needed, RAI Questions, and RAI Questions Completed before the RAI is finalized.
+
+*RAI-Specific Recommendations*
+ * The user can enter and update a Recommendation for each RAI record.
+ * The user can select recommendation outcomes (e.g., Approve, Disapprove, RAI, if applicable).
+ * Each RAI record maintains its own independent Recommendation.
+ * Recommendations are associated only with the corresponding RAI and do not overwrite submission-level recommendations.
+ * When multiple RAIs exist, the system displays the Recommendation history for each RAI.
+ * Recommendations remain read-only for closed or finalized RAI records (if applicable).
+
+**Description:**
+
+*As a* SRT/CPOC user, *I want to* update my Review Progress, record whether RAI questions are needed along with the questions themselves, and capture a recommendation for each issued RAI, *so that* my review status, RAI input, and recommendations are tracked accurately and independently for each RAI.
+
+### OMO-2742: CHIP SPA | Review | QA Only - Audit History - RAI/Clock Changes History (Canceled)
+
+**Acceptance criteria:**
+
+*Given* changes are made to an RAI record or the 90-day clock as a result of RAI or adjudication-related activity, *when* I access the audit history view for that record, *then* I can see a clear, traceable, chronological log of what changed, who changed it, and when, covering the following areas:
+
+*RAI Record Changes*
+ * Updates to RAI record details are logged with user, date/time, original value, and updated value.
+ * Multiple changes to the same RAI field are each logged separately, in chronological order.
+
+*Clock Changes*
+ * Pause events (e.g., due to an RAI being issued) are logged with date/time and triggering event.
+ * Resume events (e.g., due to an RAI response being recorded) are logged with date/time and triggering event.
+ * Reset events (e.g., due to an RAI response being withdrawn) are logged with date/time, original elapsed value, and reset value.
+ * Stop events (e.g., due to adjudication or withdrawal) are logged with date/time and triggering event.
+ * Adjudication-related clock-stop events are logged with user, date/time, clock status, and action.
+
+*Viewing*
+ * All logged changes are viewable in a single audit history view for the record, presented in chronological order.
+
+**Description:**
+
+*As a* user, *I want* to see an audit history of changes made to RAI records and the 90-day clock, including RAI updates and clock pause, resume, reset, and stop events, *so that* there's a clear, traceable record of RAI-related activity, what changed, who changed it, and when.
+
+### OMO-2769: Update List of CHIP SPA Statuses (Test Passed)
+
+**Acceptance criteria:**
+
+*Given* the approved list of CHIP SPA statuses is defined, *when* the Dev team updates the status field/table, *then* the CHIP SPA status values match the approved list exactly:
+
+*CHIP SPA Status Values*
+ * Intake Needed
+ * Pending
+ * Pending RAI
+ * Pending Concurrence
+ * Pending Approval
+ * Pending Disapproval
+ * Approved
+ * Disapproved
+ * Withdrawn
+
+*Status Validation*
+ * All statuses in the approved list are available for CHIP SPA submissions.
+ * Status names match the approved values exactly, including spelling and capitalization.
+ * No unapproved or duplicate CHIP SPA status values are available.
+
+Note: Create a new story for progress bar logic (OMO-2846).
+
+**Description:**
+
+*As a* Dev team, *I want to* update the CHIP SPA status values to include the approved list of statuses, *so that* CHIP SPA submissions can be consistently tracked using the correct and current status values.
+
+### OMO-2918: SPIKE: CHP SPA Progress Bar Status (Test Passed)
+
+**Description:**
+
+Address status progress bar except for pending RAI status as it is impacted by Multiple RAIs.
+
+SPIKE: Progress Bar status for CHIP SPA
+
+Related: OMO-2846
+
+### OMO-3331: CHIP SPA - Status field includes options for Pending First and Second clock (Canceled)
+
+**Description:**
+
+CHIP SPA - Status field includes options for Pending First and Second clock.
+
+The following options are seen:
+ * Pending - First Clock
+ * Pending - Second Clock
+
+### OMO-3445: CHIP SPA - Memorialize 90-Day Clock Review at Each RAI Cycle (Test Passed)
+
+**Acceptance criteria:**
+
+Limiting scope for this ticket for Sprint 4.3. Match functionality to MED SPA and create only 1 snapshot, for now, when the first RAI response is received. A separate ticket will be created for subsequent snapshots for additional RAIs created for CHIP SPAs. The table with the snapshot should be labelled as 90-Day Clock Review for CHIP.
+
+*Given* a CHIP SPA is undergoing the 90-Day Clock Review, *when* an RAI is issued and subsequently an RAI Response is received, *then:*
+ * When the RAI is issued, create a **snapshot of the current 90-Day Clock Review** to memorialize the review information as it existed at the time of RAI issuance.
+ * The snapshot displays the CHIP SRT Table with the following fields: SRT, CPOC, Consulting SME, Group, Division, Review Assignment, Review Progress.
+ * The snapshot also displays the following **Intake Information** (Super users can continue this section if needed): Intake Complete, Intake Complete Date, Intake Complete By.
+ * A **Review Intake** section is displayed for the SRT Table, and includes: SPOC/SRT Assignment Confirmed, CPOC/SRT Assignment Confirmed Date, CPOC/SRT Assignment Confirmed By.
+ * The snapshot is retained as a **historical, read-only record** and is not modified by subsequent changes to the active 90-Day Clock Review.
+ * When an **RAI Response is received**, a new active CHIP SRT Table is made available for users to continue the 90-Day Clock Review.
+ * The new active SRT Table carries forward the applicable active SRT members and review information from the prior review cycle.
+ * The **Review Progress** for each **active SRT member** is reset to **"Assigned"** when the new review cycle begins.
+
+**Description:**
+
+*As a* CHIP SPA user, *I want* the system to create a read-only snapshot of the 90-Day Clock Review each time an RAI is issued, *so that* the CHIP SRT review assignments, progress, and intake information for each RAI cycle are preserved while allowing review activities to continue when an RAI Response is received.
+
+### OMO-3449: MED + CHIP RAI - Remove Edit button (Test Passed)
+
+**Description:**
+
+For CPOC and Super User, the edit button is not needed because they can do inline editing on the form, and the Edit button causes confusion.
+
+In RAI Details page, for users other than CPOC and Super User, Edit button is displayed. When the button is clicked, the fields are not editable, but Save button is enabled. Upon save, the modified by and timestamp is updated.
+
+Please refer to attached screenshots.
+
+### OMO-3509: OMO-3449 Deploy Update to Medicaid SPA Page (Canceled)
+
+**Description:**
+
+Update to Medicaid SPA Page.
+
+### OMO-3514: Update to add multiple snapshots - CHIP SPA - Memorialize 90-Day Clock Review at Each RAI Cycle (Test Passed)
+
+**Acceptance criteria:**
+
+This ticket is to create additional snapshots for CHIP SPAs each time a new RAI is issued, enhancing functionality covered under OMO-3445.
+ * Updated HCD Design for Snapshot tables
+ * Sort Order: By Most recent RAI at the top
+
+*Given* a CHIP SPA is undergoing the 90-Day Clock Review, *when* additional RAIs are issued and subsequent RAI Responses are received, *then:*
+ * Each time an RAI is issued, the system creates a new snapshot of the current 90-Day Clock Review to memorialize the review information as it existed at the time that specific RAI was issued.
+ * Each RAI snapshot is retained independently as a historical, read-only record and cannot be modified by subsequent changes or later RAI cycles.
+ * Each snapshot displays the CHIP SRT Table with: SRT, CPOC, Consulting SME, Group, Division, Review Assignment, Review Progress.
+ * Each time an RAI Response is received, the system creates a new active CHIP SRT Review Progress Table for the new 90-Day Clock Review cycle.
+ * The new active CHIP SRT Review Progress Table carries forward the applicable active SRT members and review assignments from the prior review cycle.
+ * The Review Progress for each active SRT member is reset to "Assigned" when the new review cycle begins.
+ * This process repeats for each subsequent RAI cycle, and previously created RAI snapshots remain unchanged and available for historical reference.
+
+**Description:**
+
+*As a* CHIP SPA user, *I want* the system to create a read-only snapshot of the 90-Day Clock Review each time an RAI is issued, *so that* the CHIP SRT review assignments, progress, and intake information for each RAI cycle are preserved while allowing review activities to continue when an RAI Response is received.
+
+### OMO-3529: Issues with 90-Day Clock Review Snapshot - CHIP SPA (Test Passed)
+
+**Description:**
+
+User: IntakeCPOC (SMART). SPA: MD-26-1110-V2.
+
+Steps:
+ 1. Complete CPOC/SRT Assignment for a CHIP SPA.
+ 2. Complete SRT review indicating RAI.
+ 3. Prepare RAI - update RAI Issued Date.
+ 4. Update RAI Response Received Date - 90-Day Clock Review (both active and snapshot are displayed).
+
+Issue #1: The table with the snapshot should be labelled as 90-Day Clock Review for CHIP. Expected header: "90-Day Clock Review". Actual: "90-Day Clock Review Snapshot".
+
+Step 5: Review Intake - Check the checkbox for CPOC/SRT Assignment Complete.
+
+Issue #2: Review Intake section is not displayed for CPOC on Review tab or Details tab. Expected: read-only fields are displayed for the CPOC on both Review and Details tabs.
+
+Issue #3: For Super User, Review Intake section is displayed twice on Review tab and not at all on Details tab. Expected: displayed once on Review tab and Details tab.
+
+Issue #4: Requirement: when the RAI is issued, create a snapshot of the current 90-Day Clock Review to memorialize the review information as it existed at the time of RAI issuance.
+ * Expected: To match Medicaid SPA, the snapshot is created when the RAI is issued (not when the RAI Response is received), and the active SRT table is not displayed. Display the active SRT table and Review Intake section after the RAI Response is received.
+ * Actual: The snapshot is created after the RAI Response is received. The active SRT table is displayed when the RAI is issued (SPA status is Pending RAI).
+
+### OMO-3540: UAT: 90 Day Clock Review errors are displaying on Review and Details tab for CHIP SPA (Test Passed)
+
+**Description:**
+
+Issue: 90-Day Clock Review errors are incorrectly displaying on the Review and Details tabs for CHIP SPA in UAT.
+
+Steps to reproduce:
+ 1. Open a SPA record.
+ 2. Navigate to the Review tab and observe the 90-Day Clock Review errors.
+ 3. Navigate to the Details tab.
+ 4. Verify the same errors are also displayed there.
+
+Expected: 90-Day Clock Review errors should not display on these tabs.
+
+### OMO-3582: CHIP SPA: Only show the active SRT table on the Details tab (Test Passed)
+
+**Description:**
+
+Issue: The Details tab should only show the active SRT table. The snapshot is not needed on the Details tab.
+
+Expected:
+ * Only 1 "90-Day Clock Review" table should show on the Details tab.
+ * The table showing should be the active SRT table, not the snapshot (the snapshot will be on the Review tab).
+
+### OMO-3643: Update validation message for MED SPA and CHIP SPA when CPOC recommends approval (Testing)
+
+**Acceptance criteria:**
+
+*Given* a user is the assigned CPOC on a MED SPA or a CHIP SPA record, *when* they update their review progress record on the Review tab and select Recommending Approval, *then* the following functionality applies:
+ * The system validates that all other SRTs also recommended approval.
+ * If any assigned SRT member or Consulting SME has selected Recommending RAI or Recommending Disapproval, the following validation error displays, preventing the CPOC from recommending approval: *All assigned SRT members must set Review Progress to Recommending Approval before the CPOC can set Review Progress to Recommending Approval.*
+ * If any assigned SRT member or Consulting SME's review progress is set to Assigned or Reviewing, the following validation error displays, preventing the CPOC from recommending approval: *All assigned SRT members must provide a recommendation before Review Progress can be updated.*
+
+**Description:**
+
+*As an* SRT member, Consulting SME, CPOC, or Super User, *I want* authorized users to update Review Progress on the Review tab based on their assigned role, *so that* individual recommendations are captured and the CPOC can provide the final review recommendation before the submission advances.
+
+### OMO-3654: Restrict changes to previous RAIs when a new RAI has been created for CHIP (Testing)
+
+**Acceptance criteria:**
+
+When a new RAI has been created for a CHIP SPA, the previous RAI records must no longer be editable by any user.
+ * Enable RAI Response Withdrawal button must not display on previous RAI records.
+ * The RAI detail records must not be editable for any of the previous RAI records by any users, including CPOC and Super Users:
+   * RAI Issued Date
+   * RAI Request Expires
+   * RAI Response Delay Reason field
+   * Consolidated RAI Questions
+
+These requirements are in addition to the ones captured previously in OMO-3517.
+
+**Description:**
+
+*As a* CHIP SPA user, *I want* the system to restrict updates to previous RAI records when a new RAI has been created, *so that* updates can only be made to the latest RAI record.
+
+### OMO-3675: CHIP SPA - Clear CPOC/SRT Assignment Confirmation Fields Upon RAI Response (Test Passed)
+
+**Acceptance criteria:**
+
+*Given* a CHIP record can have multiple RAI records, *when* the RAI response is received for the latest RAI record, *then* the system clears out the following fields:
+ * CPOC/SRT Assignment Confirmed
+ * CPOC/SRT Assignment Confirmed Date
+ * CPOC/SRT Assignment Confirmed By
+
+*And* users can confirm the CPOC/SRT assignment again for the new RAI review cycle. A message displays: "CPOC/SRT Assigned Confirmed is required to move submission forward." The message no longer displays once the section has been completed. (Note: this section isn't required to be completed, even though the message language indicates that.)
+
+**Description:**
+
+*As a* SMART user, *I want* the CPOC/SRT assignment confirmation fields to be cleared when an RAI response is received, *so that* the assignment can be reconfirmed for each subsequent CHIP RAI review cycle.
+
+### OMO-3713: MED & CHIP SPA - Validation message for CPOC is incorrect when other reviewers' progress is assigned/reviewing (Testing)
+
+**Description:**
+
+Steps to reproduce:
+ 1. Navigate to a CHIP SPA with reviewers (CPOC, SRT, Consulting SME) assigned - MD-26-1123-VK01.
+ 2. SRT and Consulting SME progress is assigned or reviewing.
+ 3. For CPOC, update review progress to Recommending Approval and click Save.
+ 4. Verify the validation message.
+ 5. Same issue is seen for MED SPA - MD-26-1123-VK99.
+
+Actual result: "All assigned SRT members must set Review Progress to Recommending Approval before the CPOC can set Review Progress to Recommending Approval."
+
+Expected result: "All assigned SRT members must provide a recommendation before Review Progress can be updated."
+
+### OMO-3757: CHIP_Status path heading should always display "90-Day Clock" (Test Passed)
+
+**Acceptance criteria:**
+ * The heading above the status path displays "90-Day Clock" for Approved and Withdrawn records.
+ * The heading remains "90-Day Clock" for other statuses as well.
+ * Changing a record's status does not change the heading.
+
+**Description:**
+
+Area: SMART → SPAs or Waivers → status path. Record shown: GA-26-0001-CHIP.
+
+The heading above the status path changes based on the record's status. It displays "CHIP Status" for an Approved record and "Withdrawn" for a Withdrawn record. The heading should be the fixed label "90-Day Clock" in both cases.
+
+Steps to reproduce:
+ 1. Open the SMART Salesforce sandbox.
+ 2. Navigate to SPAs or Waivers and open a record.
+ 3. Inspect the heading above the status path.
+ 4. Compare records in Approved and Withdrawn states.
+
+Severity / priority: Not specified; needs triage.
+
+### OMO-3812: CHIP SPA - Remove financial information tab (To Do)
+
+**Acceptance criteria:**
+
+*Given* a user is creating or viewing a CHIP SPA, *when* the CHIP SPA record is displayed, *then:*
+ * The **Financial Information** tab is not displayed.
+ * The following financial information is not displayed anywhere within the CHIP SPA: Impact Year 1, Impact Year 1 Value, Impact Year 2, Impact Year 2 Value, Appropriations, CPE, IGT, Provider Tax, Other.
+ * This change applies only to CHIP SPAs and does not impact the display of financial information for MED SPA records.
+
+**Description:**
+
+As a SMART user, I want the Financial Information tab to be removed for CHIP SPAs, since this information does not apply to CHIP.
+
+### OMO-3851: CHIP SPA - 90-Day Clock Review snapshots are NOT displayed after RAI response is received (Test Passed)
+
+**Description:**
+
+Steps to reproduce:
+ 1. Navigate to a CHIP SPA with RAI - MD-26-1201-VK01.
+ 2. Under Review tab, verify whether snapshots are displayed for 90-Day Clock Review.
+
+Actual result: 90-Day Clock Review snapshots are not seen after the first/second RAI responses are received.
+
+Expected result: 90-Day Clock Review snapshots should continue to display after the RAI response is received.
+
+### OMO-3949: Enable RAI Response Withdrawal button does not toggle again - Follow steps (In Progress)
+
+**Description:**
+
+SPA: MD-26-1202-V2. RAI: MD-26-1202-V2-RAI-1. User: IntakeCPOC.
+
+Steps:
+ 1. Create CHIP SPA.
+ 2. Complete SRT Assignment / Review - Recommending RAI.
+ 3. Create RAI - enter RAI Issued Date.
+ 4. Respond to RAI - Response Received Date is updated.
+ 5. Click Enable RAI Response Withdrawal button - button toggles.
+ 6. Withdraw RAI Response from OneMAC (RAI Response Withdrawn Date is entered).
+ 7. Respond to RAI again (OneMAC) - RAI Response Received Date is updated.
+ 8. Click Enable RAI Response Withdrawal button.
+
+Issue:
+ 1. Button does not toggle. It does not flip to "Disable RAI Response Withdrawal".
+ 2. RAI Response Withdrawal field is not updated to "Enabled".
+
+Note: this is only a UI issue. In OneMAC, you can withdraw the response (the event is triggered).
+
+## OMO-2151: CHIP | Review | 2.4 RAI (Implementing)
+
+**Acceptance criteria:**
+
+1. User can record the issue date of an RAI.
+2. System allows multiple RAIs for a CHIP SPA submission.
+3. User can prepare RAI questions.
+4. User can save the RAI record.
+5. System displays each RAI response received separately in the RAI Details section of the Review tab.
+6. User can record the RAI Response Received Date.
+7. User can update RAI details.
+8. System displays the RAI Issue Date and RAI Response Received Date for each RAI.
+9. System retains all RAI records after adjudication or withdrawal of the submission.
+10. System maintains an audit history of changes, including user, date/time, original value, and updated value.
+
+**Description:**
+
+*As a* user,
+*I want* to create and manage a Request for Additional Information (RAI) for a CHIP SPA submission,
+*So that* I can document information requests and track state responses during the review process.
+
+### OMO-2733: RAI Questions table on Review tab: Design and review (Test Passed)
+
+**Acceptance criteria:**
+
+* Create designs for the options
+* Review with SMEs
+* Review with devs
+
+**Description:**
+
+The CHIP team confirmed that the consolidated RAI questions is okay to be kept within each RAI record. However, we want to offer a couple solutions as to whether we should keep the RAI Questions table on the Review tab.
+
+*Option 1:* Remove the RAI Questions table on the Review tab. Users can click into either the SRT records or the RAI record to see RAI questions.
+
+*Option 2:* Keep the RAI Questions table and only display the most current RAI questions. Add in a label to link to the RAI that the questions pertain to.
+
+[Design](https://www.figma.com/design/4uzqnjdCaU7GsCKcNllKFG/CHIP-Page-Layout?node-id=387-6943&t=DJnxK700VUN3ziIO-1)
+
+### OMO-2761: CHIP SPA | Review | Support Multiple RAI Records per Submission Within One 90-Day Clock (Test Passed)
+
+**Acceptance criteria:**
+
+*As a* user,
+*Given* a CHIP SPA already has one completed RAI record,
+*When* a user creates a new RAI,
+*Then* a second, separate RAI record is created, and each record is independently tracked as follows:
+
+*Multiple RAI Records*
+* A second (or subsequent) RAI record is created when a new RAI is initiated on the same submission.
+* Each RAI record maintains its own issue date, questions, and response data, independent of the others.
+* Each RAI's Issue Date and Response Received Date are tracked and displayed individually on the submission record.
+
+*RAI Record ID Format*
+* Each RAI record's ID follows the format [Submission ID]-RAI-[sequence number], using a dash (e.g., CA-2342-12-RAI-1, CA-2342-12-RAI-2).
+* The sequence number increments with each new RAI record created on the submission.
+
+~~*Multiple RAIs Within One 90-Day Clock*~~
+* ~~When a second (or subsequent) RAI is issued, the clock pauses again, using the same overall 90-day clock.~~
+* ~~Elapsed days reflect the cumulative active review time across all RAIs, not a reset count per RAI.~~
+
+*Resetting SRT Records for a New RAI*
+* When a response is received from the state on the previous RAI, the system clears the RAI fields on each SRT member's SRT record (e.g., RAI question status, completeness status, and previously entered questions).
+* When the RAI fields are cleared, the Review Progress status on each SRT record resets to "Assigned," so SRT members are prompted to re-engage for the new RAI.
+
+Note:
+
+We cannot track individual questions to each RAI but can have consolidate questions.
+
+SPIKE story to review the RAI: [OMO-1530](https://jiraent.cms.gov/browse/OMO-1530)
+
+**Description:**
+
+*As a* user,
+*I want* the system to support multiple, independently tracked RAI records per submission within a single 90-day clock, with SRT review progress reset for each new RAI,
+*so that* each round of questions and responses is tracked cleanly, and no stale data carries over from a prior RAI.
+
+### OMO-2762: CHIP SPA | Review | Prepare, Create/Update, Consolidate & Save RAI Questions for CHIP SPA (Test Passed)
+
+**Acceptance criteria:**
+
+*Given* a CPOC user is working on an RAI record,
+*When* the user creates, reviews, consolidates, or updates RAI questions and related RAI information,
+*Then* the system saves the complete RAI record according to the following criteria:
+
+*Create/Update RAI Questions*
+* The CPOC user can prepare and enter RAI questions to be issued to the state.
+* Questions entered by SRT members and the CPOC are available for the CPOC to review.
+* The CPOC can review the questions and determine which questions should be included in the final RAI.
+* The system saves all updates to the RAI record and reflects the updated information in the RAI Details section when viewed (e.g., updated RAI questions and related RAI information).
+
+*Consolidated RAI Questions*
+* The CPOC can consolidate the applicable questions into a final list of RAI questions.
+* The consolidated list displays the questions in an organized format, such as **RAI Question 1, RAI Question 2**, etc.
+* The CPOC can review and update the consolidated RAI questions before issuing the RAI to the state.
+
+*RAI Record ID Format*
+* Each RAI record's ID follows the format using a dash, for example: **CA-2342-12-RAI-1, CA-2342-12-RAI-2**.
+
+*Save RAI Record*
+* The CPOC can update the **RAI Issued Date**.
+* The CPOC can update the **RAI Request Expires** date.
+* The CPOC can update the consolidated RAI questions.
+* When the CPOC saves the RAI record, the system saves the complete RAI record, including the applicable dates and consolidated questions.
+
+*Rich Text Formatting*
+* The **RAI Questions** field supports rich text formatting, including:
+  * Bold
+  * Italics
+  * Numbered lists
+  * Bullet lists
+* The **Consolidated RAI Questions** field supports the same rich text formatting capabilities.
+* Rich text formatting entered by SRT members is preserved when the questions are viewed by the CPOC.
+
+*Consolidation Behavior*
+* The **Consolidated RAI Questions** display all applicable individual RAI questions with their original formatting intact.
+* The system does not lose, remove, or flatten formatting during the consolidation process.
+* The system preserves the applicable rich text formatting when the consolidated RAI questions are saved.
+
+*Consistency & Usability*
+* Rich text behavior is consistent across **Detail pages, Edit views, and downstream RAI preparation screens**.
+* Copying and pasting content from common editors such as **Microsoft Word, Outlook, and Teams** preserves basic formatting supported by the RAI Questions and Consolidated RAI Questions fields.
+
+~~*Note*~~
+
+~~The RAI Questions section is planned to be removed for CHIP SPA. If this change is confirmed, this user story and its acceptance criteria will need to be updated accordingly.~~
+
+**Description:**
+
+*As a CPOC user,*
+I want to create, review, consolidate, and save RAI questions entered by SRT members and the CPOC into a final list,
+so that the complete RAI record is saved and the finalized questions are ready to be issued to the state.
+
+### OMO-2858: QA Validation - CHIP | Review | 2.4 RAI (To Do)
+
+**Acceptance criteria:**
+
+Same as the acceptance criteria for OMO-2151 (see the section above).
+
+### OMO-2929: CHIP SPA | Review | Remove RAI Questions sub section for CHIP SPA (Canceled)
+
+**Acceptance criteria:**
+
+*Given* I am viewing a CHIP SPA record and navigate to the Review tab in SMART,
+*When* I access the RAI Information section,
+*Then* the **RAI Questions subsection is not displayed** and the RAI Information section contains only the applicable RAI information.
+
+*RAI Information Section*
+* The **RAI Information** section remains available on the CHIP SPA Review tab.
+* The **RAI Questions subsection is removed from the CHIP SPA Review tab for CHIP SPA submissions.**
+* No RAI Questions fields, labels, or related controls are displayed within the RAI Information section.
+* Applicable RAI information and RAI response details continue to be displayed in the RAI Information section.
+* Removal of the RAI Questions subsection does not impact the display or functionality of other RAI-related information.
+
+**Description:**
+
+As a user,
+I want the RAI Questions subsection to be removed from the RAI Information section of the CHIP SPA Review tab,
+so that the CHIP SPA Review tab displays only the RAI information applicable to the CHIP SPA review process.
+
+### OMO-3043: CHIP SPA | Review | Create Split SPA for CHIP SPA (Test Passed)
+
+**Acceptance criteria:**
+
+*As a* CMS Super User,
+*Given* I'm viewing a CHIP SPA record in SMART,
+*When* the SPA is in an eligible workflow status,
+*Then* the Split SPA action is available, according to the following rules:
+
+*Split Action Availability*
+* Split SPA action is available for: Intake Needed, Pending, Pending - First Clock, Pending - Second Clock, Pending RAI.
+  * **The new value for CHIP is Pending. We have created another story for removing Pending - First Clock and Pending - Second Clock once the CHIP | Review | Clock Management stories are completed. OMO-3410**
+* Split SPA action is **not** available when the SPA is in any of the following statuses: Pending Concurrence, Pending Approval, Pending Disapproval, Approved, Disapproved, Withdrawn.
+
+*Permissions*
+* A user who is not assigned the Super User role does not see the Split SPA action available.
+
+*Splitting an Already-Split SPA*
+* A CHIP SPA previously split should still be available to be split further.
+* The ID should always reference the parent ID, not the Split ID being split again.
+  * Example: Parent SPA ID is CA-26-1234-MMM7-A, and the Super User provides the Split Identifier as "B" — the system updates CA-26-1234-MMM7-A → CA-26-1234-MMM7-B.
+
+*Initiating a Split*
+* When a Super User initiates a Split SPA, the Split SPA dialog prompts the user to enter:
+  * Split Identifier (always one character, e.g., -A, -B, -C, etc.)
+  * Split Reason (text area field)
+* Both fields are required before the Split SPA can be created.
+
+*Split Identifier Validation*
+* When a Split Identifier is submitted, SMART validates that it is unique.
+* The Split SPA cannot be created until a unique identifier is provided.
+* Once validated, SMART displays a confirmation message indicating that SPA "{SPA ID}" was created, consistent with the existing new SPA creation experience, and navigates the user to the newly created Split SPA record (opens in a new tab).
+
+*Creating the Split SPA*
+* Once all required information has been entered successfully and confirmed, SMART creates a new Split SPA record.
+* The original SPA record remains unchanged.
+
+*Data Duplication*
+* SMART duplicates the package information defined for Split SPA processing to the new Split SPA record from the parent package, including:
+
+| Section | Duplication Behavior |
+|---|---|
+| Package Details tab | All fields except system-generated information section |
+| Attachments tab | Copied |
+| Review tab | Copied |
+| Notes tab | Copied |
+| Financial Information tab | Copied |
+| Workflow Status | Copied |
+| Clock Information | Copied |
+| Assignments | Copied |
+
+*Clock Information*
+* The newly created SPA inherits:
+  * Days remaining on the 90-day clock.
+
+*Field History*
+* The newly created Split SPA begins with a new field history record.
+* Historical field-level changes from the original SPA are copied over to the Split SPA.
+* ~~The original (parent) SPA continues to retain its complete field history and logs a Split SPA event, including the details of the newly split SPA (Split ID and Split Reason).~~
+* ~~If Field History cannot capture this, the Split Reason should be added to the Notes tab on both packages.~~
+
+*SPA ID Format: Standard Case (No Existing Alphanumeric Suffix)*
+* Given an existing SPA ID does not contain an alphanumeric suffix, when a CMS Super User creates a Split SPA, SMART allows the user to enter a Split Identifier using the existing supported SPA ID format.
+* The user may enter a Split Identifier consisting of one or more characters (up to the existing limit of 4).
+  * Example 1: CA-26-1234 → CA-26-1234-A
+  * Example 2: CA-26-1234 → CA-26-1234-ABC
+
+*SPA ID Format: Edge Case (Existing Alphanumeric Suffix)*
+* Given an existing SPA ID already contains an alphanumeric suffix (e.g., CA-26-1234-MMM7), when a CMS Super User creates a Split SPA, SMART preserves the existing alphanumeric suffix and allows the user to append a single additional split character.
+  * Example: CA-26-1234-MMM7 → CA-26-1234-MMM7-A
+
+*Standard (Non-Split) SPA ID Validation Unchanged*
+* Given a user is creating or editing a standard (non-Split) SPA, when the SPA ID is entered, the existing SPA ID validation rules remain unchanged and do not allow an additional character beyond the current allowed 4-digit alphanumeric characters SPA ID format.
+* The additional character beyond the existing SPA ID format is only supported during the Split SPA process.
+
+**Description:**
+
+As a SMART Super User, I want to initiate a Split SPA (CHIP) from an existing SPA record in SMART, so that SMART creates a new Split SPA and initiates creation of the corresponding SPA record in OneMAC.
+
+### OMO-3376: CHIP SPA - All Users Should Be Able To Edit Issued Date (To Do)
+
+**Description:**
+
+*Issue:* Issued Date field is editable only for Super user.
+*Expected:* Issued Date field should be editable for all users.
+
+### OMO-3475: CHIP SPA - Able to create multiple RAIs when the first RAI is created/issued but not completed (Canceled)
+
+**Description:**
+
+CHIP SPA - Able to create multiple RAIs when the first RAI is created/issued but not completed
+
+Steps to reproduce:
+1. Navigate to the following CHIP SPA as CPOC user - AL-26-1104-VK02
+2. Status of SPA is Pending RAI
+3. Prepare RAI Questions button is visible and when clicked, a new RAI is created.
+
+**Actual Result:** A new RAI is created even though first RAI is not completed.
+
+Note: This is also happening when the first RAI is just created (even before it is issued).
+
+**Expected Result:** CPOC user/Super user should be able to create subsequent RAIs after the first RAI is completed.
+
+### OMO-3483: Enable/Disable RAI Response Withdrawal button is displayed twice on RAI Details Page (Test Passed)
+
+**Description:**
+
+Steps:
+1. Login as Super User
+2. Complete the flow of CPOC/SRT Assignment and prepare RAI
+3. Enter RAI Issued Date
+4. Complete the flow of responding to RAI through OneMAC. RAI Response Received is entered
+5. Navigate to RAI Details Page
+
+Issue: Enable RAI Response Withdrawal button is displayed twice at the top right corner of the page.
+
+### OMO-3517: CHIP SPA - Manage Prepare RAI and RAI Response Withdrawal Options Based on RAI Progression (Test Passed)
+
+**Acceptance criteria:**
+
+*Initial RAI creation*
+
+Given the first RAI has been created for a CHIP SPA
+When a CPOC or Super user views the SPA record
+Then the following functionality applies:
+* The System hides or disables the Prepare RAI button
+* The System enables the Prepare RAI button again after ALL of the following steps are completed:
+  * RAI Issued Date is captured
+  * RAI Response Received Date is populated AND RAI Withdrawn Date < RAI Response Received Date (this is when the initial RAI is considered completed).
+  * The Enable RAI Withdrawal toggle can be enabled if needed (until RAI #2 has been created)
+
+*Subsequent RAI creation*
+
+Given the next RAI has been created for a CHIP SPA
+When a CPOC or Super user views the SPA record
+Then the following functionality applies:
+* The System hides or disables the Prepare RAI button
+* If the Enable RAI Withdrawal Toggle was enabled previously the system disables that option. *This is to ensure the State can no longer withdraw its response to RAI #1 in OneMAC.*
+* The System enables the Prepare RAI button again after ALL of the following steps are completed:
+  * RAI Issued Date is captured on this new RAI
+  * RAI Response Received Date is populated AND RAI Withdrawn Date < RAI Response Received Date (this is when this RAI is considered completed).
+  * The Enable RAI Withdrawal toggle can be enabled for RAI #2 if needed (until RAI #3 has been created)
+
+*Note: Only the most recently issued RAI with a submitted response may be eligible for RAI response withdrawal.*
+* A prior RAI response cannot be withdrawn after the next RAI has been created.
+* The **Prepare RAI** button must remain disabled while the current RAI is incomplete.
+
+**Description:**
+
+*As a SMART user,*
+I want the **Prepare RAI** button and **Enable RAI Response Withdrawal** option to be dynamically enabled, disabled, or hidden based on the current RAI lifecycle for a CHIP SPA,
+*so that* a new RAI can only be prepared after the prior RAI is complete and the State can only withdraw a response for the current applicable RAI.
+
+### OMO-3530: CHIP SPA - Review progress is reset to Assigned after RAI is issued (status of SPA is Pending RAI) (Test Passed)
+
+**Description:**
+
+CHIP SPA - Review progress is reset to Assigned after RAI is issued (status of SPA is Pending RAI)
+
+Steps to reproduce:
+1. Navigate to a CHIP SPA with Pending RAI status
+2. Verify the Review progress for the review team
+
+**Actual Result:**
+1. 90-Day Clock Review table is displayed and is active
+2. Review progress is reset to Assigned from Recommending RAI
+
+**Expected Result:**
+1. 90-Day Clock Review table should NOT be active, instead a snapshot should be displayed below.
+2. Review progress should NOT be reset until RAI response is received.
+
+### OMO-3547: UAT - CHIP SPA: RAI Id format is incorrect (To Do)
+
+**Description:**
+
+UAT - CHIP SPA: RAI Id format is incorrect
+
+Steps to reproduce:
+1. Navigate to a CHIP SPA in UAT - MD-26-1112-VK01
+2. Navigate to Review tab
+3. Verify the format of RAI Id
+
+**Actual Result:** RAI id is shown as follows - MD-26-1112-VK01-RAI.1
+
+**Expected Result:** RAI record's ID should follow the format using a dash - MD-26-1112-VK01-RAI-1
+
+### OMO-3619: CHIP SPA - Enable RAI Response Withdrawal button is not displayed for RAI on RAI Details Page (Test Passed)
+
+**Description:**
+
+SPA: MD-11-2026-CH4
+
+Logged in User: Super2 Vipul
+
+Steps:
+1. Create a SPA through OneMAC
+2. Complete SRT Assignment and Prepare RAI (in SMART)
+3. Enter RAI Issued Date
+4. Respond to RAI through OneMAC - RAI Response Received Date is entered.
+
+Expected: Enable RAI Response Withdrawal button should be visible to Super User and CPOC user on RAI Details Page
+
+Actual: Button is not displayed
+
+### OMO-3636: CHIP SPA - Prepare RAI Questions button is not displayed after first RAI is complete (Test Passed)
+
+**Description:**
+
+CHIP SPA - Prepare RAI Questions button is not displayed after first RAI is complete
+
+Steps to reproduce:
+1. Navigate to a CHIP SPA with an RAI that is complete (RAI response is received from OneMAC). Eg: MD-26-1118-VK01
+2. Status of SPA is Pending as expected.
+3. Verify the display of Prepare RAI Questions button.
+
+**Actual Result:** Prepare RAI Questions button is NOT displayed in order to issue a subsequent RAI.
+
+**Expected Result:** Prepare RAI Questions button should be displayed in order to issue a subsequent RAI.
+
+### OMO-3653: Status Update and Field History Tracking for Subsequent RAIs (On Hold)
+
+**Description:**
+
+SPA: MD-26-1118-V1
+
+Steps:
+1. Create CHIP SPA (through OneMAC) - Complete SRT assignment
+2. Complete SRT Review and Prepare RAI
+3. Enter RAI Issued Date - SPA Status is updated to Pending RAI
+4. Respond to RAI (through OneMAC) - RAI Response Received Date is updated. SPA moved to Pending
+5. Complete SRT Review again and create a subsequent RAI
+6. Enter RAI Issued Date for RAI # 2
+
+Requirements:
+1. Each time a subsequent RAI is created the system must follow the same logic to update status based on RAI Issued Date, RAI Response Received Date and RAI Response Withdrawal Date.
+   * When a subsequent RAI is created and the RAI Issued Date is added, the status of the SPA must update to Pending RAI.
+     * The Active SRT Table must not display after the RAI has been issued and status updates to Pending RAI.
+   * When the RAI Response Received Date is populated, the status of the SPA must update to Pending.
+     * A new active SRT table displays and for the previous SRT review progress, a snapshot table displays.
+   * When the RAI Response Withdrawn Date is populated, the status of the SPA must update to Pending RAI again.
+     * Revert back to not displaying the active SRT table after the status is updated to Pending RAI again.
+2. FHT needs to track updates for each subsequent RAI created and edited including updates to the fields on the RAI details record. Same FHT logic for each subsequent RAI as the initial RAI record.
+
+~~Moved the issues listed below to other tickets~~
+
+3. ~~90-Day Clock Review Snapshots show each SRT listed twice in the table~~ (moved to OMO-3514)
+4. ~~Active SRT Table is displayed (although that disappears if status manually updated to Pending RAI, which is correct)~~
+5. ~~Enable RAI Response Withdrawal button is enabled for RAI # 1~~ (moved to OMO-3654)
+6. ~~Should the fields be editable on RAI Details Page for RAI # 1~~ (moved to OMO-3654)
+
+### OMO-3700: CHIP SPA - Order of RAI's is not consistent (Test Passed)
+
+**Description:**
+
+Steps:
+1. Create a SPA: MED SPA; CHIP SPA: MD-26-1119-V2 and MD-26-1120-V1
+2. Complete SRT Assignment
+3. Complete SRT Review - Recommending RAI
+4. Prepare RAI - Enter RAI Issued Date - First Clock/90-Day Clock Review Snapshot is created
+5. Respond to formal RAI - Active SRT Table is displayed
+6. Repeat steps 3-5 to create second RAI
+
+Issue:
+
+Review Tab - RAI Information section (sorting on the table does not work)
+
+MD-26-1119-V2 displays multiple RAIs in ascending order (RAI-1, RAI-2)
+
+MD-26-1120-V1 displays multiple RAIs in descending order (RAI-2, RAI-1)
+
+### OMO-3719: 90th Day is not cleared after RAI is issued in specific scenario (Testing)
+
+**Description:**
+
+Clock-related fields are not updating as expected after issuing an RAI and after manually updating the Initial Submission Date.
+
+Steps to Reproduce:
+1. Open a CHIP SPA with an active review clock.
+2. Issue the First RAI.
+3. Verify the 90th Day.
+4. Manually update the Initial Submission Date while the SPA is in Pending status.
+5. Verify Days on Clock and Days Remaining.
+
+Actual Result:
+* After issuing the RAI, the **90th Day is not cleared**.
+* When the **Initial Submission Date is manually updated**, **Days on Clock and Days Remaining remain frozen** instead of recalculating when the SPA status is not in Pending RAI. This field is disabled once RAI has been issued. Working as expected.
+
+Expected Result:
+* When the First RAI is issued, the **90th Day should be cleared**, while Days on Clock and Days Remaining are preserved.
+* When the Initial Submission Date is manually updated while the clock is active/Pending, **Days on Clock, Days Remaining, and the 90th Day should recalculate based on the updated Initial Submission Date**. This field is disabled once RAI has been issued. Working as expected.
+
+### OMO-3763: CHIP SPA - Progress bar does not reflect accurate status when transitioning from Pending -Pending RAI - Pending (Test Passed)
+
+**Description:**
+
+CHIP SPA - CO-26-1124-V1
+
+Steps:
+1. Complete SRT Assignment and check Intake Complete - SPA status moves from Intake Needed to Pending
+2. Complete SRT Review - Recommending RAI
+3. Prepare RAI and issue RAI Date - SPA status moves to Pending RAI
+4. Respond to RAI from OneMAC - SPA Status moves to Pending
+
+Expected: Progress Bar should display - Intake Needed - Pending - Pending RAI - Pending
+
+Actual: Progress Bar should displays - Intake Needed - Pending
+
+### OMO-3850: Clock resets instead of resuming after First RAI response (Testing)
+
+**Description:**
+
+After receiving the First RAI response, Days on Clock and Days Remaining are recalculated instead of resuming from the previously frozen values. Additionally the 90th Day is calculated incorrectly.
+
+SPA ID: MD-26-1130-MD11
+
+Steps to Reproduce:
+1. Create a CHIP SPA with Initial Submission Date 11/02/2026.
+2. Issue the First RAI with RAI Issued Date 11/03/2026.
+3. Verify Days on Clock = 1 and Days Remaining = 89 are frozen.
+4. Receive the First RAI response on 11/30/2026.
+5. Verify the clock values.
+
+Actual Result:
+* Days on Clock should resume from **28**.
+* Days Remaining should resume from **62**.
+* 90th Day should recalculate to **02/01/2027**.
+* SPA status should change to Pending.
+
+Expected Result:
+* Days on Clock changes from 28 to 1.
+* Days Remaining changes from 62 to 89.
+* 90th Day displays 03/01/2027.
+
+### OMO-3872: CHIP SPA - Last Modified By/Date fields for first RAI are updated when second RAI is created (To Do)
+
+**Description:**
+
+CHIP SPA - Last Modified By/Date fields for first RAI are updated when second RAI is created
+
+Steps to reproduce:
+1. Navigate to a CHIP SPA with multiple RAIs - MD-26-1201-VK03
+2. Navigate to the first RAI.
+3. Verify the Last Modified By/Date fields.
+
+**Actual Result:** Last Modified By/Date fields for first RAI are updated when second RAI is created. Timestamp reflects when second RAI is created. Last Modified by field reflects the user who created second RAI.
+
+**Expected Result:** Last Modified By/Date fields for first RAI should not be updated after second RAI is created.
+
+### OMO-3876: OMO-3850 Deploy Received DateTime Fix (Test Passed)
+
+**Description:**
+
+After receiving the First RAI response, Days on Clock and Days Remaining are recalculated instead of resuming from the previously frozen values. Additionally the 90th Day is calculated incorrectly.
+
+SPA ID: MD-26-1130-MD11
+
+Steps to Reproduce:
+1. Create a CHIP SPA with Initial Submission Date 11/02/2026.
+2. Issue the First RAI with RAI Issued Date 11/03/2026.
+3. Verify Days on Clock = 28 and Days Remaining = 62 are frozen.
+4. Receive the First RAI response on 11/30/2026.
+5. Verify the clock values.
+
+Actual Result:
+* Days on Clock changes from 28 to 1.
+* Days Remaining changes from 62 to 89.
+* 90th Day displays 03/01/2027.
+
+Expected Result:
+* Days on Clock should resume from **28**.
+* Days Remaining should resume from **62**.
+* 90th Day should recalculate to **02/01/2027**.
+* SPA status should change to Pending.
+
+### OMO-3888: OMO-3850 Deploy Permission Sets (Test Passed)
+
+**Description:**
+
+After receiving the First RAI response, Days on Clock and Days Remaining are recalculated instead of resuming from the previously frozen values. Additionally the 90th Day is calculated incorrectly.
+
+SPA ID: MD-26-1130-MD11
+
+Steps to Reproduce:
+1. Create a CHIP SPA with Initial Submission Date 11/02/2026.
+2. Issue the First RAI with RAI Issued Date 11/03/2026.
+3. Verify Days on Clock = 28 and Days Remaining = 62 are frozen.
+4. Receive the First RAI response on 11/30/2026.
+5. Verify the clock values.
+
+Actual Result:
+* Days on Clock changes from 28 to 1.
+* Days Remaining changes from 62 to 89.
+* 90th Day displays 03/01/2027.
+
+Expected Result:
+* Days on Clock should resume from **28**.
+* Days Remaining should resume from **62**.
+* 90th Day should recalculate to **02/01/2027**.
+* SPA status should change to Pending.
+
+### OMO-3889: SPA Status Not Updating to Pending After Concurrer Performs Return to Review (To Do)
+
+**Description:**
+
+When the Concurrer performs **Return to Review**, the SPA status remains *Pending Concurrence* instead of changing to **Pending**. This functionality was working as expected yesterday.
+
+Steps to Reproduce:
+1. Open a SPA in Pending Concurrence status.
+2. Log in as a Concurrer.
+3. Perform the Return to Review action.
+4. Verify the SPA status.
+
+Actual Result: SPA status remains *Pending Concurrence* after Return to Review.
+
+Expected Result: SPA status should change from *Pending Concurrence* to **Pending**.
+
 ## OMO-2727: CHIP | Concurrence/Adjudication | QA Only: Validate CHIP SPA Detail Page Tab (Test Passed)
 
 _No child stories in store._

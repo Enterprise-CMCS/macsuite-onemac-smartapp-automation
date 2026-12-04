@@ -1,11 +1,11 @@
-import { test } from '../../../support/fixtures/onemac.fixture';
-import { appUrls } from '../../../support/config/urls';
-import { spaOptionsFromEnv } from '../../../support/data/spa';
-import { createSpaRecordStore } from '../../../support/data/spa-store';
-import { OneMacDashboard } from '../../../support/ui/onemac/dashboard';
-import { OneMacSubsequentDocuments } from '../../../support/ui/onemac/subsequent-documents';
-import { subsequentDocumentsOther, subsequentDocumentsReason } from '../../../support/data/onemac-subsequent-documents';
-import { eachSpa } from '../../../support/ui/smart/each-spa';
+import { test } from '../../../../support/fixtures/onemac.fixture';
+import { appUrls } from '../../../../support/config/urls';
+import { spaOptionsFromEnv } from '../../../../support/data/spa';
+import { createSpaRecordStore } from '../../../../support/data/spa-store';
+import { OneMacDashboard } from '../../../../support/ui/onemac/dashboard';
+import { OneMacSubsequentDocuments } from '../../../../support/ui/onemac/subsequent-documents';
+import { subsequentDocumentsOther, subsequentDocumentsReason } from '../../../../support/data/onemac-subsequent-documents';
+import { eachSpa } from '../../../../support/ui/smart/each-spa';
 
 // Live: the upload step submits a subsequent-documents package to the same SPA the status check validates.
 // Checks the newest submitted parent and each split in the store that OneMAC has not yet marked Under Review, parent first, so one run covers both SPAs.

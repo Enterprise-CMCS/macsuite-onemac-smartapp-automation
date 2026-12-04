@@ -35,10 +35,10 @@ export const test = base.extend<SmartFixtures & SmartOptions>({
         await use(spaTarget.spaId);
     },
     spaStore: async ({ spaTarget }, use) => {
-        await use(createSpaRecordStore(appUrls.onemac, { state: spaTarget.state, year: spaTarget.year, startSequence: 1 }));
+        await use(createSpaRecordStore(appUrls.onemac, { state: spaTarget.state, year: spaTarget.year, startSequence: 1, spaType: spaOptionsFromEnv().spaType }));
     },
     onemacSubmission: async ({ spaTarget }, use) => {
-        const record = await createSpaRecordStore(appUrls.onemac, { state: spaTarget.state, year: spaTarget.year, startSequence: 1 }).find(spaTarget.spaId);
+        const record = await createSpaRecordStore(appUrls.onemac, { state: spaTarget.state, year: spaTarget.year, startSequence: 1, spaType: spaOptionsFromEnv().spaType }).find(spaTarget.spaId);
         if (!record.details) {
             throw new Error(`No saved OneMAC details for ${spaTarget.spaId}. Rerun OneMAC creation to capture them.`);
         }

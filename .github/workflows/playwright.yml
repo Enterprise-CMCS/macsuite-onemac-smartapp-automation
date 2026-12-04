@@ -70,7 +70,7 @@ jobs:
     uses: ./.github/workflows/reusable-suite.yml
     secrets: inherit
     with:
-      command: ${{ needs.resolve.outputs.suite == 'create-spa-only' && format('npx playwright test tests/onemac/workflow/OneMAC-new-SPA.spec.ts --project={0}', needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium') || format('node tests/med-spa-suites/{0}.mjs', needs.resolve.outputs.suite) }}
+      command: ${{ needs.resolve.outputs.suite == 'create-spa-only' && format('npx playwright test tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts --project={0}', needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium') || format('node tests/med-spa-suites/{0}.mjs', needs.resolve.outputs.suite) }}
       state: ${{ needs.resolve.outputs.state }}
       artifact: ${{ needs.resolve.outputs.suite }}
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}

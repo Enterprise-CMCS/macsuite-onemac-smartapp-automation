@@ -34,7 +34,10 @@ Read these skills for this workflow:
 3. **Manual walkthrough:** Follow the requested steps in the real app. Inspect
    fresh structured snapshots, verify candidate locator uniqueness, and observe
    before/after states. Pause before actions outside the agreed mutation boundary.
-   Capture evidence before converting the steps to code.
+   Capture evidence before converting the steps to code. For a completely new test,
+   first read every element the test will touch on a live record: all status and
+   clock dropdown options, buttons, tabs, and type/subtype lists. Read only, without
+   saving, and list them in the report. Do not assume option names from another SPA type.
 4. **Implementation:** Reuse fixture authentication, confirmed `spaId`, navigation,
    search, record shell, and section objects. Add only observed UI behavior in the
    owning section. Keep role workflow and business assertions in the spec. Prefer

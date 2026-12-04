@@ -3,9 +3,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chooseSpaId, duplicateSpaMessage, formatSpaId, formatSplitSpaId, SpaOptions, spaOptionsFromEnv, spaStates } from '../../support/data/spa';
-import { createSpaRecordStore, selectSpaTarget } from '../../support/data/spa-store';
+import { createSpaRecordStore, currentSpaStore, selectSpaTarget } from '../../support/data/spa-store';
 import { createCompanionLetterStore } from '../../support/data/companion-letter-store';
-import { mergeCompanionLetters } from '../../scripts/ci/merge-companion-letters.cjs';
 import { currentSpaSummary } from '../../support/data/current-spa';
 import { onemacDisplayDate, toSmartDate } from '../../support/data/onemac-dates';
 import { ciStates } from '../../support/config/states';
@@ -67,6 +66,21 @@ test('requires SPA_STATE with no default', () => {
         delete process.env.CI;
         process.env.SPA_STATE = 'CO';
         expect(spaOptionsFromEnv()).toMatchObject({ state: 'CO' });
+    } finally {
+        process.env = original;
+    }
+});
+
+test('SPA_TYPE defaults to med, accepts chip, and rejects anything else', () => {
+    const original = { ...process.env };
+    try {
+        process.env.SPA_STATE = 'CA';
+        delete process.env.SPA_TYPE;
+        expect(spaOptionsFromEnv()).toMatchObject({ spaType: 'med' });
+        process.env.SPA_TYPE = 'chip';
+        expect(spaOptionsFromEnv()).toMatchObject({ spaType: 'chip' });
+        process.env.SPA_TYPE = 'smart';
+        expect(() => spaOptionsFromEnv()).toThrow('SPA_TYPE must be med or chip');
     } finally {
         process.env = original;
     }
@@ -189,6 +203,25 @@ test.describe('persistent SPA records', () => {
         expect((await nextRun.latestIntakeNeededWorkflow()).map((record) => record.spaId)).toEqual(['CA-26-0037-QA01']);
         expect(await nextRun.reserve()).toBe('CA-26-0037-QA02');
         expect((await nextRun.latestSubmitted()).spaId).toBe('CA-26-0037-QA01');
+    });
+
+    test('MED and CHIP share one store and sequence, and each store reads only its own type', async () => {
+        const med = createSpaRecordStore(environment, seed, directory);
+        const chip = createSpaRecordStore(environment, { ...seed, spaType: 'chip' }, directory);
+        expect(path.basename(med.file)).toBe('CA-26.json');
+        expect(chip.file).toBe(med.file);
+        const medFirst = await med.reserve();
+        const chipFirst = await chip.reserve();
+        const medSecond = await med.reserve();
+        expect([medFirst, chipFirst, medSecond]).toEqual(['CA-26-0037-QA01', 'CA-26-0037-QA02', 'CA-26-0037-QA03']);
+        await med.markSubmitted(medFirst);
+        await chip.markSubmitted(chipFirst);
+        expect(await med.latestSubmitted()).toMatchObject({ spaId: medFirst, spaType: 'med' });
+        expect(await chip.latestSubmitted()).toMatchObject({ spaId: chipFirst, spaType: 'chip' });
+        expect(await chip.newestSubmitted()).toMatchObject({ spaId: chipFirst });
+        await chip.markPendingFirstClock(chipFirst);
+        await expect(chip.latestSubmitted()).rejects.toThrow('No confirmed SPA');
+        expect((await med.latestSubmitted()).spaId).toBe(medFirst);
     });
 
     test('intake marks a submitted SPA Pending - First Clock, handing it to SRT and CPOC', async () => {
@@ -469,6 +502,19 @@ test('an interrupted reservation is never reused or handed off', async () => {
         await expect(selectSpaTarget(environment, undefined, { ...seed, state: 'MD' }, directory)).rejects.toThrow('No confirmed SPA submission');
     });
 
+    test('a CHIP run targets the newest CHIP submission and its lookups ignore MED records', async () => {
+        const med = createSpaRecordStore(environment, seed, directory);
+        const medId = await med.reserve();
+        await med.markSubmitted(medId);
+        const chipOptions = { ...seed, spaType: 'chip' as const };
+        const chip = createSpaRecordStore(environment, chipOptions, directory);
+        const chipId = await chip.reserve();
+        await chip.markSubmitted(chipId);
+        expect(await selectSpaTarget(environment, undefined, chipOptions, directory)).toMatchObject({ spaId: chipId });
+        expect((await (await currentSpaStore(environment, chipOptions, directory)).latestIntakeNeededWorkflow()).map((record) => record.spaId)).toEqual([chipId]);
+        expect((await (await currentSpaStore(environment, seed, directory)).latestIntakeNeededWorkflow()).map((record) => record.spaId)).toEqual([medId]);
+    });
+
     test('current SPA summary fails clearly without creating a missing store', async () => {
         const store = createSpaRecordStore(environment, seed, directory);
         await expect(currentSpaSummary(store)).rejects.toThrow('No confirmed SPA submission');
@@ -540,13 +586,18 @@ test('an interrupted reservation is never reused or handed off', async () => {
         expect(await store.latest()).toMatchObject({ spaId: 'CA-26-0101-QA01', createdByRole: 'division_director' });
     });
 
-    test('merging two lanes keeps both new letters once, and refuses two different letters for one SPA', () => {
-        const letter = (spaId: string, recordId: string) => ({ spaId, letterName: `${spaId}-CL`, recordId, createdByRole: 'group_director' as const, createdAt: '2026-12-01T00:00:00.000Z' });
-        const upstream = { version: 1 as const, environment: 'https://qa.test', records: [letter('CA-26-0001-QA01', 'a1')] };
-        const ours = { ...upstream, records: [letter('CA-26-0001-QA01', 'a1'), letter('CA-26-0002-QA01', 'b2')] };
-        expect(mergeCompanionLetters(upstream, ours).records.map((record) => record.spaId)).toEqual(['CA-26-0001-QA01', 'CA-26-0002-QA01']);
-        const conflicting = { ...upstream, records: [letter('CA-26-0001-QA01', 'other')] };
-        expect(() => mergeCompanionLetters(conflicting, ours)).toThrow('has companion letter');
+    test('each companion letter is saved to its own state and year file', async () => {
+        const store = createCompanionLetterStore(environment, directory);
+        await store.record({ spaId: 'OH-26-0001-QA01', letterName: 'OH-26-0001-QA01-CL', recordId: 'a1iSL000000ohio', createdByRole: 'group_director' });
+        const saved = JSON.parse(await readFile(path.join(store.folder, 'OH-26.json'), 'utf8'));
+        expect(saved.records.map((record: { spaId: string }) => record.spaId)).toEqual(['OH-26-0001-QA01']);
+    });
+
+    test('latest finds the newest letter across states', async () => {
+        const store = createCompanionLetterStore(environment, directory);
+        await store.record({ spaId: 'OH-26-0200-QA01', letterName: 'OH-26-0200-QA01-CL', recordId: 'a1iSL000000oldest', createdByRole: 'group_director' });
+        await store.record({ spaId: 'CA-26-0200-QA01', letterName: 'CA-26-0200-QA01-CL', recordId: 'a1iSL000000newest', createdByRole: 'division_director' });
+        expect(await store.latest()).toMatchObject({ spaId: 'CA-26-0200-QA01' });
     });
 });
 test('keeps local and CI states separate', () => {

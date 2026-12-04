@@ -9,7 +9,7 @@ const steps = [
     {
         name: 'OneMAC: Med SPA - create SPA',
         config: 'playwright.config.ts',
-        file: 'tests/onemac/workflow/OneMAC-new-SPA.spec.ts',
+        file: 'tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts',
         args: ['--headed'],
     },
     {
@@ -22,7 +22,7 @@ const steps = [
     {
         name: 'OneMAC: Med SPA - status is Under Review',
         config: 'playwright.config.ts',
-        file: 'tests/onemac/status/OneMAC-status-under-review.spec.ts',
+        file: 'tests/onemac/med-spa/status/OneMAC-status-under-review.spec.ts',
         args: ['--headed'],
     },
     {
@@ -64,13 +64,13 @@ const steps = [
     {
         name: 'OneMAC: Med SPA - status is RAI Issued',
         config: 'playwright.config.ts',
-        file: 'tests/onemac/status/OneMAC-status-rai-issued.spec.ts',
+        file: 'tests/onemac/med-spa/status/OneMAC-status-rai-issued.spec.ts',
         args: ['--headed'],
     },
     {
         name: 'OneMAC: Med SPA - responds to formal RAI',
         config: 'playwright.config.ts',
-        file: 'tests/onemac/workflow/OneMAC-respond-rai.spec.ts',
+        file: 'tests/onemac/med-spa/workflow/OneMAC-respond-rai.spec.ts',
         args: ['--headed'],
     },
 

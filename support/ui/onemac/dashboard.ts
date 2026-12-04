@@ -11,6 +11,8 @@ export async function findPackageOnDashboard(page: Page, spaId: string): Promise
         await page.getByTestId('Dashboard-d').click();
         await expect(searchBox).toBeVisible({ timeout: 15_000 });
         await searchBox.fill(spaId);
+        // Confirm the box holds only this ID, so a stale result for an earlier search is not mistaken for this one.
+        await expect(searchBox).toHaveValue(spaId);
         await searchBox.press('Enter');
         await expect(spaLink.or(notFound)).toBeVisible({ timeout: 10_000 });
         if (await notFound.isVisible()) {
@@ -33,18 +35,29 @@ export class OneMacDashboard {
         const spaRow = this.page.getByTestId('os-table').getByRole('row').filter({ has: this.page.getByRole('link', { name: spaId, exact: true }) });
         let spaLink: Locator | undefined;
         let observed: T | undefined;
+        let lastSeen = 'no attempt completed';
+        let attempts = 0;
         // Search again on every attempt. A row read before OneMAC finishes updating does not change on its own.
-        await expect(async () => {
-            spaLink = await findPackageOnDashboard(this.page, spaId);
-            for (const candidate of allowed) {
-                // The cell can hold a sub-status after the status, e.g. "Under Review · Withdraw Formal RAI Response - Enabled".
-                if (await spaRow.getByRole('cell', { name: new RegExp(`^${candidate}\\b`) }).isVisible()) {
-                    observed = candidate;
-                    break;
+        try {
+            await expect(async () => {
+                attempts++;
+                lastSeen = 'row not shown';
+                spaLink = await findPackageOnDashboard(this.page, spaId);
+                if (await spaRow.count()) {
+                    lastSeen = (await spaRow.first().textContent())?.replace(/\s+/g, ' ').trim() || 'row with no text';
                 }
-            }
-            expect(observed).toBeDefined();
-        }).toPass({ timeout: 180_000, intervals: [5_000] });
+                for (const candidate of allowed) {
+                    // The cell can hold a sub-status after the status, e.g. "Under Review · Withdraw Formal RAI Response - Enabled".
+                    if (await spaRow.getByRole('cell', { name: new RegExp(`^${candidate}\\b`) }).isVisible()) {
+                        observed = candidate;
+                        break;
+                    }
+                }
+                expect(observed).toBeDefined();
+            }).toPass({ timeout: 180_000, intervals: [5_000] });
+        } catch (error) {
+            throw new Error(`OneMAC did not show ${allowed.join(' or ')} for ${spaId} after ${attempts} attempts. Last row text: "${lastSeen}"`, { cause: error });
+        }
         const shown = observed as T;
 
         // The row link can ignore a click while the table is still re-rendering, so retry until the route changes.
