@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "environment": "https://mako-dev.cms.gov",
+  "records": [
+    {
+      "spaId": "OH-26-0001-QA88",
+      "letterName": "OH-26-0001-QA88-CL",
+      "recordId": "a1iSL000006voavYAA",
+      "createdByRole": "group_director",
+      "createdAt": "2026-12-07T18:02:29.203Z"
+    }
+  ]
+}
