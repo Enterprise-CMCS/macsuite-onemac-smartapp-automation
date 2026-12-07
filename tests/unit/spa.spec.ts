@@ -224,6 +224,15 @@ test.describe('persistent SPA records', () => {
         expect((await med.latestSubmitted()).spaId).toBe(medFirst);
     });
 
+    test('CHIP intake marks a submitted SPA Pending, with no First Clock step', async () => {
+        const chip = createSpaRecordStore(environment, { ...seed, spaType: 'chip' }, directory);
+        const spaId = await chip.reserve();
+        await chip.markSubmitted(spaId);
+        await chip.markPending(spaId);
+        await expect(chip.latestSubmitted()).rejects.toThrow('No confirmed SPA');
+        await expect(chip.markPending('CA-26-0099')).rejects.toThrow('no SMART status');
+    });
+
     test('intake marks a submitted SPA Pending - First Clock, handing it to SRT and CPOC', async () => {
         const store = createSpaRecordStore(environment, seed, directory);
         await expect(store.latestPendingFirstClock()).rejects.toThrow('Run the earlier suite steps first');

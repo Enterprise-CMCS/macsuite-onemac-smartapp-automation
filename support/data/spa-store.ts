@@ -7,7 +7,7 @@ import { formatSpaId, formatSplitSpaId, splitIdentifierPattern, SpaOptions } fro
 export type OnemacStatus = 'reserved' | 'submitted' | 'under_review' | 'approved';
 
 // SMART workflow stage. The tests use it to pick the record they run against. Null until intake sets it.
-export type SmartStatus = 'intake_needed' | 'pending_first_clock' | 'pending_rai' | 'pending_second_clock' | 'pending_concurrence' | 'pending_approval' | 'approved' | 'pending_disapproval' | 'disapproved';
+export type SmartStatus = 'intake_needed' | 'pending' | 'pending_first_clock' | 'pending_rai' | 'pending_second_clock' | 'pending_concurrence' | 'pending_approval' | 'approved' | 'pending_disapproval' | 'disapproved';
 
 // Reviewer roles that must both finish during Pending - First Clock before the SPA moves to Pending - Concurrence.
 export type ReviewRole = 'srt' | 'cpoc';
@@ -52,7 +52,7 @@ type StoredRecord = Omit<SpaRecord, 'onemacStatus' | 'smartStatus'> & {
 };
 
 const onemacStatuses: OnemacStatus[] = ['reserved', 'submitted', 'under_review', 'approved'];
-const smartStatuses: SmartStatus[] = ['intake_needed', 'pending_first_clock', 'pending_rai', 'pending_second_clock', 'pending_concurrence', 'pending_approval', 'approved', 'pending_disapproval', 'disapproved'];
+const smartStatuses: SmartStatus[] = ['intake_needed', 'pending', 'pending_first_clock', 'pending_rai', 'pending_second_clock', 'pending_concurrence', 'pending_approval', 'approved', 'pending_disapproval', 'disapproved'];
 
 // Values captured from the OneMAC package details page for verification in SMART.
 export type SpaSubmissionDetails = {
@@ -307,6 +307,13 @@ export function createSpaRecordStore(
                 data.latestSubmittedSpaIds[record.spaType ?? 'med'] = spaId;
             });
         },
+        // CHIP has no First Clock step. Intake Complete moves the SPA straight to Pending.
+        markPending: (spaId: string) => update((data) => {
+            moveSmartStatus(data, spaId, 'intake_needed', 'pending');
+            // Intake is done for this SPA, so the latest-submitted lookup must not return it again.
+            const type = findRecord(data, spaId)?.spaType ?? 'med';
+            if (data.latestSubmittedSpaIds[type] === spaId) data.latestSubmittedSpaIds[type] = null;
+        }),
         markPendingFirstClock: (spaId: string) => update((data) => {
             const record = findRecord(data, spaId);
             if (!record || record.onemacStatus === 'reserved') throw new Error(`Cannot mark an unsubmitted SPA ID Pending - First Clock: ${spaId}`);

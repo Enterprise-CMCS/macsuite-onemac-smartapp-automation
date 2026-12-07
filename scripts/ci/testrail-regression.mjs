@@ -50,11 +50,18 @@ function runTrcli(args) {
 }
 
 // Playwright writes one <testsuites> root per file. Lane files are merged into one root so trcli creates one run.
+// trcli treats a repeated section name as a duplicate, so repeats get a numbered suffix, e.g. "spec.ts (2)".
 function mergeJunitFiles(files) {
+    const seen = new Map();
     const inner = files.map((file) =>
         readFileSync(file, 'utf8')
             .replace(/^[\s\S]*?<testsuites[^>]*>/, '')
-            .replace(/<\/testsuites>[\s\S]*$/, ''),
+            .replace(/<\/testsuites>[\s\S]*$/, '')
+            .replace(/<testsuite name="([^"]*)"/g, (_, name) => {
+                const count = (seen.get(name) ?? 0) + 1;
+                seen.set(name, count);
+                return `<testsuite name="${count === 1 ? name : `${name} (${count})`}"`;
+            }),
     );
     return `<?xml version="1.0" encoding="UTF-8"?>\n<testsuites>${inner.join('\n')}\n</testsuites>\n`;
 }
