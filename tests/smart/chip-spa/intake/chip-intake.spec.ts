@@ -25,13 +25,13 @@ test.beforeAll(async () => {
 });
 // The shared fixture would otherwise pick a single SPA. Intake reads the store's list instead.
 test.use({ spaId: async ({ }, use) => use(workflowSpaIds[0]) });
-test.use({ smartRole: 'INTAKE' });
+test.use({ smartRole: 'INTAKE_CPOC' });
 
-test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pending - First Clock', async ({ navigation, onemacSubmission, page, recordSearch, spaRecord, spaStore }) => {
+test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pending', async ({ navigation, onemacSubmission, page, recordSearch, spaRecord, spaStore }) => {
     const subject = 'testing';
     const description = 'testing description';
     const typeName = 'Application/Enroll';
-    const subtypes = ['Application Process', 'Continuous Eligibility'];
+    const subtypes = ['Continuous Eligibility'];
     const alerts = { 'Alert 1 Day': '45', 'Alert 2 Day': '60', 'Alert 3 Day': '75' };
     const targetDate = futureDate(3);
     const approvedEffectiveDate = `${targetDate.getMonth() + 1}/${targetDate.getDate()}/${targetDate.getFullYear()}`;
@@ -61,7 +61,7 @@ test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pend
             await expect(files.getByRole('link', { name: 'intake-attachment.png', exact: true }).first()).toBeVisible();
         });
 
-        await test.step('Select Administrative type with subtypes and save', async () => {
+        await test.step('Select Application/Enroll type with Continuous Eligibility and save', async () => {
             await spaRecord.details.selectTypeSubtypes(typeName, subtypes);
         });
 
@@ -69,20 +69,30 @@ test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pend
             await spaRecord.details.updateMilestoneAlerts(alerts);
         });
 
+        const intakeBlockedWarning = page.getByText('Intake Complete is required to move submission forward.', { exact: true });
+        await test.step('Warning blocks submission until Intake Complete is set, before any CPOC is assigned', async () => {
+            await page.getByRole('tab', { name: 'Review', exact: true }).click();
+            await expect(intakeBlockedWarning).toBeVisible();
+        });
+
         // Searching "CPOC4 Automation" also matches "CPOC4 AutomationCPOC", so select the row by its email.
-        await spaRecord.review.assignCpoc('CPOC4 Automation', 'testing', 'macproemailnotification@');
+        // CHIP intake acts as CPOC, so the INTAKE_CPOC user's CPOC identity (IntakeCPOCAUTO SMART) is assigned, plus the regular SRT.
+        await spaRecord.review.assignCpoc('IntakeCPOCAUTO SMART', 'testing', 'IntakeCPOCAUTO SMART');
+        await test.step('Warning stays with a CPOC alone, since an SRT is also required', async () => {
+            await expect(intakeBlockedWarning).toBeVisible();
+        });
         await spaRecord.review.assignSrt('SRTUSER PW', 'assign SRT user');
         await spaRecord.notes.addNote('testing new notes');
         await spaRecord.details.markIntakeComplete();
-        await test.step('Verify Pending - First Clock is the selected status for CPOC handoff', async () => {
-            const status = page.getByRole('option', { name: 'Pending - First Clock', exact: true });
+        await test.step('Verify Pending is the selected status after Intake Complete', async () => {
+            const status = page.getByRole('option', { name: 'Pending', exact: true });
             await expect(status).toHaveCount(1);
             await expect(status).toBeVisible();
             await expect(status).toHaveAttribute('aria-selected', 'true');
         });
 
-        await test.step('Record the SPA as Pending - First Clock in the local SPA store', async () => {
-            await spaStore.markPendingFirstClock(spaId);
+        await test.step('Record the SPA as Pending in the local SPA store', async () => {
+            await spaStore.markPending(spaId);
         });
 
         await test.step('Verify intake changes and OneMAC creation in Field History Tracking', async () => {
@@ -93,6 +103,7 @@ test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pend
                 typeSubtype: `${typeName} - ${subtypes.join(', ')}`,
                 alerts,
                 intakeCompleteDate,
+                pendingStatus: 'Pending',
                 // A split's field history starts new, so only the parent keeps the OneMAC "Created." row.
                 expectOnemacCreated: !/-[A-Z]$/.test(spaId),
             });

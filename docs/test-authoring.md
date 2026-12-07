@@ -27,7 +27,7 @@ SF_ROLE=CPOC npx playwright test tests/smart/med-spa/intake/intake.spec.ts --pro
 ```
 
 The SMART fixture loads the latest confirmed SPA ID automatically. Change
-`SF_ROLE` to `SRT`, `DIVDIR`, `GROUPDIR`, or `SUPERUSR` to select another account.
+`SF_ROLE` to `SRT`, `DIVDIR`, `GROUPDIR`, `SUPERUSR`, or `INTAKE_CPOC` (CHIP intake) to select another account.
 Append `--list` to either command to check discovery without logging in.
 
 The SMART fixture handles role-based login for each test. Playwright's built-in

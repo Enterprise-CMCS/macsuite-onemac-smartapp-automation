@@ -10,6 +10,8 @@ export interface IntakeHistoryExpectations {
     alerts: Record<string, string>;
     /** Formatted as MM/DD/YYYY. */
     intakeCompleteDate: string;
+    /** The Status value Intake Complete sets. MED moves to "Pending - First Clock"; CHIP moves to "Pending". */
+    pendingStatus?: string;
     /** False for a split SPA, whose field history starts new and does not carry the parent's OneMAC "Created." row. */
     expectOnemacCreated: boolean;
 }
@@ -110,7 +112,7 @@ export class SmartFieldHistory {
 
         const status = await findRow('Status');
         await expect(status.locator('[role="gridcell"][data-label="Original Value"]')).toHaveText('Intake Needed');
-        await expect(status.locator('[role="gridcell"][data-label="New Value"]')).toHaveText('Pending - First Clock');
+        await expect(status.locator('[role="gridcell"][data-label="New Value"]')).toHaveText(expected.pendingStatus ?? 'Pending - First Clock');
 
         // The Intake Complete value is a checkbox icon, so only its presence is checked.
         await expect(await findRow('Intake Complete')).toBeVisible();
