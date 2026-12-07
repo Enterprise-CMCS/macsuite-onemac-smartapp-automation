@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "environment": "https://mako-dev.cms.gov",
+  "records": [
+    {
+      "spaId": "PR-26-0001-QA66",
+      "letterName": "PR-26-0001-QA66-CL",
+      "recordId": "a1iSL000006voFxYAI",
+      "createdByRole": "division_director",
+      "createdAt": "2026-12-07T17:55:57.503Z"
+    }
+  ]
+}
