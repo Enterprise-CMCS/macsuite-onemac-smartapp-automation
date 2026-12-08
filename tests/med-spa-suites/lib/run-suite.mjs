@@ -94,6 +94,8 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
                         ...process.env,
                         // SMART steps pick their Salesforce user from SF_ROLE. Without it, every step falls back to INTAKE.
                         ...(step.role ? { SF_ROLE: step.role } : {}),
+                        // Each suite names its SPA type. Without it, a stray SPA_TYPE in the shell would send a suite to the wrong records.
+                        SPA_TYPE: suite.spaType ?? 'med',
                         // The html reporter otherwise serves its report and waits for Ctrl+C after a failure, which stops the suite before Slack.
                         PLAYWRIGHT_HTML_OPEN: 'never',
                         SUITE_BLOB: '1',

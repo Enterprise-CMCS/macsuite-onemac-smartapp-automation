@@ -245,10 +245,11 @@ export function createSpaRecordStore(
         return members.map((record) => ({ ...record, environment, state, year: options.year }));
     }
 
-    // The newest parent and splits that intake has moved to Pending - First Clock but OneMAC has not yet marked Under Review, parent first.
+    // The newest parent and splits that intake has moved past (Pending - First Clock for Med, Pending for CHIP) but OneMAC has not yet marked Under Review, parent first.
     async function latestSubmittedWorkflow(): Promise<Array<SpaRecord & { environment: string; state: string; year: string }>> {
         const data = await read();
-        const waiting = (record: SpaRecord | SpaSplit) => record.smartStatus === 'pending_first_clock' && record.onemacStatus === 'submitted';
+        const intakeDone = spaType === 'chip' ? 'pending' : 'pending_first_clock';
+        const waiting = (record: SpaRecord | SpaSplit) => record.smartStatus === intakeDone && record.onemacStatus === 'submitted';
         const parent = [...ofType(data.records)].reverse().find((candidate) => waiting(candidate) || (candidate.splits ?? []).some(waiting));
         if (!parent) {
             throw new Error(`No submitted SPA waiting for OneMAC Under Review in ${environment}, ${state}-${options.year}. Run OneMAC creation and intake first.`);
@@ -329,9 +330,11 @@ export function createSpaRecordStore(
         markReviewCompleted: (spaId: string, role: ReviewRole, recommendation: ReviewRecommendation = 'approve') => update((data) => {
             const record = findRecord(data, spaId);
             if (!record || record.smartStatus === null || record.smartStatus === 'intake_needed') {
-                throw new Error(`Cannot record ${role.toUpperCase()} completion for an SPA not in Pending - First Clock: ${spaId}`);
+                throw new Error(`Cannot record ${role.toUpperCase()} completion for an SPA not in Pending - First Clock or CHIP Pending: ${spaId}`);
             }
-            if (record.smartStatus !== 'pending_first_clock') return;
+            // CHIP has no First Clock, so its SRT and CPOC reviews run from Pending.
+            const chipPending = record.smartStatus === 'pending' && (record.spaType ?? 'med') === 'chip';
+            if (record.smartStatus !== 'pending_first_clock' && !chipPending) return;
             record.reviewsCompleted = { ...record.reviewsCompleted, [role]: record.reviewsCompleted?.[role] ?? new Date().toISOString() };
             record.reviewRecommendations = { ...record.reviewRecommendations, [role]: recommendation };
             if (reviewRoles.every((reviewRole) => record.reviewsCompleted?.[reviewRole])) {
@@ -464,6 +467,8 @@ export function createSpaRecordStore(
         latestPendingFirstClock: () => latestInSmartStatus('pending_first_clock'),
         // The Pending - First Clock parent and its splits, parent first. Pass a role to skip SPAs that role already finished.
         latestPendingFirstClockWorkflow: (role?: ReviewRole) => latestWorkflowInSmartStatus('pending_first_clock', role),
+        // CHIP SPAs at Pending, parent first. Pass a role to skip SPAs that role already finished. Run with SPA_TYPE=chip.
+        latestPendingWorkflow: (role?: ReviewRole) => latestWorkflowInSmartStatus('pending', role),
         latestSubmittedWorkflow,
         // The Intake Needed parent and its splits, parent first. Intake runs on each of these before SRT and CPOC.
         latestIntakeNeededWorkflow: () => latestWorkflowInSmartStatus('intake_needed'),

@@ -30,7 +30,7 @@ export class OneMacDashboard {
     // Opens the dashboard, searches for the package, checks its status in the row,
     // then opens the package details, checks the status there, and attaches a full-page screenshot.
     // Accepts one or more allowed statuses and returns the one OneMAC shows.
-    async expectPackageStatus<T extends string>(spaId: string, status: T | T[], testInfo: TestInfo): Promise<T> {
+    async expectPackageStatus<T extends string>(spaId: string, status: T | T[], testInfo: TestInfo, authority = 'Medicaid SPA'): Promise<T> {
         const allowed = Array.isArray(status) ? status : [status];
         const spaRow = this.page.getByTestId('os-table').getByRole('row').filter({ has: this.page.getByRole('link', { name: spaId, exact: true }) });
         let spaLink: Locator | undefined;
@@ -70,7 +70,7 @@ export class OneMacDashboard {
             }
             await link.click();
             // OneMAC can add query parameters (code, os) to the details URL, so do not anchor the match at the end.
-            await expect(this.page).toHaveURL(new RegExp(`/details/Medicaid%20SPA/${spaId}(?:[?#]|$)`), { timeout: 10_000 });
+            await expect(this.page).toHaveURL(new RegExp(`/details/${encodeURIComponent(authority)}/${spaId}(?:[?#]|$)`), { timeout: 10_000 });
         }).toPass({ timeout: 180_000, intervals: [3_000] });
         await expect(this.page.locator('dt', { hasText: new RegExp(`^${shown}$`) })).toBeVisible();
         // The details page keeps loading sections after the status appears, so let it settle before the screenshot.

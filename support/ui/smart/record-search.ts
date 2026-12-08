@@ -1,6 +1,7 @@
 import { expect, Locator, Page } from '@playwright/test';
 
-const SEARCH_TIMEOUT_MS = 5 * 60_000;
+// Kept below the Playwright test timeout so a missing SPA fails here with a clear message instead of a killed test.
+const SEARCH_TIMEOUT_MS = 4 * 60_000;
 const SEARCH_ATTEMPT_MS = 20_000;
 
 export class SmartRecordSearch {

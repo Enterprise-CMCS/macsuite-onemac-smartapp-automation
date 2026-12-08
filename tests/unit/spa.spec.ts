@@ -74,7 +74,7 @@ test('requires SPA_STATE with no default', () => {
 test('SPA_TYPE defaults to med, accepts chip, and rejects anything else', () => {
     const original = { ...process.env };
     try {
-        process.env.SPA_STATE = 'CA';
+        process.env.SPA_STATE = process.env.CI ? 'OH' : 'CA';
         delete process.env.SPA_TYPE;
         expect(spaOptionsFromEnv()).toMatchObject({ spaType: 'med' });
         process.env.SPA_TYPE = 'chip';

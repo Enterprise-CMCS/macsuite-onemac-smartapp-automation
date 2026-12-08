@@ -48,6 +48,7 @@ Test structure
 tests/
 ├── onemac/                          one product per folder
 │   ├── chip-spa/                    program type
+│   │   ├── status/                  Under Review and final-review checks
 │   │   └── workflow/                specs for creating the SPA
 │   └── med-spa/
 │       ├── workflow/                create, respond to RAI, withdraw RAI
@@ -73,7 +74,7 @@ tests/
 CI triggers
 ├── push and pull request → quality checks
 ├── manual or dispatch → single suite run
-└── manual → full regression (two lanes, then summary)
+└── manual → full regression (two lanes, then summary; choose spa_type CHIP to run the CHIP approval suite instead)
 Reusable suite job
 ├── environment: live QA, one run per SPA state at a time
 ├── restore saved SPA state (ci-state branch)
@@ -106,6 +107,7 @@ Secrets
 Suites run their steps in order against one SPA, one step at a time, and stop at the first failed step. Live suites need `SPA_STATE` set to one of `VA`, `CO`, `MD`, `CA`, or `AL`, because the OneMAC creation step has no default state. Each suite's steps are defined in its `tests/med-spa-suites/run-suite-*.mjs` file, which exports `suite`. All suites share the runner in `tests/med-spa-suites/lib/run-suite.mjs`.
 
 - `SPA_STATE=CA npm run test:all` runs the approval suite (`run-suite-approval.mjs`): create the SPA, SMART intake, SRT validates subsequent documents, SRT and CPOC recommend approval, group director concurs, division director approves, then the final review is checked in OneMAC.
+- `SPA_STATE=CA npm run test:chip-approval` runs the CHIP approval suite (`tests/chip-spa-suites/run-suite-chip-approval.mjs`): create the CHIP SPA in OneMAC, CHIP intake as CPOC, OneMAC shows Under Review (read-only), SRT and CPOC recommend approval, the CHIP group director concurs, the CHIP division director approves, then the final review is checked.
 - `SPA_STATE=CA npm run test:rai` runs the RAI suite (`run-suite-rai-approve.mjs`): create the SPA, intake, SRT and CPOC recommend RAI, OneMAC shows RAI Issued, OneMAC responds to the formal RAI, SRT and CPOC recommend approval for the RAI response, group director concurs, division director approves, then the final review is checked.
 - `SPA_STATE=CA npm run test:rai-withdrawal` runs the RAI withdrawal suite (`run-suite-rai-withdrawal.mjs`): the RAI path above, except that after the first RAI response CPOC enables RAI withdrawal, OneMAC withdraws the response and responds again, and then the approvals run.
 - The split RAI suite (`run-suite-split-rai-approval.mjs`) has no npm script. Run it directly, for example `SPA_STATE=CA node tests/med-spa-suites/run-suite-split-rai-approval.mjs`. It follows the RAI suite through OneMAC's formal RAI response, then a Super User splits the SPA at Pending - Second Clock. SRT and CPOC then recommend approval for the parent and the split, followed by the director approvals and the final review.

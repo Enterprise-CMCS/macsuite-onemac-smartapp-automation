@@ -5,8 +5,8 @@ import { openOneMacPage } from './open-page';
 export class OneMacPackageDetails {
     constructor(private readonly page: Page) { }
 
-    async open(spaId: string): Promise<void> {
-        await openOneMacPage(this.page, `${appUrls.onemac.replace(/\/$/, '')}/details/Medicaid%20SPA/${spaId}`);
+    async open(spaId: string, authority = 'Medicaid SPA'): Promise<void> {
+        await openOneMacPage(this.page, `${appUrls.onemac.replace(/\/$/, '')}/details/${encodeURIComponent(authority)}/${spaId}`);
     }
 
     // Reads the value shown next to a details term, e.g. "Final Disposition Date".

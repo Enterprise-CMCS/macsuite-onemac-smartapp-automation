@@ -43,9 +43,9 @@ export class SmartAdjudication {
         await expect(dialog).toHaveCount(0);
     }
 
-    // The Adjudication grid gets a Division Director row once concurrence is saved.
-    async expectDivisionDirectorRow(): Promise<void> {
-        const rows = this.sectionFor('Adjudication').getByRole('row').filter({ hasText: 'Division Director' });
+    // The Adjudication grid gets a Division Director row once concurrence is saved. CHIP's row is assigned to a different label.
+    async expectDivisionDirectorRow(assignee = 'Division Director'): Promise<void> {
+        const rows = this.sectionFor('Adjudication').getByRole('row').filter({ hasText: assignee });
         await expect(rows).toHaveCount(1);
     }
 

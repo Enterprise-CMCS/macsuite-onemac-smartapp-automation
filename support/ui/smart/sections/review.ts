@@ -1,11 +1,17 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
+import { spaOptionsFromEnv } from '../../../data/spa';
 
 export type ReviewClock = 'first' | 'second';
-const reviewGridHeading: Record<ReviewClock, string> = {
-    first: 'Submission Review Team',
-    second: 'Second Clock Review',
-};
+// CHIP SPAs show the first-clock review grid as "90-Day Clock Review"; MED keeps "Submission Review Team".
+function reviewGridHeading(clock: ReviewClock): string {
+    if (clock === 'second') return 'Second Clock Review';
+    return spaOptionsFromEnv().spaType === 'chip' ? '90-Day Clock Review' : 'Submission Review Team';
+}
+
+function reviewGrid(page: Page, clock: ReviewClock): Locator {
+    return page.locator('article').filter({ has: page.getByRole('heading', { name: reviewGridHeading(clock), exact: true }) });
+}
 
 export class SmartReview {
     constructor(readonly page: Page) { }
@@ -140,7 +146,7 @@ export class SmartReview {
         await this.openReviewTab();
         // The same member name also appears in the RAI Questions grid, so the search stays inside the review grid for its clock.
         // A split SPA also lists the second-clock member in Second Clock Intake, which is why the clock grid is always used.
-        const scope: Page | Locator = this.page.locator('article').filter({ has: this.page.getByRole('heading', { name: reviewGridHeading[clock ?? 'first'], exact: true }) });
+        const scope: Page | Locator = reviewGrid(this.page, clock ?? 'first');
         const memberLink = scope.locator('a[href*="SMART_CMCS_Submission_Review_Team__c"]')
             .filter({ hasText: new RegExp(`^${memberName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) });
         await expect(memberLink).toHaveCount(1);
@@ -177,8 +183,7 @@ export class SmartReview {
     // Reads the saved value from the clock's review grid on the Review tab, not the record page, so an unsaved change fails.
     // A page reload does not refresh the grid, so its Refresh button is clicked on each poll.
     async expectReviewTeamProgress(memberName: string, progress: string, clock: ReviewClock): Promise<void> {
-        const grid = this.page.locator('article')
-            .filter({ has: this.page.getByRole('heading', { name: reviewGridHeading[clock], exact: true }) });
+        const grid = reviewGrid(this.page, clock);
         const refresh = grid.getByRole('button', { name: 'Refresh', exact: true });
         await expect.poll(async () => {
             await this.openReviewTab();
@@ -192,8 +197,7 @@ export class SmartReview {
     // Each row is its name cell followed by the cell texts, so two SPAs' grids can be compared with toEqual.
     async readReviewGridRows(clock: ReviewClock = 'first'): Promise<string[][]> {
         await this.openReviewTab();
-        const grid = this.page.locator('article')
-            .filter({ has: this.page.getByRole('heading', { name: reviewGridHeading[clock], exact: true }) });
+        const grid = reviewGrid(this.page, clock);
         const rows = grid.getByRole('row').filter({ has: this.page.getByRole('rowheader') });
         await expect(rows.first()).toBeVisible();
         const count = await rows.count();
