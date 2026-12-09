@@ -1,7 +1,7 @@
 import { test, expect } from '../../../../support/fixtures/smart.fixture';
 import { eachSpa } from '../../../../support/ui/smart/each-spa';
 import { futureDate } from '../../../../support/data/future-date';
-import { toSmartDate } from '../../../../support/data/onemac-dates';
+import { smartToday, toSmartDate } from '../../../../support/data/onemac-dates';
 import { appUrls } from '../../../../support/config/urls';
 import { spaOptionsFromEnv } from '../../../../support/data/spa';
 import { currentSpaStore } from '../../../../support/data/spa-store';
@@ -96,7 +96,7 @@ test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pend
         });
 
         await test.step('Verify intake changes and OneMAC creation in Field History Tracking', async () => {
-            const intakeCompleteDate = new Date().toLocaleDateString('en-US');
+            const intakeCompleteDate = smartToday();
             await spaRecord.fieldHistory.verifyIntakeChanges({
                 subject,
                 description,

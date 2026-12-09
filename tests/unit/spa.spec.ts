@@ -6,7 +6,7 @@ import { chooseSpaId, duplicateSpaMessage, formatSpaId, formatSplitSpaId, SpaOpt
 import { createSpaRecordStore, currentSpaStore, selectSpaTarget } from '../../support/data/spa-store';
 import { createCompanionLetterStore } from '../../support/data/companion-letter-store';
 import { currentSpaSummary } from '../../support/data/current-spa';
-import { onemacDisplayDate, toSmartDate } from '../../support/data/onemac-dates';
+import { onemacDisplayDate, smartToday, toSmartDate } from '../../support/data/onemac-dates';
 import { ciStates } from '../../support/config/states';
 
 const options: SpaOptions = {
@@ -178,6 +178,10 @@ test('OneMAC dates convert to the SMART display format', () => {
     expect(() => toSmartDate('-- --')).toThrow('Unrecognized OneMAC date');
     expect(onemacDisplayDate(new Date('2026-10-26T13:23:09Z'))).toBe('Mon, Oct 26 2026');
     expect(onemacDisplayDate(new Date('2026-10-27T02:00:00Z'))).toBe('Mon, Oct 26 2026');
+    expect(smartToday(new Date('2026-12-09T05:14:00Z'))).toBe('12/9/2026');
+    expect(smartToday(new Date('2026-12-08T21:59:00Z'))).toBe('12/8/2026');
+    expect(smartToday(new Date('2026-12-08T22:00:00Z'))).toBe('12/9/2026');
+    expect(smartToday(new Date('2026-12-31T23:30:00Z'))).toBe('1/1/2027');
 });
 
 test.describe('persistent SPA records', () => {
