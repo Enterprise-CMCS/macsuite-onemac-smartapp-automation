@@ -4,10 +4,10 @@
   "state": "SC",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 6,
+  "lastSuffix": 7,
   "latestSubmittedSpaIds": {
     "med": "SC-26-0001-QA05",
-    "chip": "SC-26-0001-QA06"
+    "chip": "SC-26-0001-QA07"
   },
   "records": [
     {
@@ -75,12 +75,27 @@
       "reservedAt": "2026-12-09T04:55:32.084Z",
       "submittedAt": "2026-12-09T04:55:50.014Z",
       "smartStatusAt": "2026-12-09T04:55:50.014Z",
-      "onemacStatus": "submitted",
-      "smartStatus": "intake_needed",
       "details": {
         "state": "South Carolina",
         "initialSubmissionDate": "12/8/2026",
         "proposedEffectiveDate": "November 17, 2026",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "intake_needed"
+    },
+    {
+      "spaId": "SC-26-0001-QA07",
+      "spaType": "chip",
+      "reservedAt": "2026-12-09T05:53:38.801Z",
+      "submittedAt": "2026-12-09T05:53:46.785Z",
+      "smartStatusAt": "2026-12-09T05:53:46.785Z",
+      "onemacStatus": "submitted",
+      "smartStatus": "intake_needed",
+      "details": {
+        "state": "South Carolina",
+        "initialSubmissionDate": "12/9/2026",
+        "proposedEffectiveDate": "November 18, 2026",
         "additionalInformation": "this is a test"
       }
     }
