@@ -1,25 +1,61 @@
 name: Playwright Live Tests
-# Runs one suite on a chosen CI state. Full regression has its own workflow.
+# Runs the checked med SPA suites and/or the CHIP approval suite on a chosen CI state. Full regression has its own workflow.
+# One med suite runs as one job. Two or more med suites run as two lanes, with the second delayed, and one Slack/Teams summary.
 on:
   workflow_dispatch:
     inputs:
-      suite:
-        description: Suite to run
-        type: choice
-        default: run-suite-approval
-        options:
-          - run-suite-approval
-          - run-suite-approve-return-disapprove
-          - run-suite-approve-return-disapprove-divison
-          - run-suite-companion-letter
-          - run-suite-companion-letter-division
-          - run-suite-disapproval
-          - run-suite-disapprove-return-approve
-          - run-suite-rai-approve
-          - run-suite-rai-withdrawal
-          - run-suite-split-approval
-          - run-suite-split-intake-approval
-          - run-suite-split-rai-approval
+      run_approval:
+        description: run-suite-approval
+        type: boolean
+        default: true
+      run_approve_return_disapprove:
+        description: run-suite-approve-return-disapprove
+        type: boolean
+        default: false
+      run_approve_return_disapprove_divison:
+        description: run-suite-approve-return-disapprove-divison
+        type: boolean
+        default: false
+      run_companion_letter:
+        description: run-suite-companion-letter
+        type: boolean
+        default: false
+      run_companion_letter_division:
+        description: run-suite-companion-letter-division
+        type: boolean
+        default: false
+      run_disapproval:
+        description: run-suite-disapproval
+        type: boolean
+        default: false
+      run_disapprove_return_approve:
+        description: run-suite-disapprove-return-approve
+        type: boolean
+        default: false
+      run_rai_approve:
+        description: run-suite-rai-approve
+        type: boolean
+        default: false
+      run_rai_withdrawal:
+        description: run-suite-rai-withdrawal
+        type: boolean
+        default: false
+      run_split_approval:
+        description: run-suite-split-approval
+        type: boolean
+        default: false
+      run_split_intake_approval:
+        description: run-suite-split-intake-approval
+        type: boolean
+        default: false
+      run_split_rai_approval:
+        description: run-suite-split-rai-approval
+        type: boolean
+        default: false
+      run_chip_approval:
+        description: CHIP approval suite (runs on SC)
+        type: boolean
+        default: false
       state:
         description: CI SPA state. OH and PR are used by the regression lanes.
         type: choice
@@ -43,35 +79,139 @@ jobs:
   resolve:
     runs-on: ubuntu-latest
     outputs:
-      suite: ${{ steps.values.outputs.suite }}
+      med_files: ${{ steps.values.outputs.med_files }}
+      med_count: ${{ steps.values.outputs.med_count }}
+      run_chip: ${{ steps.values.outputs.run_chip }}
       state: ${{ steps.values.outputs.state }}
+      lane2_state: ${{ steps.values.outputs.lane2_state }}
       browser: ${{ steps.values.outputs.browser }}
     steps:
       - uses: actions/checkout@v4
       - id: values
         env:
-          SUITE: ${{ github.event.inputs.suite || github.event.client_payload.suite || 'run-suite-approval' }}
+          EVENT: ${{ github.event_name }}
+          DISPATCH_SUITE: ${{ github.event.client_payload.suite }}
           STATE: ${{ github.event.inputs.state || github.event.client_payload.state || 'GA' }}
           BROWSER: ${{ github.event.inputs.browser || github.event.client_payload.browser || 'chrome' }}
+          RUN_APPROVAL: ${{ inputs.run_approval }}
+          RUN_APPROVE_RETURN_DISAPPROVE: ${{ inputs.run_approve_return_disapprove }}
+          RUN_APPROVE_RETURN_DISAPPROVE_DIVISON: ${{ inputs.run_approve_return_disapprove_divison }}
+          RUN_COMPANION_LETTER: ${{ inputs.run_companion_letter }}
+          RUN_COMPANION_LETTER_DIVISION: ${{ inputs.run_companion_letter_division }}
+          RUN_DISAPPROVAL: ${{ inputs.run_disapproval }}
+          RUN_DISAPPROVE_RETURN_APPROVE: ${{ inputs.run_disapprove_return_approve }}
+          RUN_RAI_APPROVE: ${{ inputs.run_rai_approve }}
+          RUN_RAI_WITHDRAWAL: ${{ inputs.run_rai_withdrawal }}
+          RUN_SPLIT_APPROVAL: ${{ inputs.run_split_approval }}
+          RUN_SPLIT_INTAKE_APPROVAL: ${{ inputs.run_split_intake_approval }}
+          RUN_SPLIT_RAI_APPROVAL: ${{ inputs.run_split_rai_approval }}
+          RUN_CHIP: ${{ inputs.run_chip_approval }}
         run: |
-          if [[ ! "$SUITE" =~ ^run-suite-[a-z0-9-]+$ || ! -f "tests/med-spa-suites/$SUITE.mjs" ]]; then
-            echo "Unknown suite: $SUITE" >&2
-            exit 1
-          fi
           case "$STATE" in OH|GA|GU|SC|PR) ;; *) echo "Unknown state: $STATE" >&2; exit 1 ;; esac
           case "$BROWSER" in chrome|edge) ;; *) echo "Unknown browser: $BROWSER" >&2; exit 1 ;; esac
-          echo "suite=$SUITE" >> "$GITHUB_OUTPUT"
-          echo "state=$STATE" >> "$GITHUB_OUTPUT"
-          echo "browser=$BROWSER" >> "$GITHUB_OUTPUT"
-  run:
+          files=()
+          run_chip=false
+          if [[ "$EVENT" == repository_dispatch ]]; then
+            files+=("${DISPATCH_SUITE:-run-suite-approval}")
+          else
+            if [[ "$RUN_APPROVAL" == true ]]; then files+=(run-suite-approval); fi
+            if [[ "$RUN_APPROVE_RETURN_DISAPPROVE" == true ]]; then files+=(run-suite-approve-return-disapprove); fi
+            if [[ "$RUN_APPROVE_RETURN_DISAPPROVE_DIVISON" == true ]]; then files+=(run-suite-approve-return-disapprove-divison); fi
+            if [[ "$RUN_COMPANION_LETTER" == true ]]; then files+=(run-suite-companion-letter); fi
+            if [[ "$RUN_COMPANION_LETTER_DIVISION" == true ]]; then files+=(run-suite-companion-letter-division); fi
+            if [[ "$RUN_DISAPPROVAL" == true ]]; then files+=(run-suite-disapproval); fi
+            if [[ "$RUN_DISAPPROVE_RETURN_APPROVE" == true ]]; then files+=(run-suite-disapprove-return-approve); fi
+            if [[ "$RUN_RAI_APPROVE" == true ]]; then files+=(run-suite-rai-approve); fi
+            if [[ "$RUN_RAI_WITHDRAWAL" == true ]]; then files+=(run-suite-rai-withdrawal); fi
+            if [[ "$RUN_SPLIT_APPROVAL" == true ]]; then files+=(run-suite-split-approval); fi
+            if [[ "$RUN_SPLIT_INTAKE_APPROVAL" == true ]]; then files+=(run-suite-split-intake-approval); fi
+            if [[ "$RUN_SPLIT_RAI_APPROVAL" == true ]]; then files+=(run-suite-split-rai-approval); fi
+            if [[ "$RUN_CHIP" == true ]]; then run_chip=true; fi
+          fi
+          for suite in "${files[@]}"; do
+            if [[ ! "$suite" =~ ^run-suite-[a-z0-9-]+$ || ! -f "tests/med-spa-suites/$suite.mjs" ]]; then
+              echo "Unknown suite: $suite" >&2
+              exit 1
+            fi
+          done
+          if [[ ${#files[@]} -eq 0 && "$run_chip" != true ]]; then
+            echo "Select at least one suite." >&2
+            exit 1
+          fi
+          # Lane 2 uses PR, unless PR is also the chosen state. Two lanes on one state would wait for each other.
+          lane2_state=PR
+          if [[ "$STATE" == PR ]]; then lane2_state=OH; fi
+          {
+            echo "med_files=${files[*]}"
+            echo "med_count=${#files[@]}"
+            echo "run_chip=$run_chip"
+            echo "state=$STATE"
+            echo "lane2_state=$lane2_state"
+            echo "browser=$BROWSER"
+          } >> "$GITHUB_OUTPUT"
+  lane1:
     needs: resolve
+    if: ${{ needs.resolve.outputs.med_count != '0' }}
     permissions:
       contents: write
     uses: ./.github/workflows/reusable-suite.yml
     secrets: inherit
     with:
-      command: ${{ needs.resolve.outputs.suite == 'create-spa-only' && format('npx playwright test tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts --project={0}', needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium') || format('node tests/med-spa-suites/{0}.mjs', needs.resolve.outputs.suite) }}
+      command: node tests/med-spa-suites/run-selected.mjs ${{ needs.resolve.outputs.med_files }}
       state: ${{ needs.resolve.outputs.state }}
-      artifact: ${{ needs.resolve.outputs.suite }}
+      lane: ${{ needs.resolve.outputs.med_count > 1 && '1/2' || '' }}
+      artifact: live-lane-1
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
       post-slack: true
+  lane2:
+    needs: resolve
+    if: ${{ needs.resolve.outputs.med_count > 1 }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/reusable-suite.yml
+    secrets: inherit
+    with:
+      command: node tests/med-spa-suites/run-selected.mjs ${{ needs.resolve.outputs.med_files }}
+      state: ${{ needs.resolve.outputs.lane2_state }}
+      lane: '2/2'
+      artifact: live-lane-2
+      start-delay: 40
+      browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
+      post-slack: true
+  chip:
+    needs: resolve
+    if: ${{ needs.resolve.outputs.run_chip == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/reusable-suite.yml
+    secrets: inherit
+    with:
+      command: node tests/chip-spa-suites/run-suite-chip-approval.mjs
+      state: SC
+      artifact: live-chip
+      browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
+      post-slack: true
+  # Only two med lanes need a combined summary. A single med lane and the chip job post their own message from runSuites.
+  summary:
+    needs: [resolve, lane1, lane2]
+    if: ${{ !cancelled() && needs.resolve.outputs.med_count > 1 }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+    - name: Install dependencies
+      run: npm ci
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: live-lane-*
+        path: lanes
+    - name: Post one Slack and Teams summary
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        TEST_ENV: QA
+        RUN_STATUS: ${{ needs.lane1.result == 'success' && needs.lane2.result == 'success' && 'passed' || 'failed' }}
+      run: node scripts/ci/post-regression-summary.mjs lanes

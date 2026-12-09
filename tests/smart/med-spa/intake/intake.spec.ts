@@ -22,6 +22,8 @@ test.use({ spaId: async ({ }, use) => use(workflowSpaIds[0]) });
 test.use({ smartRole: 'INTAKE' });
 
 test('Intake completes each OneMAC Medicaid SPA in the workflow and moves it to Pending - First Clock', async ({ navigation, onemacSubmission, page, recordSearch, spaRecord, spaStore }) => {
+    // Each SPA waits up to 4 minutes to index in SMART, so the test budget scales with the workflow size.
+    test.setTimeout(workflowSpaIds.length * 10 * 60_000);
     const subject = 'testing';
     const description = 'testing description';
     const typeName = 'Administrative';

@@ -1,9 +1,20 @@
 name: Full regression
-# Runs every Med SPA suite in two parallel lanes, each on its own CI state, then posts one Slack summary.
+# med_spa runs every Med SPA suite in two parallel lanes, each on its own CI state, then posts one Slack summary and uploads to TestRail.
+# chip_spa runs the CHIP approval suite on its own state (SC) as a separate job. It runs alongside the med lanes when both are checked, and skips the summary and TestRail steps.
 on:
   workflow_dispatch:
+    inputs:
+      med_spa:
+        description: Run the Med SPA regression (two lanes)
+        type: boolean
+        default: true
+      chip_spa:
+        description: Run the CHIP approval suite (SC state)
+        type: boolean
+        default: false
 jobs:
   lanes:
+    if: ${{ inputs.med_spa }}
     permissions:
       contents: write
     strategy:
@@ -23,9 +34,20 @@ jobs:
       start-delay: ${{ matrix.delay }}
       browser: ${{ matrix.browser }}
       timeout-minutes: 360
+  chip:
+    if: ${{ inputs.chip_spa }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/reusable-suite.yml
+    secrets: inherit
+    with:
+      command: node tests/chip-spa-suites/run-suite-chip-approval.mjs
+      state: SC
+      artifact: chip
+      timeout-minutes: 360
   summary:
     needs: lanes
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && inputs.med_spa }}
     runs-on: windows-latest
     timeout-minutes: 15
     steps:

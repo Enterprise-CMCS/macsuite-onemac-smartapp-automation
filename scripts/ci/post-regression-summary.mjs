@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { loadSuites } from '../../tests/med-spa-suites/lib/suite-list.mjs';
+import { loadSuites, medSpaDirectory } from '../../tests/med-spa-suites/lib/suite-list.mjs';
 import { sendSlackSummary } from '../../tests/med-spa-suites/lib/slack.mjs';
 import { sendTeamsSummary } from '../../tests/med-spa-suites/lib/teams.mjs';
 
@@ -38,7 +38,7 @@ mkdirSync('test-results', { recursive: true });
 const jsonFile = 'test-results/regression-results.json';
 writeFileSync(jsonFile, JSON.stringify(combined));
 
-const suiteNames = (await loadSuites()).map((suite) => suite.name);
+const suiteNames = (await loadSuites([medSpaDirectory])).map((suite) => suite.name);
 sendSlackSummary({
     runStatus: process.env.RUN_STATUS === 'passed' ? 'passed' : 'failed',
     suiteNames,

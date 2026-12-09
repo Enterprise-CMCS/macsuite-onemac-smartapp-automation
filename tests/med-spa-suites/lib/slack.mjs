@@ -67,12 +67,12 @@ const groupBy = (items, keyOf) => {
 };
 
 // One suite per run in CI. The test view can be a multi-file report, so each file is its own block.
-function buildMessage({ suiteCount, suiteNames, suiteNameFor, tests, env }) {
+function buildMessage({ suiteCount, suiteNames, suiteNameFor, tests, env, spaLabel }) {
     const sections = [];
     const grouped = groupBy(tests, (test) => suiteNameFor(test.suite));
     const allReported = suiteNames.every((name) => grouped.has(name));
     const allPassed = allReported && tests.every((test) => test.status === 'passed' || test.status === 'skipped');
-    sections.push(`${allPassed ? '✅' : '❌'} *Total Med SPA suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}*`);
+    sections.push(`${allPassed ? '✅' : '❌'} *Total ${spaLabel} suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}*`);
 
     for (const suite of new Set([...suiteNames, ...grouped.keys()])) {
         const suiteTests = grouped.get(suite) ?? [];
@@ -143,7 +143,7 @@ export function postSlackText(text) {
 }
 
 // suiteNames lists the suites in run order. jsonFile is the Playwright JSON report for the run.
-export function sendSlackSummary({ suiteNames, jsonFile }) {
+export function sendSlackSummary({ suiteNames, jsonFile, spaLabel = 'Med SPA' }) {
     // GitHub Actions sets CI=true. Local runs skip Slack even when SLACK_WEBHOOK_URL is in .env.
     if (process.env.CI !== 'true') {
         console.warn('\nNot running in CI. Skipping the Slack summary.');
@@ -159,6 +159,6 @@ export function sendSlackSummary({ suiteNames, jsonFile }) {
         return;
     }
     const { tests, suiteNameFor } = readTests({ suiteNames, jsonFile });
-    const text = buildMessage({ suiteCount: suiteNames.length, suiteNames, suiteNameFor, tests, env: process.env.TEST_ENV });
+    const text = buildMessage({ suiteCount: suiteNames.length, suiteNames, suiteNameFor, tests, env: process.env.TEST_ENV, spaLabel });
     postSlackText(text);
 }
