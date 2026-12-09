@@ -73,8 +73,8 @@ tests/
 ```text
 CI triggers
 ├── push and pull request → quality checks
-├── manual or dispatch → single suite run
-└── manual → full regression (two lanes, then summary; choose spa_type CHIP to run the CHIP approval suite instead)
+├── manual live CI → checked med suites (one suite runs one lane; two or more run two lanes, with lane 2 delayed 40s, then summary); run_chip_approval checkbox runs the CHIP approval suite on SC
+└── manual regression → full med regression (med_spa checkbox runs two lanes, then summary); chip_spa checkbox runs the CHIP approval suite on SC, alongside the med lanes if both are checked
 Reusable suite job
 ├── environment: live QA, one run per SPA state at a time
 ├── restore saved SPA state (ci-state branch)
@@ -82,7 +82,7 @@ Reusable suite job
 ├── run suite
 ├── save SPA state back to ci-state (retries on conflict)
 └── upload reports as artifacts (30-day retention)
-Summary job (regression only)
+Summary job (regression and multi-lane live CI)
 ├── Slack summary
 ├── Teams summary
 └── TestRail upload

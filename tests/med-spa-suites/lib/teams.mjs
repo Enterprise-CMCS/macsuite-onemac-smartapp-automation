@@ -62,14 +62,14 @@ function suiteRow({ suite, suiteTests, env }) {
 }
 
 // Builds an Adaptive Card that matches the Slack summary: total suites, one row per suite, then failed tests.
-export function buildTeamsCard({ suiteCount, suiteNames, suiteNameFor, tests, env, runUrl }) {
+export function buildTeamsCard({ suiteCount, suiteNames, suiteNameFor, tests, env, runUrl, spaLabel }) {
     const failed = tests.filter((t) => t.status === 'failed');
     const grouped = groupBy(tests, (t) => suiteNameFor(t.suite));
     const allReported = suiteNames.every((name) => grouped.has(name));
     const allPassed = failed.length === 0 && allReported && tests.every((t) => t.status === 'passed' || t.status === 'skipped');
     const body = [
         textBlock(
-            `${allPassed ? '✅' : '❌'} Total Med SPA suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}`,
+            `${allPassed ? '✅' : '❌'} Total ${spaLabel} suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}`,
             { size: 'Large', weight: 'Bolder', wrap: true },
         ),
     ];
@@ -102,7 +102,7 @@ export function buildTeamsCard({ suiteCount, suiteNames, suiteNameFor, tests, en
 
 // Posts the summary to the Teams channel webhook (a Power Automate Workflows URL, which needs an Adaptive Card).
 // Gated like the Slack summary: CI only, and skipped when TEAMS_WEBHOOK_URL is missing. Failures are logged, not thrown.
-export function sendTeamsSummary({ suiteNames, jsonFile }) {
+export function sendTeamsSummary({ suiteNames, jsonFile, spaLabel = 'Med SPA' }) {
     if (process.env.CI !== 'true') {
         console.warn('\nNot running in CI. Skipping the Teams summary.');
         return;
@@ -128,6 +128,7 @@ export function sendTeamsSummary({ suiteNames, jsonFile }) {
         tests,
         env: process.env.TEST_ENV,
         runUrl,
+        spaLabel,
     });
     const payload = {
         type: 'message',

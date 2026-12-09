@@ -168,8 +168,9 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
     const suiteNames = keys.map((k) => k.name);
     // Lane runs leave posting to scripts/ci/post-regression-summary.mjs, which sends one message for all lanes.
     if (!process.env.SUITE_LANE?.trim()) {
-        sendSlackSummary({ runStatus, suiteNames, jsonFile });
-        sendTeamsSummary({ suiteNames, jsonFile });
+        const spaLabel = suites.some((suite) => suite.spaType === 'chip') ? 'CHIP SPA' : 'Med SPA';
+        sendSlackSummary({ runStatus, suiteNames, jsonFile, spaLabel });
+        sendTeamsSummary({ suiteNames, jsonFile, spaLabel });
     }
 
     if (failedSuites.length) {

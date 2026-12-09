@@ -1,13 +1,14 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-// Every tests/med-spa-suites/run-suite-*.mjs and tests/chip-spa-suites/run-suite-*.mjs file that exports `suite` is included, in filename order within each folder.
-// New suite files are picked up automatically.
-const suiteDirectories = ['../../med-spa-suites/', '../../chip-spa-suites/'];
+export const medSpaDirectory = '../../med-spa-suites/';
+export const chipSpaDirectory = '../../chip-spa-suites/';
 
-export async function loadSuites() {
+// By default every run-suite-*.mjs file in the given folders that exports `suite` is included, in filename order within each folder.
+// New suite files are picked up automatically.
+export async function loadSuites(directories = [medSpaDirectory, chipSpaDirectory]) {
     const suites = [];
-    for (const relative of suiteDirectories) {
+    for (const relative of directories) {
         const directory = new URL(relative, import.meta.url);
         const suiteFiles = readdirSync(directory)
             .filter((file) => /^run-suite-.*\.mjs$/.test(file))
@@ -19,3 +20,18 @@ export async function loadSuites() {
     }
     return suites;
 }
+
+// SUITE_LANE=<n>/<total> runs only every <total>th suite starting at position n, so parallel CI lanes split the suites between them.
+export function selectLane(all) {
+    const lane = process.env.SUITE_LANE?.trim();
+    if (!lane) return { selected: all, title: 'Total: Med SPA suites' };
+    const match = /^(\d+)\/(\d+)$/.exec(lane);
+    const number = Number(match?.[1]);
+    const total = Number(match?.[2]);
+    if (!match || number < 1 || number > total) {
+        console.error(`SUITE_LANE must look like 1/2 (lane/total). Got: ${lane}`);
+        process.exit(2);
+    }
+    return { selected: all.filter((_, index) => index % total === number - 1), title: `Regression lane ${number}/${total}` };
+}
+
