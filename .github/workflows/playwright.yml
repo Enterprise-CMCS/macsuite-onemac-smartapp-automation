@@ -53,7 +53,7 @@ on:
         type: boolean
         default: false
       run_chip_approval:
-        description: CHIP approval suite (runs on SC)
+        description: CHIP approval suite (runs on GA)
         type: boolean
         default: false
       state:
@@ -187,7 +187,7 @@ jobs:
     secrets: inherit
     with:
       command: node tests/chip-spa-suites/run-suite-chip-approval.mjs
-      state: SC
+      state: GA
       artifact: live-chip
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
       post-slack: true
