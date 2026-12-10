@@ -39,6 +39,14 @@ export class SmartDetails {
         await expect(highlight, message).toHaveCount(1);
     }
 
+    // Record highlights (Source System, Priority Code) sit above the tabs, not in Details rows. Their value is slotted, so only innerText shows it.
+    async expectHighlightValue(label: string, value: string): Promise<void> {
+        const field = this.page.locator('.test-id__output-root')
+            .filter({ has: this.page.locator('.test-id__field-label').getByText(label, { exact: true }) });
+        await expect(field).toHaveCount(1);
+        await expect(field).toContainText(value, { useInnerText: true });
+    }
+
     // Live Details rows are listitems; the label and value share a row container with no sibling link to the label.
     async expectRowValue(label: string, value: string): Promise<void> {
         const row = this.page.getByRole('listitem')
@@ -153,8 +161,39 @@ export class SmartDetails {
         await this.expectRowValue('Priority Code', priorityCode);
     }
 
+    // Saves a rationale without changing the current Priority Code. The rationale row sits below Priority Code and needs a hover to show its pencil.
+    async enterPriorityRationale(rationale: string): Promise<void> {
+        await this.open();
+        const rationaleRow = this.page.getByRole('listitem')
+            .filter({ has: this.page.getByText('Priority Code Rationale', { exact: true }) });
+        await expect(rationaleRow).toHaveCount(1);
+        await rationaleRow.scrollIntoViewIfNeeded();
+        await rationaleRow.hover();
+        const editRationale = this.page.getByRole('button', { name: 'Edit Priority Code Rationale', exact: true });
+        await expect(editRationale).toHaveCount(1);
+        await editRationale.click();
+        const rationaleField = this.page.getByRole('textbox', { name: 'Priority Code Rationale', exact: true });
+        await expect(rationaleField).toHaveCount(1);
+        await rationaleField.fill(rationale);
+        await expect(rationaleField).toHaveValue(rationale);
+        const save = this.page.getByRole('button', { name: 'Save', exact: true });
+        await expect(save).toHaveCount(1);
+        await save.click();
+        await expect(rationaleField).toBeHidden();
+        await this.expectRowValue('Priority Code Rationale', rationale);
+    }
+
     async setInitialSubmissionComplete(answer: 'Yes' | 'No'): Promise<void> {
         await this.open();
+        // Details rows render only once their section scrolls into view, so scroll the section header before looking for the row.
+        const sectionHeader = this.page.getByRole('button', { name: 'Submission Information', exact: true });
+        await expect(sectionHeader).toHaveCount(1);
+        await sectionHeader.scrollIntoViewIfNeeded();
+        // The Edit pencil only renders while its row is hovered; hovering the row also scrolls it into view.
+        const row = this.page.getByRole('listitem')
+            .filter({ has: this.page.getByText('Initial Submission Complete', { exact: true }) });
+        await expect(row).toHaveCount(1);
+        await row.hover();
         const editField = this.page.getByRole('button', { name: 'Edit Initial Submission Complete', exact: true });
         await expect(editField).toHaveCount(1);
         await editField.click();
