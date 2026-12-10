@@ -1,6 +1,7 @@
 import { test, expect } from '../../../../support/fixtures/smart.fixture';
 import { eachSpa } from '../../../../support/ui/smart/each-spa';
-import { futureDate } from '../../../../support/data/future-date';
+import { addDays, futureDate } from '../../../../support/data/future-date';
+import { isBusinessDay } from '../../../../support/data/business-days';
 import { smartToday, toSmartDate } from '../../../../support/data/onemac-dates';
 import { appUrls } from '../../../../support/config/urls';
 import { spaOptionsFromEnv } from '../../../../support/data/spa';
@@ -13,6 +14,15 @@ const chipAttachments = [
     { testId: 'amendedLanguage', documentType: 'Amended State Plan Language', fileName: 'Existing State Plan Pages.png' },
     { testId: 'coverLetter', documentType: 'Cover Letter', fileName: 'Cover Letter.png' },
 ] as const;
+
+// 90th Day is the Initial Submission Date plus 90 calendar days, rolled to the next business day when it falls on a weekend or holiday.
+function expectedNinetiethDay(initialSubmissionDate: string): string {
+    let day = addDays(90, new Date(initialSubmissionDate));
+    while (!isBusinessDay(day)) {
+        day = addDays(1, day);
+    }
+    return `${day.getMonth() + 1}/${day.getDate()}/${day.getFullYear()}`;
+}
 
 // The Intake Needed workflow is the newest parent plus any splits a Super User made before intake, parent first.
 // SPA_ID runs only that one SPA. The lookup runs before login, so the test fails without opening a browser when nothing is waiting.
@@ -47,6 +57,16 @@ test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pend
             await details.expectRowValue('Status', 'Intake Needed');
         });
 
+        await test.step('Verify CHIP Intake Needed record basics', async () => {
+            const { details } = spaRecord;
+            await details.expectHighlightValue('Source System', 'OneMAC');
+            const state = spaOptionsFromEnv().state;
+            expect(spaId.startsWith(`${state}-`), `SPA ID ${spaId} should start with state ${state}`).toBe(true);
+            const initialSubmissionDate = await details.readRowValue('Initial Submission Date');
+            const ninetiethDay = await details.readRowValue('90th Day');
+            expect(ninetiethDay).toBe(expectedNinetiethDay(initialSubmissionDate));
+        });
+
         await test.step('Verify OneMAC attachments and Additional Information on the Attachments tab', async () => {
             await spaRecord.attachments.verifyOnemacSubmission(chipAttachments, onemacSubmission.additionalInformation);
         });
@@ -67,6 +87,12 @@ test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pend
 
         await test.step('Set Milestones alert days to 45, 60, and 75', async () => {
             await spaRecord.details.updateMilestoneAlerts(alerts);
+        });
+
+        await test.step('Priority Code defaults to P2, and a rationale is entered without changing the code', async () => {
+            await spaRecord.details.expectRowValue('Priority Code', 'P2 - Customary/Routine Review');
+            await spaRecord.details.enterPriorityRationale('testing priority rationale');
+            await spaRecord.details.expectRowValue('Priority Code', 'P2 - Customary/Routine Review');
         });
 
         const intakeBlockedWarning = page.getByText('Intake Complete is required to move submission forward.', { exact: true });
@@ -107,6 +133,11 @@ test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pend
                 // A split's field history starts new, so only the parent keeps the OneMAC "Created." row.
                 expectOnemacCreated: !/-[A-Z]$/.test(spaId),
             });
+        });
+
+        await test.step('Post-intake record shows Pending', async () => {
+            await spaRecord.details.open();
+            await spaRecord.details.expectRowValue('Status', 'Pending');
         });
         await navigation.openSmartHomeTab();
     });

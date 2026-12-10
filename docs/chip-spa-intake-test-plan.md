@@ -23,8 +23,8 @@ Read-only steps need no approval. Steps marked **Mutating** change the record an
 | Scenario | Mutating |
 |---|---|
 | 1. Intake Needed record shows required CHIP data | No |
-| 2. Initial Submission Date and 90th Day rules | Yes, only when a valid date is saved |
-| 3. Priority Code default and rationale | Yes, only when a change is saved |
+| 2. Moved to a separate MED and CHIP date suite (see below) | n/a |
+| 3. Priority Code default and rationale | Yes, for the rationale save |
 | 4. Assign CPOC, SRT, and SME | Yes |
 | 5. Intake Complete blocked until CPOC and SRT are assigned | Yes, for the CPOC assignment; the blocked Intake Complete attempt is not saved |
 | 6. Intake Complete moves the SPA to Pending | Yes |
@@ -41,37 +41,23 @@ Read-only steps need no approval. Steps marked **Mutating** change the record an
    - Expected: the record opens on the Details tab.
 2. Read the Status, ID, State, Initial Submission Date, Authority, and Source System.
    - Expected: Status is **Intake Needed**. The ID state prefix matches the State field. Source System is not MACPro (OMO-1491).
-3. Read the 90th Day and Days on Clock fields.
-   - Expected: 90th Day is Initial Submission Date + 90, rolled to the next business day if it falls on a weekend or federal holiday (OMO-1533, OMO-3602).
-
-### 2. Initial Submission Date and 90th Day rules
-
-**Depends on:** scenario 1.
-
-1. Enter a future date as the Initial Submission Date and save.
-   - Expected: save is rejected with a validation message. The stored date is unchanged (OMO-3567, OMO-3572).
-2. Enter a valid past or current date and save.
-   - Expected: 90th Day recalculates to the value from the business-day rule. Use `support/data/business-days.ts` to compute the expected date.
-3. Check the submission time rule for a date submitted at or after 5 PM ET.
-   - Expected: the effective date is the next business day (OMO-1491, OMO-2692). OMO-2692 is marked `[confirm business rule]`, so confirm this with the user before asserting it.
-
-Mutating: step 2 saves a date.
+3. Read the 90th Day field.
+   - Expected: 90th Day is Initial Submission Date + 90 calendar days, rolled to the next business day if it falls on a weekend or federal holiday (OMO-1533, OMO-3602). Live CO-26-0001-DE03 matches this rule.
 
 ### 3. Priority Code default and rationale
 
 **Depends on:** scenario 1.
 
-1. Read Priority Code on a new Intake Needed record.
-   - Expected: default is **P2** (OMO-3228 is Canceled, so confirm live).
-2. Set Priority Code to None and leave the page without saving.
-   - Expected: a warning appears: "CPOC must set Priority Code by Day 10."
-3. Change Priority Code to P1 and save without a rationale.
-   - Expected: save is blocked until a rationale is entered (OMO-2520).
-4. Enter a rationale and save.
-   - Expected: saved. A second change requires a new rationale.
+3. Read Priority Code on the Details tab (Priority Information).
+   - Expected: default is **P2 - Customary/Routine Review** (OMO-2520). OMO-3228 is Canceled, so this is confirmed live only.
+4. Enter a Priority Code Rationale while keeping P2, and save.
+   - Expected: the rationale is saved and Priority Code stays P2. The rationale row sits below Priority Code and needs a hover to show its Edit pencil.
 
-Mutating: step 4 saves a change.
+Mutating: step 4 saves the rationale. The Priority Code itself is not changed here. Changing it (and the second-change rationale rule from OMO-2520) belongs to the CPOC suite.
 
+### 2. Moved out of this spec
+
+Initial Submission Date can only be set to a past date on a CHIP SPA created in SMART. The intake user cannot edit it (OMO-3567), so the date and 90th Day rules move to a separate MED and CHIP date suite.
 ### 4. Add an SRT
 
 **Depends on:** scenario 1. Scenario 4 adds only the SRT. The CPOC assignment (IntakeCPOCAUTO SMART) is added in scenario 5.
@@ -134,7 +120,7 @@ Not mutating.
 
 ## Excluded or unresolved requirements
 
-- **OMO-2692:** the 5 PM business rule is marked `[confirm business rule]`. Deferred: it can only be checked live after 5 PM ET, so it is not asserted yet. Scenario 2 step 3 stays out of the spec until then.
+- **OMO-2692:** the 5 PM business rule is marked `[confirm business rule]`. Deferred to the MED and CHIP date suite (scenario 2), and only checkable live after 5 PM ET.
 - **OMO-3228, OMO-3229:** Canceled. Do not assert default Priority or Type list behavior from them without live confirmation.
 - **OMO-3376, OMO-3547, OMO-3872, OMO-3889:** To Do. Do not automate yet.
 - **OMO-3653, OMO-3544:** On Hold.

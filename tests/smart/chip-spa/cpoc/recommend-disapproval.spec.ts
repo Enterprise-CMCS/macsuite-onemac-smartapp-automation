@@ -7,8 +7,6 @@ import { eachSpa } from '../../../../support/ui/smart/each-spa';
 
 // For CHIP, intake acts as the CPOC, so the INTAKE_CPOC account is the CPOC reviewer.
 const cpocName = 'IntakeCPOCAUTO SMART';
-const priorityCode = 'P2';
-const priorityRationale = 'testing rationale';
 
 // Run with SPA_TYPE=chip. The lookup runs before login, so the test fails without opening a browser when no record is ready.
 let workflowSpaIds: string[];
@@ -22,9 +20,6 @@ test('CPOC recommends disapproval for each CHIP Pending SPA in the workflow, par
     await navigation.openSmartHome();
     await eachSpa(workflowSpaIds, (spaId) => `CPOC recommends disapproval for CHIP ${spaId}`, async (spaId) => {
         await recordSearch.openSpa(spaId);
-        await test.step('Set Priority Code and Priority Code Rationale on the Details tab', async () => {
-            await spaRecord.details.updatePriority(priorityCode, priorityRationale);
-        });
         await test.step('Mark Initial Submission Complete as Yes in Submission Information', async () => {
             await spaRecord.details.setInitialSubmissionComplete('Yes');
         });
