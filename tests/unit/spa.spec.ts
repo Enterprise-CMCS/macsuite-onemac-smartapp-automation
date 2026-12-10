@@ -311,6 +311,20 @@ test.describe('persistent SPA records', () => {
         expect(await createSpaRecordStore(environment, seed, directory).find(spaId)).toMatchObject({ smartStatus: 'disapproved' });
     });
 
+    test('CHIP disapproval goes through Pending - Concurrence before Pending - Disapproval', async () => {
+        const store = createSpaRecordStore(environment, { ...seed, spaType: 'chip' }, directory);
+        const spaId = await store.reserve();
+        await store.markSubmitted(spaId);
+        await store.markPending(spaId);
+        await store.markReviewCompleted(spaId, 'srt', 'disapprove');
+        await store.markReviewCompleted(spaId, 'cpoc', 'disapprove');
+        expect(await store.find(spaId)).toMatchObject({ smartStatus: 'pending_concurrence' });
+        await store.markConcurred(spaId);
+        expect(await store.latestPendingDisapproval()).toMatchObject({ spaId, smartStatus: 'pending_disapproval' });
+        await store.markDisapproved(spaId);
+        expect(await store.find(spaId)).toMatchObject({ smartStatus: 'disapproved' });
+    });
+
     test('returning to review clears earlier reviewer decisions so SRT and CPOC must finish again', async () => {
         const store = createSpaRecordStore(environment, seed, directory);
         const spaId = await store.reserve();

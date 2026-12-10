@@ -132,6 +132,12 @@ export class SmartDetails {
 
     async updatePriority(priorityCode: string, rationale: string): Promise<void> {
         await this.open();
+        // The Edit Priority Code pencil only renders while its Details row is hovered; hovering the row also scrolls it into view.
+        const priorityRow = this.page.getByRole('listitem')
+            .filter({ has: this.page.getByText('Priority Code', { exact: true }) });
+        await expect(priorityRow).toHaveCount(1);
+        await priorityRow.scrollIntoViewIfNeeded();
+        await priorityRow.hover();
         const editPriorityCode = this.page.getByRole('button', { name: 'Edit Priority Code', exact: true });
         await expect(editPriorityCode).toHaveCount(1);
         await editPriorityCode.click();

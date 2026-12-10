@@ -75,6 +75,7 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
         keys.push({ name: suite.name, key });
         console.log(`\n=== ${suite.name} ===`);
         let failedStep = null;
+        const stepResults = [];
         for (const [index, step] of suite.steps.entries()) {
             console.log(`\n[${index + 1}/${suite.steps.length}] ${step.name}`);
             rmSync(junitFile, { force: true });
@@ -112,10 +113,20 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
             if (blobCount() === blobsBefore) {
                 console.warn(`Warning: step ${index + 1} (${step.name}) did not write a report to ${blobDir}/. It will be missing from the merged report.`);
             }
-            if (result.status !== 0) {
+            const passed = result.status === 0;
+            stepResults.push({ step, passed });
+            // Local runs only. CI logs already show each step's result.
+            if (!process.env.CI) console.log(`${passed ? 'PASS' : 'FAIL'} [${index + 1}/${suite.steps.length}] ${step.name}`);
+            if (!passed) {
                 failedStep = step;
                 break;
             }
+        }
+        if (!process.env.CI) {
+            console.log(`\n--- ${suite.name} summary ---`);
+            for (const { step, passed } of stepResults) console.log(`${passed ? 'PASS' : 'FAIL'}  ${step.name}`);
+            const skipped = suite.steps.length - stepResults.length;
+            if (skipped) console.log(`SKIP  ${skipped} step(s) not run after the failure`);
         }
         if (failedStep) {
             failedSuites.push(suite.name);

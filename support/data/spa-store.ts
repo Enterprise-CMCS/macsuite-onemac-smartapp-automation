@@ -325,8 +325,9 @@ export function createSpaRecordStore(
             const type = record.spaType ?? 'med';
             if (data.latestSubmittedSpaIds[type] === spaId) data.latestSubmittedSpaIds[type] = null;
         }),
-        // Called when a reviewer finishes. Once SRT and CPOC are both done, the SPA moves to Pending - Concurrence,
-        // or to Pending - Disapproval when either reviewer recommended disapproval (disapproval skips concurrence).
+        // Called when a reviewer finishes. Once SRT and CPOC are both done, the SPA moves to Pending - Concurrence.
+        // MED disapproval skips concurrence and goes straight to Pending - Disapproval. CHIP disapproval goes through
+        // concurrence first (OMO-3516), so markConcurred sends it on to Pending - Disapproval.
         markReviewCompleted: (spaId: string, role: ReviewRole, recommendation: ReviewRecommendation = 'approve') => update((data) => {
             const record = findRecord(data, spaId);
             if (!record || record.smartStatus === null || record.smartStatus === 'intake_needed') {
@@ -339,7 +340,7 @@ export function createSpaRecordStore(
             record.reviewRecommendations = { ...record.reviewRecommendations, [role]: recommendation };
             if (reviewRoles.every((reviewRole) => record.reviewsCompleted?.[reviewRole])) {
                 const disapproved = reviewRoles.some((reviewRole) => record.reviewRecommendations?.[reviewRole] === 'disapprove');
-                record.smartStatus = disapproved ? 'pending_disapproval' : 'pending_concurrence';
+                record.smartStatus = disapproved && (record.spaType ?? 'med') === 'med' ? 'pending_disapproval' : 'pending_concurrence';
                 record.smartStatusAt = new Date().toISOString();
             }
         }),
@@ -379,8 +380,13 @@ export function createSpaRecordStore(
                 record.smartStatusAt = new Date().toISOString();
             }
         }),
-        // Called after the Group Director records Concur. The SPA moves to Pending - Approval.
-        markConcurred: (spaId: string) => update((data) => moveSmartStatus(data, spaId, 'pending_concurrence', 'pending_approval')),
+        // Called after the Group Director records Concur. The SPA moves to Pending - Approval, or to Pending - Disapproval
+        // when a CHIP SPA was recommended for disapproval.
+        markConcurred: (spaId: string) => update((data) => {
+            const record = findRecord(data, spaId);
+            const disapproved = reviewRoles.some((reviewRole) => record?.reviewRecommendations?.[reviewRole] === 'disapprove');
+            moveSmartStatus(data, spaId, 'pending_concurrence', disapproved ? 'pending_disapproval' : 'pending_approval');
+        }),
         // Called after the Division Director records Approve.
         markApproved: (spaId: string) => update((data) => moveSmartStatus(data, spaId, 'pending_approval', 'approved')),
         // Called after the Group Director records Disapprove on the Adjudication row.

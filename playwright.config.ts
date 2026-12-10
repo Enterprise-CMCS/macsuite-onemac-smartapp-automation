@@ -4,6 +4,13 @@ import { assertSpaStateAllowed } from './support/data/spa';
 // Fails before any browser opens or login runs. Suite scripts set SPA_STATE per run.
 if (process.env.SPA_STATE?.trim()) assertSpaStateAllowed(process.env.SPA_STATE);
 
+// Local Chromium-based runs open maximized so the window fits the screen. CI keeps a fixed viewport so layouts match run to run.
+// Playwright rejects deviceScaleFactor and isMobile from device presets when the viewport is null, so the maximized branch drops them.
+const chromiumWindow = process.env.CI
+  ? { viewport: { width: 1820, height: 980 } }
+  : { viewport: null, launchOptions: { args: ['--start-maximized'] } };
+const withoutDeviceEmulation = ({ deviceScaleFactor, isMobile, ...preset }: (typeof devices)['Desktop Chrome']) => preset;
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -42,8 +49,8 @@ export default defineConfig({
     {
       name: 'chromium',
       use: {
-        ...devices['Desktop Chrome'],
-        viewport: { width: 1820, height: 980 },
+        ...(process.env.CI ? devices['Desktop Chrome'] : withoutDeviceEmulation(devices['Desktop Chrome'])),
+        ...chromiumWindow,
         // The SMART fixture starts tracing after login so credentials are not recorded.
         trace: 'off',
       },
@@ -62,9 +69,9 @@ export default defineConfig({
     {
       name: 'msedge',
       use: {
-        ...devices['Desktop Edge'],
+        ...(process.env.CI ? devices['Desktop Edge'] : withoutDeviceEmulation(devices['Desktop Edge'])),
         channel: 'msedge',
-        viewport: { width: 1820, height: 980 },
+        ...chromiumWindow,
         trace: 'off',
       },
     },
