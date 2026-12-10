@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { spaOptionsFromEnv } from '../../../data/spa';
+import { formatSmartErrorToast, readSmartErrorToast } from '../smart-error-toast';
 
 export type ReviewClock = 'first' | 'second';
 // CHIP SPAs show the first-clock review grid as "90-Day Clock Review"; MED keeps "Submission Review Team".
@@ -173,7 +174,12 @@ export class SmartReview {
         const save = this.page.getByRole('button', { name: 'Save', exact: true });
         await expect(save).toHaveCount(1);
         await save.click();
-        await expect(progressField).toBeHidden();
+        // A rejected save leaves the field in edit mode, so SMART's error dialog is reported instead of a generic timeout.
+        await expect(async () => {
+            const toast = await readSmartErrorToast(this.page);
+            if (toast) throw new Error(formatSmartErrorToast(toast));
+            await expect(progressField).toBeHidden({ timeout: 1_000 });
+        }).toPass({ timeout: 60_000 });
         const spaLink = this.page.locator('a[href*="SMART_CMCS_SPA_Waiver__c"]', { hasText: spaId }).first();
         await expect(spaLink).toHaveCount(1);
         await spaLink.click();
