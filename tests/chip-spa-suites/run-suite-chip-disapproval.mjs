@@ -55,7 +55,7 @@ const steps = [
     },
 ];
 
-export const suite = { name: 'CHIP SPA review team recommends disapproval, group director concurs, division director disapproves suite', spaType: 'chip', steps };
+export const suite = { name: 'CHIP SPA - Review team recommends disapproval, Group Director concurs, Division Director disapproves', spaType: 'chip', steps };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     runSuites([suite], { title: suite.name });

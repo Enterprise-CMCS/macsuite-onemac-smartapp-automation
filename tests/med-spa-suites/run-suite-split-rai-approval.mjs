@@ -97,7 +97,7 @@ const steps = [
     },
 ];
 
-export const suite = { name: 'Med SPA review team recommends RAI, state responds to formal RAI, Super User splits at Pending - Second Clock, review team recommends approval, group director concurs, division director approves, final review approved suite', steps };
+export const suite = { name: 'MED SPA - Review team recommends RAI, state responds to formal RAI, Super User splits at Pending - Second Clock, review team recommends approval, Group Director concurs, Division Director approves, final review approved', steps };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     runSuites([suite], { title: suite.name });
