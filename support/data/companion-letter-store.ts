@@ -75,33 +75,41 @@ export function createCompanionLetterStore(environmentUrl: string, directory = d
         }
     }
 
+    async function readAllRecords(): Promise<CompanionLetterRecord[]> {
+        const names = await readdir(folder).catch((error) => {
+            if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+            throw error;
+        });
+        return (await Promise.all(names.filter((name) => name.endsWith('.json'))
+            .map((name) => read(path.join(folder, name))))).flatMap((data) => data.records);
+    }
+
     return {
         folder,
         // Saving the same letter again is a no-op. A different letter for the same SPA is refused.
-        record: (letter: Omit<CompanionLetterRecord, 'createdAt'>) => update(fileFor(letter.spaId), (data) => {
-            const existing = data.records.find((candidate) => candidate.spaId === letter.spaId);
-            if (existing) {
-                if (existing.recordId === letter.recordId) return existing;
-                throw new Error(`${letter.spaId} already has companion letter ${existing.letterName} (${existing.recordId}).`);
-            }
-            const saved: CompanionLetterRecord = { ...letter, createdAt: new Date().toISOString() };
-            data.records.push(saved);
-            return saved;
-        }),
+        // Each save is timestamped after the newest saved letter, so latest() stays correct when saves land in the same millisecond.
+        record: async (letter: Omit<CompanionLetterRecord, 'createdAt'>) => {
+            const newestSavedAt = Math.max(0, ...(await readAllRecords()).map((record) => Date.parse(record.createdAt)));
+            return update(fileFor(letter.spaId), (data) => {
+                const existing = data.records.find((candidate) => candidate.spaId === letter.spaId);
+                if (existing) {
+                    if (existing.recordId === letter.recordId) return existing;
+                    throw new Error(`${letter.spaId} already has companion letter ${existing.letterName} (${existing.recordId}).`);
+                }
+                const saved: CompanionLetterRecord = { ...letter, createdAt: new Date(Math.max(Date.now(), newestSavedAt + 1)).toISOString() };
+                data.records.push(saved);
+                return saved;
+            });
+        },
         find: async (spaId: string): Promise<CompanionLetterRecord | undefined> => {
             const data = await read(fileFor(spaId));
             return data.records.find((candidate) => candidate.spaId === spaId);
         },
         // The most recently saved letter across all states, whichever SPA status the Group or Division Director step left it in.
         latest: async (): Promise<CompanionLetterRecord | undefined> => {
-            const names = await readdir(folder).catch((error) => {
-                if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
-                throw error;
-            });
-            const records = (await Promise.all(names.filter((name) => name.endsWith('.json'))
-                .map((name) => read(path.join(folder, name))))).flatMap((data) => data.records);
+            const records = await readAllRecords();
             return records.reduce<CompanionLetterRecord | undefined>((newest, candidate) =>
-                !newest || Date.parse(candidate.createdAt) >= Date.parse(newest.createdAt) ? candidate : newest, undefined);
+                !newest || Date.parse(candidate.createdAt) > Date.parse(newest.createdAt) ? candidate : newest, undefined);
         },
     };
 }

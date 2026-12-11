@@ -431,17 +431,25 @@ test('OneMAC attachments verification checks every initial-package file and its 
 });
 
 test('review progress reads the CPOC row by exact name, not the longer CPOC4 AutomationCPOC row', async ({ page }) => {
-    await page.setContent(`
-        <button role="tab">Review</button>
-        <article>
-            <h2>Submission Review Team</h2>
-            <button>Refresh</button>
-            <table role="grid"><tbody>
-                <tr role="row"><th role="rowheader">CPOC4 AutomationCPOC</th><td>Recommending Disapproval</td></tr>
-                <tr role="row"><th role="rowheader">CPOC4 Automation</th><td>Recommending Approval</td></tr>
-            </tbody></table>
-        </article>
-    `);
-    await new SmartReview(page).expectReviewTeamProgress('CPOC4 Automation', 'Recommending Approval', 'first');
+    // The review grid heading depends on SPA_STATE, which CI's quality job does not set.
+    const originalState = process.env.SPA_STATE;
+    process.env.SPA_STATE = process.env.CI ? 'OH' : 'CA';
+    try {
+        await page.setContent(`
+            <button role="tab">Review</button>
+            <article>
+                <h2>Submission Review Team</h2>
+                <button>Refresh</button>
+                <table role="grid"><tbody>
+                    <tr role="row"><th role="rowheader">CPOC4 AutomationCPOC</th><td>Recommending Disapproval</td></tr>
+                    <tr role="row"><th role="rowheader">CPOC4 Automation</th><td>Recommending Approval</td></tr>
+                </tbody></table>
+            </article>
+        `);
+        await new SmartReview(page).expectReviewTeamProgress('CPOC4 Automation', 'Recommending Approval', 'first');
+    } finally {
+        if (originalState === undefined) delete process.env.SPA_STATE;
+        else process.env.SPA_STATE = originalState;
+    }
 });
 

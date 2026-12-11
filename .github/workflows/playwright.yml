@@ -1,5 +1,5 @@
 name: SPA Test Suites
-# Runs the checked med SPA suites and/or the CHIP approval suite (always GA) on a chosen CI state. Full regression has its own workflow.
+# Runs the checked med SPA suites and/or the CHIP suites (always GA, one at a time) on a chosen CI state. Full regression has its own workflow.
 # One med suite runs as one job. Two or more med suites run as two lanes, with the second delayed, and one Slack/Teams summary.
 on:
   workflow_dispatch:
@@ -43,6 +43,12 @@ on:
       run-suite-chip-approval:
         type: boolean
         default: false
+      run-suite-chip-approve-division-return-disapprove:
+        type: boolean
+        default: false
+      run-suite-chip-disapproval:
+        type: boolean
+        default: false
       state:
         description: CI SPA state. OH and PR are used by the regression lanes.
         type: choice
@@ -68,7 +74,8 @@ jobs:
     outputs:
       med_files: ${{ steps.values.outputs.med_files }}
       med_count: ${{ steps.values.outputs.med_count }}
-      run_chip: ${{ steps.values.outputs.run_chip }}
+      chip_count: ${{ steps.values.outputs.chip_count }}
+      chip_suites: ${{ steps.values.outputs.chip_suites }}
       state: ${{ steps.values.outputs.state }}
       lane2_state: ${{ steps.values.outputs.lane2_state }}
       browser: ${{ steps.values.outputs.browser }}
@@ -92,12 +99,14 @@ jobs:
           RUN_SPLIT_APPROVAL: ${{ inputs['run-suite-split-approval'] }}
           RUN_SPLIT_INTAKE_APPROVAL: ${{ inputs['run-suite-split-intake-approval'] }}
           RUN_SPLIT_RAI_APPROVAL: ${{ inputs['run-suite-split-rai-approval'] }}
-          RUN_CHIP: ${{ inputs['run-suite-chip-approval'] }}
+          RUN_CHIP_APPROVAL: ${{ inputs['run-suite-chip-approval'] }}
+          RUN_CHIP_APPROVE_DIVISION_RETURN_DISAPPROVE: ${{ inputs['run-suite-chip-approve-division-return-disapprove'] }}
+          RUN_CHIP_DISAPPROVAL: ${{ inputs['run-suite-chip-disapproval'] }}
         run: |
           case "$STATE" in OH|GA|GU|SC|PR) ;; *) echo "Unknown state: $STATE" >&2; exit 1 ;; esac
           case "$BROWSER" in chrome|edge) ;; *) echo "Unknown browser: $BROWSER" >&2; exit 1 ;; esac
           files=()
-          run_chip=false
+          chip_files=()
           if [[ "$EVENT" == repository_dispatch ]]; then
             files+=("${DISPATCH_SUITE:-run-suite-approval}")
           else
@@ -113,7 +122,9 @@ jobs:
             if [[ "$RUN_SPLIT_APPROVAL" == true ]]; then files+=(run-suite-split-approval); fi
             if [[ "$RUN_SPLIT_INTAKE_APPROVAL" == true ]]; then files+=(run-suite-split-intake-approval); fi
             if [[ "$RUN_SPLIT_RAI_APPROVAL" == true ]]; then files+=(run-suite-split-rai-approval); fi
-            if [[ "$RUN_CHIP" == true ]]; then run_chip=true; fi
+            if [[ "$RUN_CHIP_APPROVAL" == true ]]; then chip_files+=(run-suite-chip-approval); fi
+            if [[ "$RUN_CHIP_APPROVE_DIVISION_RETURN_DISAPPROVE" == true ]]; then chip_files+=(run-suite-chip-approve-division-return-disapprove); fi
+            if [[ "$RUN_CHIP_DISAPPROVAL" == true ]]; then chip_files+=(run-suite-chip-disapproval); fi
           fi
           for suite in "${files[@]}"; do
             if [[ ! "$suite" =~ ^run-suite-[a-z0-9-]+$ || ! -f "tests/med-spa-suites/$suite.mjs" ]]; then
@@ -121,7 +132,13 @@ jobs:
               exit 1
             fi
           done
-          if [[ ${#files[@]} -eq 0 && "$run_chip" != true ]]; then
+          for suite in "${chip_files[@]}"; do
+            if [[ ! -f "tests/chip-spa-suites/$suite.mjs" ]]; then
+              echo "Unknown CHIP suite: $suite" >&2
+              exit 1
+            fi
+          done
+          if [[ ${#files[@]} -eq 0 && ${#chip_files[@]} -eq 0 ]]; then
             echo "Select at least one suite." >&2
             exit 1
           fi
@@ -131,7 +148,8 @@ jobs:
           {
             echo "med_files=${files[*]}"
             echo "med_count=${#files[@]}"
-            echo "run_chip=$run_chip"
+            echo "chip_count=${#chip_files[@]}"
+            echo "chip_suites=$(printf '%s\n' "${chip_files[@]}" | jq -R -s -c 'split("\n") | map(select(length > 0))')"
             echo "state=$STATE"
             echo "lane2_state=$lane2_state"
             echo "browser=$BROWSER"
@@ -167,15 +185,19 @@ jobs:
       post-slack: true
   chip:
     needs: resolve
-    if: ${{ needs.resolve.outputs.run_chip == 'true' }}
+    if: ${{ needs.resolve.outputs.chip_count != '0' }}
+    strategy:
+      max-parallel: 1
+      matrix:
+        suite: ${{ fromJSON(needs.resolve.outputs.chip_suites) }}
     permissions:
       contents: write
     uses: ./.github/workflows/reusable-suite.yml
     secrets: inherit
     with:
-      command: node tests/chip-spa-suites/run-suite-chip-approval.mjs
+      command: node tests/chip-spa-suites/${{ matrix.suite }}.mjs
       state: GA
-      artifact: live-chip
+      artifact: live-chip-${{ matrix.suite }}
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
       post-slack: false
   # Only two med lanes need a combined summary. A single med lane posts its own message from runSuites. CHIP posts nothing for now.
