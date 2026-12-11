@@ -1,5 +1,5 @@
 name: SPA Test Suites
-# Runs the checked med SPA suites and/or the CHIP suites (always GA, one at a time) on a chosen CI state. Full regression has its own workflow.
+# Runs the checked med SPA suites and/or the CHIP suites on a chosen CI state. CHIP suites run in two lanes (GA and SC) and post one Teams summary. Full regression has its own workflow.
 # One med suite runs as one job. Two or more med suites run as two lanes, with the second delayed, and one Slack/Teams summary.
 on:
   workflow_dispatch:
@@ -75,7 +75,7 @@ jobs:
       med_files: ${{ steps.values.outputs.med_files }}
       med_count: ${{ steps.values.outputs.med_count }}
       chip_count: ${{ steps.values.outputs.chip_count }}
-      chip_suites: ${{ steps.values.outputs.chip_suites }}
+      chip_files: ${{ steps.values.outputs.chip_files }}
       state: ${{ steps.values.outputs.state }}
       lane2_state: ${{ steps.values.outputs.lane2_state }}
       browser: ${{ steps.values.outputs.browser }}
@@ -149,7 +149,7 @@ jobs:
             echo "med_files=${files[*]}"
             echo "med_count=${#files[@]}"
             echo "chip_count=${#chip_files[@]}"
-            echo "chip_suites=$(printf '%s\n' "${chip_files[@]}" | jq -R -s -c 'split("\n") | map(select(length > 0))')"
+            echo "chip_files=${chip_files[*]}"
             echo "state=$STATE"
             echo "lane2_state=$lane2_state"
             echo "browser=$BROWSER"
@@ -183,24 +183,39 @@ jobs:
       start-delay: 40
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
       post-slack: true
-  chip:
+  # CHIP suites run in two lanes like med: GA starts at 20s and SC at 60s, so the four lanes start 0, 20, 40, and 60 seconds apart.
+  chip_lane1:
     needs: resolve
     if: ${{ needs.resolve.outputs.chip_count != '0' }}
-    strategy:
-      max-parallel: 1
-      matrix:
-        suite: ${{ fromJSON(needs.resolve.outputs.chip_suites) }}
     permissions:
       contents: write
     uses: ./.github/workflows/reusable-suite.yml
     secrets: inherit
     with:
-      command: node tests/chip-spa-suites/${{ matrix.suite }}.mjs
+      command: node tests/chip-spa-suites/run-selected.mjs ${{ needs.resolve.outputs.chip_files }}
       state: GA
-      artifact: live-chip-${{ matrix.suite }}
+      lane: ${{ needs.resolve.outputs.chip_count > 1 && '1/2' || '' }}
+      artifact: live-chip-lane-1
+      start-delay: 20
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
-      post-slack: false
-  # Only two med lanes need a combined summary. A single med lane posts its own message from runSuites. CHIP posts nothing for now.
+      # A single CHIP suite has no summary job, so its own run posts the Teams card.
+      post-teams: ${{ needs.resolve.outputs.chip_count == '1' }}
+  chip_lane2:
+    needs: resolve
+    if: ${{ needs.resolve.outputs.chip_count > 1 }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/reusable-suite.yml
+    secrets: inherit
+    with:
+      command: node tests/chip-spa-suites/run-selected.mjs ${{ needs.resolve.outputs.chip_files }}
+      state: SC
+      lane: '2/2'
+      artifact: live-chip-lane-2
+      start-delay: 60
+      browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
+      post-teams: false
+  # Only two med lanes need a combined summary. A single med lane posts its own message from runSuites. Two or more CHIP lanes post one Teams summary (no Slack).
   summary:
     needs: [resolve, lane1, lane2]
     if: ${{ !cancelled() && needs.resolve.outputs.med_count > 1 }}
@@ -224,3 +239,25 @@ jobs:
         TEST_ENV: QA
         RUN_STATUS: ${{ needs.lane1.result == 'success' && needs.lane2.result == 'success' && 'passed' || 'failed' }}
       run: node scripts/ci/post-regression-summary.mjs lanes
+  chip-summary:
+    needs: [resolve, chip_lane1, chip_lane2]
+    if: ${{ !cancelled() && needs.resolve.outputs.chip_count > 1 }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+    - name: Install dependencies
+      run: npm ci
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: live-chip-lane-*
+        path: lanes
+    - name: Post one CHIP Teams summary
+      env:
+        TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        TEST_ENV: QA
+        RUN_STATUS: ${{ needs.chip_lane1.result == 'success' && (needs.chip_lane2.result == 'success' || needs.chip_lane2.result == 'skipped') && 'passed' || 'failed' }}
+      run: node scripts/ci/post-regression-summary.mjs lanes chip

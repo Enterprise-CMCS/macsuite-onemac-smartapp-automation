@@ -45,6 +45,7 @@ jobs:
       state: GA
       artifact: chip
       timeout-minutes: 360
+      post-teams: true
   summary:
     needs: lanes
     if: ${{ !cancelled() && inputs.med_spa }}

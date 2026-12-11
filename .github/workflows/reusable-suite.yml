@@ -22,6 +22,10 @@ on:
         description: Post the Slack summary from inside this run
         type: boolean
         default: false
+      post-teams:
+        description: Post the Teams summary from inside this run without posting to Slack
+        type: boolean
+        default: false
       start-delay:
         description: Seconds to wait before starting, so parallel lanes do not log in at the same instant
         type: number
@@ -55,7 +59,7 @@ jobs:
       HEADLESS: '1'
       SUITE_LANE: ${{ inputs.lane }}
       SLACK_WEBHOOK_URL: ${{ inputs.post-slack && secrets.SLACK_WEBHOOK_URL || '' }}
-      TEAMS_WEBHOOK_URL: ${{ inputs.post-slack && secrets.TEAMS_WEBHOOK_URL || '' }}
+      TEAMS_WEBHOOK_URL: ${{ (inputs.post-slack || inputs.post-teams) && secrets.TEAMS_WEBHOOK_URL || '' }}
       ONEMAC_USERNAME: ${{ secrets.ONEMAC_USERNAME }}
       ONEMAC_PASSWORD: ${{ secrets.ONEMAC_PASSWORD }}
       SF_INTAKE_USERNAME: ${{ secrets.SF_INTAKE_USERNAME }}
