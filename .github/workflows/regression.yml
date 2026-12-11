@@ -1,6 +1,6 @@
 name: Full regression
 # med_spa runs every Med SPA suite in two parallel lanes, each on its own CI state, then posts one Slack summary and uploads to TestRail.
-# chip_spa runs the CHIP approval suite on its own state (GA) as a separate job. It runs alongside the med lanes when both are checked, and skips the summary and TestRail steps.
+# chip_spa runs every CHIP SPA suite in two lanes (GA and SC), then posts one Teams summary. It runs alongside the med lanes when both are checked, and skips TestRail.
 on:
   workflow_dispatch:
     inputs:
@@ -9,7 +9,7 @@ on:
         type: boolean
         default: true
       chip_spa:
-        description: Run the CHIP approval suite (GA state)
+        description: Run the CHIP SPA regression (two lanes)
         type: boolean
         default: false
 jobs:
@@ -34,18 +34,55 @@ jobs:
       start-delay: ${{ matrix.delay }}
       browser: ${{ matrix.browser }}
       timeout-minutes: 360
-  chip:
+  chip-lane-1:
     if: ${{ inputs.chip_spa }}
     permissions:
       contents: write
     uses: ./.github/workflows/reusable-suite.yml
     secrets: inherit
     with:
-      command: node tests/chip-spa-suites/run-suite-chip-approval.mjs
+      command: node tests/chip-spa-suites/run-selected.mjs run-suite-chip-approval run-suite-chip-approve-division-return-disapprove run-suite-chip-disapproval
       state: GA
-      artifact: chip
+      lane: '1/2'
+      artifact: live-chip-lane-1
       timeout-minutes: 360
-      post-teams: true
+      post-teams: false
+  chip-lane-2:
+    if: ${{ inputs.chip_spa }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/reusable-suite.yml
+    secrets: inherit
+    with:
+      command: node tests/chip-spa-suites/run-selected.mjs run-suite-chip-approval run-suite-chip-approve-division-return-disapprove run-suite-chip-disapproval
+      state: SC
+      lane: '2/2'
+      artifact: live-chip-lane-2
+      start-delay: 60
+      timeout-minutes: 360
+      post-teams: false
+  chip-summary:
+    needs: [chip-lane-1, chip-lane-2]
+    if: ${{ !cancelled() && inputs.chip_spa }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: lts/*
+    - name: Install dependencies
+      run: npm ci
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: live-chip-lane-*
+        path: lanes
+    - name: Post one CHIP Teams summary
+      env:
+        TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+        TEST_ENV: QA
+        RUN_STATUS: ${{ needs.chip-lane-1.result == 'success' && (needs.chip-lane-2.result == 'success' || needs.chip-lane-2.result == 'skipped') && 'passed' || 'failed' }}
+      run: node scripts/ci/post-regression-summary.mjs lanes chip
   summary:
     needs: lanes
     if: ${{ !cancelled() && inputs.med_spa }}
