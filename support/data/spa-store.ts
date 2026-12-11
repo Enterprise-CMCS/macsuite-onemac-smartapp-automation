@@ -401,7 +401,8 @@ export function createSpaRecordStore(
             if (record.smartStatus !== 'pending_concurrence' && record.smartStatus !== 'pending_disapproval' && record.smartStatus !== 'pending_approval') {
                 throw new Error(`Cannot return ${spaId} to review from ${record.smartStatus}.`);
             }
-            record.smartStatus = 'pending_first_clock';
+            // CHIP returns to the plain Pending status; MED returns to Pending - First Clock.
+            record.smartStatus = (record.spaType ?? 'med') === 'chip' ? 'pending' : 'pending_first_clock';
             record.smartStatusAt = new Date().toISOString();
             delete record.reviewsCompleted;
             delete record.reviewRecommendations;
