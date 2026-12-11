@@ -4,7 +4,7 @@
   "state": "OH",
   "year": "26",
   "lastReserved": 2,
-  "lastSuffix": 41,
+  "lastSuffix": 47,
   "latestSubmittedSpaIds": {
     "med": null,
     "chip": "OH-26-0002-QA05"
@@ -3127,6 +3127,173 @@
       "reviewsCompleted": {
         "srt": "2026-12-11T15:55:31.868Z",
         "cpoc": "2026-12-11T15:56:24.853Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "OH-26-0002-QA42",
+      "spaType": "med",
+      "reservedAt": "2026-12-11T20:06:03.478Z",
+      "submittedAt": "2026-12-11T20:06:26.811Z",
+      "smartStatusAt": "2026-12-11T20:12:11.781Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/11/2026",
+        "proposedEffectiveDate": "January 10, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "reviewsCompleted": {
+        "srt": "2026-12-11T20:10:23.126Z",
+        "cpoc": "2026-12-11T20:11:04.731Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "OH-26-0002-QA43",
+      "spaType": "med",
+      "reservedAt": "2026-12-11T20:13:09.876Z",
+      "submittedAt": "2026-12-11T20:13:26.157Z",
+      "smartStatusAt": "2026-12-11T20:19:32.401Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/11/2026",
+        "proposedEffectiveDate": "January 10, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-11T20:15:24.306Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-11T20:18:06.945Z",
+        "cpoc": "2026-12-11T20:18:55.249Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "disapproved"
+    },
+    {
+      "spaId": "OH-26-0002-QA44",
+      "spaType": "med",
+      "reservedAt": "2026-12-11T20:19:44.895Z",
+      "submittedAt": "2026-12-11T20:20:02.191Z",
+      "smartStatusAt": "2026-12-11T20:24:05.845Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/11/2026",
+        "proposedEffectiveDate": "January 10, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-11T20:22:03.775Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-11T20:23:24.692Z",
+        "cpoc": "2026-12-11T20:24:05.845Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_concurrence"
+    },
+    {
+      "spaId": "OH-26-0002-QA45",
+      "spaType": "med",
+      "reservedAt": "2026-12-11T20:29:56.652Z",
+      "submittedAt": "2026-12-11T20:30:15.630Z",
+      "smartStatusAt": "2026-12-11T20:39:39.025Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/11/2026",
+        "proposedEffectiveDate": "January 10, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "raiDetails": {
+        "issuedDate": "12/11/2026",
+        "expiresDate": "3/12/2027"
+      },
+      "formalRaiResponseDate": "12/11/2026",
+      "raiReviewsCompleted": {
+        "srt": "2026-12-11T20:37:31.534Z",
+        "cpoc": "2026-12-11T20:38:35.753Z"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "OH-26-0002-QA46",
+      "spaType": "med",
+      "reservedAt": "2026-12-11T20:39:55.627Z",
+      "submittedAt": "2026-12-11T20:40:18.790Z",
+      "smartStatusAt": "2026-12-11T20:45:18.216Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/11/2026",
+        "proposedEffectiveDate": "January 10, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "raiDetails": {
+        "issuedDate": "12/11/2026",
+        "expiresDate": "3/12/2027"
+      },
+      "formalRaiResponseDate": "12/11/2026",
+      "underReviewAt": "2026-12-11T20:44:57.893Z",
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_second_clock"
+    },
+    {
+      "spaId": "OH-26-0002-QA47",
+      "spaType": "med",
+      "reservedAt": "2026-12-11T20:47:20.158Z",
+      "submittedAt": "2026-12-11T20:47:37.571Z",
+      "smartStatusAt": "2026-12-11T20:55:11.176Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/11/2026",
+        "proposedEffectiveDate": "January 10, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "splits": [
+        {
+          "spaId": "OH-26-0002-QA47-A",
+          "spaType": "med",
+          "reservedAt": "2026-12-11T20:48:29.423Z",
+          "submittedAt": "2026-12-11T20:47:37.571Z",
+          "smartStatusAt": "2026-12-11T20:55:27.159Z",
+          "details": {
+            "state": "Ohio",
+            "initialSubmissionDate": "12/11/2026",
+            "proposedEffectiveDate": "January 10, 2027",
+            "additionalInformation": "this is a test"
+          },
+          "onemacStatus": "approved",
+          "smartStatus": "approved",
+          "splitIdentifier": "A",
+          "splitReason": "Split before intake for parallel approval",
+          "splitAt": "2026-12-11T20:48:29.423Z",
+          "reviewsCompleted": {
+            "srt": "2026-12-11T20:52:51.295Z",
+            "cpoc": "2026-12-11T20:53:54.953Z"
+          },
+          "reviewRecommendations": {
+            "srt": "approve",
+            "cpoc": "approve"
+          }
+        }
+      ],
+      "reviewsCompleted": {
+        "srt": "2026-12-11T20:52:39.687Z",
+        "cpoc": "2026-12-11T20:53:33.773Z"
       },
       "reviewRecommendations": {
         "srt": "approve",
