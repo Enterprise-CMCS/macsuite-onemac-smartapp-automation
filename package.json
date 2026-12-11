@@ -18,6 +18,7 @@
     "test:onemac-status": "playwright test --headed tests/onemac/med-spa/status/OneMAC-status-under-review.spec.ts",
     "test:all": "node tests/med-spa-suites/run-suite-approval.mjs",
     "test:chip-approval": "node tests/chip-spa-suites/run-suite-chip-approval.mjs",
+    "test:chip-return": "node tests/chip-spa-suites/run-suite-chip-approve-division-return-disapprove.mjs",
     "test:rai": "node tests/med-spa-suites/run-suite-rai-approve.mjs",
     "test:rai-withdrawal": "node tests/med-spa-suites/run-suite-rai-withdrawal.mjs",
     "test:companion-letter": "node tests/med-spa-suites/run-suite-companion-letter.mjs",

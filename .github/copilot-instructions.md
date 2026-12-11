@@ -42,5 +42,6 @@
   beyond that boundary. Do not replay completed transitions to prove repeatability.
 - `npm run quality` performs local checks and discovery only. It does not prove
   live app behavior. Report live validation separately and honestly.
+- When you finish writing or editing tests, give the user a headed CLI command that runs every new or edited test file, for example `SPA_STATE=CA SPA_TYPE=chip npx playwright test --headed <file> [<file> ...]`. Include the required env vars (`SPA_STATE`, `SPA_TYPE`, and `SF_ROLE` only if the spec needs it) and list the exact files. Do not run live SMART specs unless the task authorizes it.
 - See [test authoring](../docs/test-authoring.md) for agent usage and MCP setup.
 - Before writing, changing, or debugging any CHIP SPA test, read the CHIP reference docs first: [chip-spa-requirements.md](../docs/chip-spa-requirements.md) and [chip-spa-intake-test-plan.md](../docs/chip-spa-intake-test-plan.md). Search them for the ticket or behavior you are automating. Do not infer CHIP business rules (priority defaults, workflow routing, and so on) from existing specs or code. If the docs and the code disagree, report the mismatch.
