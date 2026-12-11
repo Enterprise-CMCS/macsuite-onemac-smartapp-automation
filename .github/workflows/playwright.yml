@@ -1,4 +1,4 @@
-name: Playwright Live Tests
+name: SPA Test Suites
 # Runs the checked med SPA suites and/or the CHIP approval suite on a chosen CI state. Full regression has its own workflow.
 # One med suite runs as one job. Two or more med suites run as two lanes, with the second delayed, and one Slack/Teams summary.
 on:
@@ -53,7 +53,7 @@ on:
         type: boolean
         default: false
       run_chip_approval:
-        description: CHIP approval suite (runs on GA)
+        description: run-suite-chip-approval (CHIP, runs on GA)
         type: boolean
         default: false
       state:
@@ -190,8 +190,8 @@ jobs:
       state: GA
       artifact: live-chip
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
-      post-slack: true
-  # Only two med lanes need a combined summary. A single med lane and the chip job post their own message from runSuites.
+      post-slack: false
+  # Only two med lanes need a combined summary. A single med lane posts its own message from runSuites. CHIP posts nothing for now.
   summary:
     needs: [resolve, lane1, lane2]
     if: ${{ !cancelled() && needs.resolve.outputs.med_count > 1 }}
