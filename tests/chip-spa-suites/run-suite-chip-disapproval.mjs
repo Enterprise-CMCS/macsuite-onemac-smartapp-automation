@@ -7,47 +7,47 @@ import { runSuites } from '../med-spa-suites/lib/run-suite.mjs';
 // Run with SPA_TYPE=chip. The SMART steps read the newest CHIP record in the store for SPA_STATE.
 const steps = [
     {
-        name: 'OneMAC: create CHIP SPA',
+        name: 'OneMAC: create SPA',
         config: 'playwright.config.ts',
         file: 'tests/onemac/chip-spa/workflow/OneMAC-new-CHIP-SPA.spec.ts',
         args: ['--headed'],
     },
     {
-        name: 'SMART: CHIP SPA intake',
+        name: 'SMART: intake (CPOC)',
         config: 'playwright.config.ts',
         file: 'tests/smart/chip-spa/intake/chip-intake.spec.ts',
         args: ['--headed'],
         role: 'INTAKE_CPOC',
     },
     {
-        name: 'OneMAC: CHIP SPA status is Under Review',
+        name: 'OneMAC: status is Under Review',
         config: 'playwright.config.ts',
         file: 'tests/onemac/chip-spa/status/OneMAC-status-under-review.spec.ts',
         args: ['--headed'],
     },
     {
-        name: 'SMART: CHIP SPA - SRT recommends disapproval',
+        name: 'SMART: SRT recommends disapproval',
         config: 'playwright.config.ts',
         file: 'tests/smart/chip-spa/srt/recommend-disapproval.spec.ts',
         args: ['--headed'],
         role: 'SRT',
     },
     {
-        name: 'SMART: CHIP SPA - CPOC recommends disapproval',
+        name: 'SMART: CPOC recommends disapproval',
         config: 'playwright.config.ts',
         file: 'tests/smart/chip-spa/cpoc/recommend-disapproval.spec.ts',
         args: ['--headed'],
         role: 'INTAKE_CPOC',
     },
     {
-        name: 'SMART: CHIP SPA - group director concurs with disapproval',
+        name: 'SMART: group director concurs with disapproval',
         config: 'playwright.config.ts',
         file: 'tests/smart/chip-spa/group-director/concur-disapproval.spec.ts',
         args: ['--headed'],
         role: 'CHIPGROUP',
     },
     {
-        name: 'SMART: CHIP SPA - division director disapproves',
+        name: 'SMART: division director disapproves',
         config: 'playwright.config.ts',
         file: 'tests/smart/chip-spa/division-director/disapprove.spec.ts',
         args: ['--headed'],
@@ -55,7 +55,7 @@ const steps = [
     },
 ];
 
-export const suite = { name: 'CHIP SPA disapproval suite', spaType: 'chip', steps };
+export const suite = { name: 'CHIP SPA review team and CPOC recommend disapproval, group director concurs, division director disapproves suite', spaType: 'chip', steps };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     runSuites([suite], { title: suite.name });

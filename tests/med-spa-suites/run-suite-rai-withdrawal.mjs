@@ -6,7 +6,7 @@ import { runSuites } from './lib/run-suite.mjs';
 // the SPA that the earlier steps created and moved to Pending RAI. The OneMAC workflow steps require it (no default).
 const steps = [
     {
-        name: 'OneMAC: Med SPA - create SPA',
+        name: 'OneMAC: create SPA',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts',
         args: ['--headed'],
@@ -19,13 +19,13 @@ const steps = [
         role: 'INTAKE',
     },
     {
-        name: 'OneMAC: Med SPA - status is Under Review',
+        name: 'OneMAC: status is Under Review',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/status/OneMAC-status-under-review.spec.ts',
         args: ['--headed'],
     },
     {
-        name: 'SMART: Med SPA - SRT recommends RAI',
+        name: 'SMART: SRT recommends RAI',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/srt/recommend-rai.spec.ts',
         args: ['--headed'],
@@ -33,27 +33,27 @@ const steps = [
     },
     {
         // Records the RAI dates in the local store, which the OneMAC status check reads.
-        name: 'SMART: Med SPA - CPOC recommends RAI',
+        name: 'SMART: CPOC recommends RAI',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/cpoc/recommend-rai.spec.ts',
         args: ['--headed'],
         role: 'CPOC',
     },
     {
-        name: 'OneMAC: Med SPA - status is RAI Issued',
+        name: 'OneMAC: status is RAI Issued',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/status/OneMAC-status-rai-issued.spec.ts',
         args: ['--headed'],
     },
     {
-        name: 'OneMAC: Med SPA - responds to formal RAI',
+        name: 'OneMAC: state responds to formal RAI',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/workflow/OneMAC-respond-rai.spec.ts',
         args: ['--headed'],
     },
     {
         // CPOC enables RAI response withdrawal in SMART so OneMAC can withdraw the formal RAI response.
-        name: 'SMART: Med SPA - CPOC enables RAI withdrawal',
+        name: 'SMART: CPOC enables RAI withdrawal',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/cpoc/enable-rai-withdrawal.spec.ts',
         args: ['--headed'],
@@ -61,55 +61,55 @@ const steps = [
     },
     {
         // OneMAC withdraws the formal RAI response. Accepts Submitted or Under Review on the dashboard.
-        name: 'OneMAC: Med SPA - withdraws formal RAI response',
+        name: 'OneMAC: state withdraws formal RAI response',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/workflow/OneMAC-withdraw-rai.spec.ts',
         args: ['--headed'],
     },
     {
-        name: 'OneMAC: Med SPA - responds to formal RAI',
+        name: 'OneMAC: state responds to formal RAI again after withdrawal',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/workflow/OneMAC-respond-rai.spec.ts',
         args: ['--headed'],
     },
     {
         // Verifies the RAI response in SMART, then SRT records the second clock review.
-        name: 'SMART: Med SPA - SRT validates second clock and recommends approval',
+        name: 'SMART: SRT validates second clock and recommends approval',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/srt/recommend-rai-approval.spec.ts',
         args: ['--headed'],
         role: 'SRT',
     },
     {
-        name: 'SMART: Med SPA - CPOC recommends approval for RAI response',
+        name: 'SMART: CPOC recommends approval for RAI response',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/cpoc/recommend-rai-approval.spec.ts',
         args: ['--headed'],
         role: 'CPOC',
     },
     {
-        name: 'SMART: Med SPA - group director concurs',
+        name: 'SMART: group director concurs',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/group-director/concur.spec.ts',
         args: ['--headed'],
         role: 'GROUPDIR',
     },
     {
-        name: 'SMART: Med SPA - division director approves',
+        name: 'SMART: division director approves',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/division-director/approve.spec.ts',
         args: ['--headed'],
         role: 'DIVDIR',
     },
     {
-        name: 'OneMAC: Med SPA - final review is Approved',
+        name: 'OneMAC: final review is Approved',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/status/OneMAC-final-review-approved.spec.ts',
         args: ['--headed'],
     },
 ];
 
-export const suite = { name: 'Med SPA RAI withdrawal suite', steps };
+export const suite = { name: 'Med SPA review team and CPOC recommend RAI, state responds to formal RAI, CPOC enables RAI withdrawal, state withdraws and responds again, review team and CPOC recommend approval, group director concurs, division director approves, final review approved suite', steps };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     runSuites([suite], { title: suite.name });

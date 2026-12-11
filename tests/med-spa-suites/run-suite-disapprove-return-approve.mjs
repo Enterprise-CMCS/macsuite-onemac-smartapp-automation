@@ -7,7 +7,7 @@ import { runSuites } from './lib/run-suite.mjs';
 // SRT and CPOC recommend approval for the RAI response, and the chain runs through the Division Director.
 const steps = [
     {
-        name: 'OneMAC: Med SPA - create SPA',
+        name: 'OneMAC: create SPA',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts',
         args: ['--headed'],
@@ -20,34 +20,34 @@ const steps = [
         role: 'INTAKE',
     },
     {
-        name: 'OneMAC: Med SPA - status is Under Review',
+        name: 'OneMAC: status is Under Review',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/status/OneMAC-status-under-review.spec.ts',
         args: ['--headed'],
     },
     {
-        name: 'SMART: Med SPA - SRT recommends disapproval',
+        name: 'SMART: SRT recommends disapproval',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/srt/recommend-disapproval.spec.ts',
         args: ['--headed'],
         role: 'SRT',
     },
     {
-        name: 'SMART: Med SPA - CPOC recommends disapproval',
+        name: 'SMART: CPOC recommends disapproval',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/cpoc/recommend-disapproval.spec.ts',
         args: ['--headed'],
         role: 'CPOC',
     },
     {
-        name: 'SMART: Med SPA - group director returns to review',
+        name: 'SMART: group director returns to review',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/group-director/return-to-review.spec.ts',
         args: ['--headed'],
         role: 'GROUPDIR',
     },
     {
-        name: 'SMART: Med SPA - SRT recommends RAI after return',
+        name: 'SMART: SRT recommends RAI after return',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/srt/recommend-rai.spec.ts',
         args: ['--headed'],
@@ -55,20 +55,20 @@ const steps = [
     },
     {
         // Records the RAI dates in the local store, which the OneMAC status check reads.
-        name: 'SMART: Med SPA - CPOC recommends RAI after return',
+        name: 'SMART: CPOC recommends RAI after return',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/cpoc/recommend-rai.spec.ts',
         args: ['--headed'],
         role: 'CPOC',
     },
     {
-        name: 'OneMAC: Med SPA - status is RAI Issued',
+        name: 'OneMAC: status is RAI Issued',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/status/OneMAC-status-rai-issued.spec.ts',
         args: ['--headed'],
     },
     {
-        name: 'OneMAC: Med SPA - responds to formal RAI',
+        name: 'OneMAC: state responds to formal RAI',
         config: 'playwright.config.ts',
         file: 'tests/onemac/med-spa/workflow/OneMAC-respond-rai.spec.ts',
         args: ['--headed'],
@@ -84,35 +84,35 @@ const steps = [
     },
     {
         // Verifies the RAI response in SMART, then SRT records the second clock review.
-        name: 'SMART: Med SPA - SRT validates second clock and recommends approval',
+        name: 'SMART: SRT validates second clock and recommends approval',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/srt/recommend-rai-approval.spec.ts',
         args: ['--headed'],
         role: 'SRT',
     },
     {
-        name: 'SMART: Med SPA - SRT (SME) recommends approval',
+        name: 'SMART: SRT (SME) recommends approval',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/srt/sme-recommend-approval.spec.ts',
         args: ['--headed'],
         role: 'SRT_SME',
     },
     {
-        name: 'SMART: Med SPA - CPOC recommends approval for RAI response',
+        name: 'SMART: CPOC recommends approval for RAI response',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/cpoc/recommend-rai-approval.spec.ts',
         args: ['--headed'],
         role: 'CPOC',
     },
     {
-        name: 'SMART: Med SPA - group director concurs',
+        name: 'SMART: group director concurs',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/group-director/concur.spec.ts',
         args: ['--headed'],
         role: 'GROUPDIR',
     },
     {
-        name: 'SMART: Med SPA - division director approves',
+        name: 'SMART: division director approves',
         config: 'playwright.config.ts',
         file: 'tests/smart/med-spa/division-director/approve-after-return.spec.ts',
         args: ['--headed'],
@@ -120,7 +120,7 @@ const steps = [
     },
 ];
 
-export const suite = { name: 'Med SPA disapprove, return, approve suite', steps };
+export const suite = { name: 'Med SPA review team and CPOC recommend disapproval, group director returns to review, review team and CPOC recommend RAI, SME and CPOC recommend approval, group director concurs, division director approves suite', steps };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     runSuites([suite], { title: suite.name });
