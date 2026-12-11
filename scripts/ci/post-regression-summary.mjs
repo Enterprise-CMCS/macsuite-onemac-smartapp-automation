@@ -6,7 +6,7 @@ import { sendTeamsSummary } from '../../tests/med-spa-suites/lib/teams.mjs';
 
 // Combines each lane's suite-results.json into one report and posts a single summary.
 // Usage: node scripts/ci/post-regression-summary.mjs <lanes directory> [chip]
-// Med posts to Slack and Teams. "chip" posts to Teams only, using the CHIP suite list.
+// Med and CHIP both post to Slack and Teams. "chip" selects the CHIP suite list and label.
 // RUN_STATUS (passed or failed) comes from the workflow, which knows whether every lane passed.
 const lanesDirectory = process.argv[2];
 const isChip = process.argv[3] === 'chip';
@@ -42,11 +42,10 @@ writeFileSync(jsonFile, JSON.stringify(combined));
 
 const suiteNames = (await loadSuites([isChip ? chipSpaDirectory : medSpaDirectory])).map((suite) => suite.name);
 const spaLabel = isChip ? 'CHIP SPA' : 'Med SPA';
-if (!isChip) {
-    sendSlackSummary({
-        runStatus: process.env.RUN_STATUS === 'passed' ? 'passed' : 'failed',
-        suiteNames,
-        jsonFile,
-    });
-}
+sendSlackSummary({
+    runStatus: process.env.RUN_STATUS === 'passed' ? 'passed' : 'failed',
+    suiteNames,
+    jsonFile,
+    spaLabel,
+});
 sendTeamsSummary({ suiteNames, jsonFile, spaLabel });

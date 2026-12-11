@@ -1,5 +1,5 @@
 name: SPA Test Suites
-# Runs the checked med SPA suites and/or the CHIP suites on a chosen CI state. CHIP suites run in two lanes (GA and SC) and post one Teams summary. Full regression has its own workflow.
+# Runs the checked med SPA suites and/or the CHIP suites on a chosen CI state. CHIP suites run in two lanes (GA and GU) and post one Teams summary. Full regression has its own workflow.
 # One med suite runs as one job. Two or more med suites run as two lanes, with the second delayed, and one Slack/Teams summary.
 on:
   workflow_dispatch:
@@ -183,7 +183,7 @@ jobs:
       start-delay: 40
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
       post-slack: true
-  # CHIP suites run in two lanes like med: GA starts at 20s and SC at 60s, so the four lanes start 0, 20, 40, and 60 seconds apart.
+  # CHIP suites run in two lanes like med: GA starts at 20s and GU at 60s, so the four lanes start 0, 20, 40, and 60 seconds apart.
   chip_lane1:
     needs: resolve
     if: ${{ needs.resolve.outputs.chip_count != '0' }}
@@ -209,7 +209,7 @@ jobs:
     secrets: inherit
     with:
       command: node tests/chip-spa-suites/run-selected.mjs ${{ needs.resolve.outputs.chip_files }}
-      state: SC
+      state: GU
       lane: '2/2'
       artifact: live-chip-lane-2
       start-delay: 60

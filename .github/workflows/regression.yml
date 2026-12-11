@@ -1,6 +1,6 @@
 name: Full regression
 # med_spa runs every Med SPA suite in two parallel lanes, each on its own CI state, then posts one Slack summary and uploads to TestRail.
-# chip_spa runs every CHIP SPA suite in two lanes (GA and SC), then posts one Teams summary. It runs alongside the med lanes when both are checked, and skips TestRail.
+# chip_spa runs every CHIP SPA suite in two lanes (GA and GU), then posts one Slack and Teams summary. It runs alongside the med lanes when both are checked, and skips TestRail.
 on:
   workflow_dispatch:
     inputs:
@@ -55,7 +55,7 @@ jobs:
     secrets: inherit
     with:
       command: node tests/chip-spa-suites/run-selected.mjs run-suite-chip-approval run-suite-chip-approve-division-return-disapprove run-suite-chip-disapproval
-      state: SC
+      state: GU
       lane: '2/2'
       artifact: live-chip-lane-2
       start-delay: 60
@@ -77,8 +77,9 @@ jobs:
       with:
         pattern: live-chip-lane-*
         path: lanes
-    - name: Post one CHIP Teams summary
+    - name: Post one CHIP Slack and Teams summary
       env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
         TEST_ENV: QA
         RUN_STATUS: ${{ needs.chip-lane-1.result == 'success' && (needs.chip-lane-2.result == 'success' || needs.chip-lane-2.result == 'skipped') && 'passed' || 'failed' }}
