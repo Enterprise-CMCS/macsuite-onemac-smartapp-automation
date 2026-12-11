@@ -1,59 +1,46 @@
 name: SPA Test Suites
-# Runs the checked med SPA suites and/or the CHIP approval suite on a chosen CI state. Full regression has its own workflow.
+# Runs the checked med SPA suites and/or the CHIP approval suite (always GA) on a chosen CI state. Full regression has its own workflow.
 # One med suite runs as one job. Two or more med suites run as two lanes, with the second delayed, and one Slack/Teams summary.
 on:
   workflow_dispatch:
     inputs:
-      run_approval:
-        description: run-suite-approval
+      run-suite-approval:
         type: boolean
         default: true
-      run_approve_return_disapprove:
-        description: run-suite-approve-return-disapprove
+      run-suite-approve-return-disapprove:
         type: boolean
         default: false
-      run_approve_return_disapprove_divison:
-        description: run-suite-approve-return-disapprove-divison
+      run-suite-approve-return-disapprove-divison:
         type: boolean
         default: false
-      run_companion_letter:
-        description: run-suite-companion-letter
+      run-suite-companion-letter:
         type: boolean
         default: false
-      run_companion_letter_division:
-        description: run-suite-companion-letter-division
+      run-suite-companion-letter-division:
         type: boolean
         default: false
-      run_disapproval:
-        description: run-suite-disapproval
+      run-suite-disapproval:
         type: boolean
         default: false
-      run_disapprove_return_approve:
-        description: run-suite-disapprove-return-approve
+      run-suite-disapprove-return-approve:
         type: boolean
         default: false
-      run_rai_approve:
-        description: run-suite-rai-approve
+      run-suite-rai-approve:
         type: boolean
         default: false
-      run_rai_withdrawal:
-        description: run-suite-rai-withdrawal
+      run-suite-rai-withdrawal:
         type: boolean
         default: false
-      run_split_approval:
-        description: run-suite-split-approval
+      run-suite-split-approval:
         type: boolean
         default: false
-      run_split_intake_approval:
-        description: run-suite-split-intake-approval
+      run-suite-split-intake-approval:
         type: boolean
         default: false
-      run_split_rai_approval:
-        description: run-suite-split-rai-approval
+      run-suite-split-rai-approval:
         type: boolean
         default: false
-      run_chip_approval:
-        description: run-suite-chip-approval (CHIP, runs on GA)
+      run-suite-chip-approval:
         type: boolean
         default: false
       state:
@@ -93,19 +80,19 @@ jobs:
           DISPATCH_SUITE: ${{ github.event.client_payload.suite }}
           STATE: ${{ github.event.inputs.state || github.event.client_payload.state || 'GA' }}
           BROWSER: ${{ github.event.inputs.browser || github.event.client_payload.browser || 'chrome' }}
-          RUN_APPROVAL: ${{ inputs.run_approval }}
-          RUN_APPROVE_RETURN_DISAPPROVE: ${{ inputs.run_approve_return_disapprove }}
-          RUN_APPROVE_RETURN_DISAPPROVE_DIVISON: ${{ inputs.run_approve_return_disapprove_divison }}
-          RUN_COMPANION_LETTER: ${{ inputs.run_companion_letter }}
-          RUN_COMPANION_LETTER_DIVISION: ${{ inputs.run_companion_letter_division }}
-          RUN_DISAPPROVAL: ${{ inputs.run_disapproval }}
-          RUN_DISAPPROVE_RETURN_APPROVE: ${{ inputs.run_disapprove_return_approve }}
-          RUN_RAI_APPROVE: ${{ inputs.run_rai_approve }}
-          RUN_RAI_WITHDRAWAL: ${{ inputs.run_rai_withdrawal }}
-          RUN_SPLIT_APPROVAL: ${{ inputs.run_split_approval }}
-          RUN_SPLIT_INTAKE_APPROVAL: ${{ inputs.run_split_intake_approval }}
-          RUN_SPLIT_RAI_APPROVAL: ${{ inputs.run_split_rai_approval }}
-          RUN_CHIP: ${{ inputs.run_chip_approval }}
+          RUN_APPROVAL: ${{ inputs['run-suite-approval'] }}
+          RUN_APPROVE_RETURN_DISAPPROVE: ${{ inputs['run-suite-approve-return-disapprove'] }}
+          RUN_APPROVE_RETURN_DISAPPROVE_DIVISON: ${{ inputs['run-suite-approve-return-disapprove-divison'] }}
+          RUN_COMPANION_LETTER: ${{ inputs['run-suite-companion-letter'] }}
+          RUN_COMPANION_LETTER_DIVISION: ${{ inputs['run-suite-companion-letter-division'] }}
+          RUN_DISAPPROVAL: ${{ inputs['run-suite-disapproval'] }}
+          RUN_DISAPPROVE_RETURN_APPROVE: ${{ inputs['run-suite-disapprove-return-approve'] }}
+          RUN_RAI_APPROVE: ${{ inputs['run-suite-rai-approve'] }}
+          RUN_RAI_WITHDRAWAL: ${{ inputs['run-suite-rai-withdrawal'] }}
+          RUN_SPLIT_APPROVAL: ${{ inputs['run-suite-split-approval'] }}
+          RUN_SPLIT_INTAKE_APPROVAL: ${{ inputs['run-suite-split-intake-approval'] }}
+          RUN_SPLIT_RAI_APPROVAL: ${{ inputs['run-suite-split-rai-approval'] }}
+          RUN_CHIP: ${{ inputs['run-suite-chip-approval'] }}
         run: |
           case "$STATE" in OH|GA|GU|SC|PR) ;; *) echo "Unknown state: $STATE" >&2; exit 1 ;; esac
           case "$BROWSER" in chrome|edge) ;; *) echo "Unknown browser: $BROWSER" >&2; exit 1 ;; esac
