@@ -61,7 +61,7 @@ export function buildTeamsCard({ suiteNames, suiteNameFor, tests, env, runUrl, s
         }
     }
 
-    const actions = failed.length && runUrl ? [{ type: 'Action.OpenUrl', title: 'View failed run', url: runUrl }] : [];
+    const actions = runUrl ? [{ type: 'Action.OpenUrl', title: 'View run', url: runUrl }] : [];
     return {
         type: 'AdaptiveCard',
         $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
