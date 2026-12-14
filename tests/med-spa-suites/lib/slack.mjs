@@ -66,12 +66,6 @@ const groupBy = (items, keyOf) => {
     return groups;
 };
 
-const LABEL_MAX_LENGTH = 60;
-
-// Single-suite runs have no file label, so the full name is cut to a fixed length.
-const labelFor = (suite, suiteLabels) =>
-    suiteLabels?.[suite] ?? (suite.length > LABEL_MAX_LENGTH ? `${suite.slice(0, LABEL_MAX_LENGTH - 1)}…` : suite);
-
 // The headline names the SPA. Two plain lines follow: the environment and browsers, then the totals across all suites.
 // Failed test names and first error lines follow only when something fails.
 // Sent as plain text only, so there is no bold markup: this webhook shows asterisks literally.
@@ -141,8 +135,8 @@ export function postSlackText(text) {
     }
 }
 
-// suiteNames lists the suites in run order. suiteLabels maps a suite name to its short table label. jsonFile is the Playwright JSON report for the run.
-export function sendSlackSummary({ suiteNames, jsonFile, spaLabel = 'Med SPA', suiteLabels }) {
+// suiteNames lists the suites in run order. jsonFile is the Playwright JSON report for the run.
+export function sendSlackSummary({ suiteNames, jsonFile, spaLabel = 'Med SPA' }) {
     // GitHub Actions sets CI=true. Local runs skip Slack even when SLACK_WEBHOOK_URL is in .env.
     if (process.env.CI !== 'true') {
         console.warn('\nNot running in CI. Skipping the Slack summary.');

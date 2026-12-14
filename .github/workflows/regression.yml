@@ -114,7 +114,6 @@ jobs:
       run: pip install trcli==1.15.3
     - name: Upload regression to TestRail and post cumulative metrics
       env:
-        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         TESTRAIL_HOST: ${{ secrets.TESTRAIL_HOST }}
         TESTRAIL_USERNAME: ${{ secrets.TESTRAIL_USERNAME }}
         TESTRAIL_API_KEY: ${{ secrets.TESTRAIL_API_KEY }}
