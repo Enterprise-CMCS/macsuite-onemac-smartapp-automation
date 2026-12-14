@@ -85,6 +85,8 @@ if (jsonMerge.status === 0 && existsSync(jsonFile)) {
         suite.title = suite.file;
     }
     writeFileSync(jsonFile, JSON.stringify(report));
+    // This runner only covers Med SPA suites, so its copy replaces only the Med results file.
+    copyFileSync(jsonFile, 'test-results/suite-results-med.json');
 }
 
 const htmlMerge = spawnSync(
