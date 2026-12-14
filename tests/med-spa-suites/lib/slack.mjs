@@ -73,7 +73,7 @@ function buildMessage({ suiteNames, suiteNameFor, tests, env, spaLabel }) {
     const grouped = groupBy(tests, (test) => suiteNameFor(test.suite));
     const allReported = suiteNames.every((name) => grouped.has(name));
     const allPassed = allReported && tests.every((test) => test.status === 'passed' || test.status === 'skipped');
-    const sections = [`${allPassed ? '✅' : '❌'} Total ${spaLabel} Suites: ${grouped.size}`];
+    const sections = ['OneMac-SmartApp Test Automation Results', `${allPassed ? '✅' : '❌'} Total ${spaLabel} Suites: ${grouped.size}`];
 
     const counts = countStatuses(tests);
     const browsers = [...new Set(tests.map((test) => BROWSER_LABELS[test.browser] ?? test.browser))].join('/') || '-';

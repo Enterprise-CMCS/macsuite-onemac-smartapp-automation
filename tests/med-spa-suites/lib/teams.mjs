@@ -46,7 +46,8 @@ export function buildTeamsCard({ suiteNames, suiteNameFor, tests, env, runUrl, s
     const allReported = suiteNames.every((name) => grouped.has(name));
     const allPassed = failed.length === 0 && allReported && tests.every((t) => t.status === 'passed' || t.status === 'skipped');
     const body = [
-        textBlock(`${allPassed ? '✅' : '❌'} Total ${spaLabel} Suites: ${grouped.size}`, { size: 'Large', weight: 'Bolder', wrap: true }),
+        textBlock('OneMac-SmartApp Test Automation Results', { size: 'ExtraLarge', weight: 'Bolder', wrap: true }),
+        textBlock(`${allPassed ? '✅' : '❌'} Total ${spaLabel} Suites: ${grouped.size}`, { size: 'Large', wrap: true }),
         totalsTable({ tests, env }),
     ];
 
