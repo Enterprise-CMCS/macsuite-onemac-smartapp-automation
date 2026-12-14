@@ -40,12 +40,15 @@ mkdirSync('test-results', { recursive: true });
 const jsonFile = 'test-results/regression-results.json';
 writeFileSync(jsonFile, JSON.stringify(combined));
 
-const suiteNames = (await loadSuites([isChip ? chipSpaDirectory : medSpaDirectory])).map((suite) => suite.name);
+const suites = await loadSuites([isChip ? chipSpaDirectory : medSpaDirectory]);
+const suiteNames = suites.map((suite) => suite.name);
+const suiteLabels = Object.fromEntries(suites.map((suite) => [suite.name, suite.label]));
 const spaLabel = isChip ? 'CHIP SPA' : 'Med SPA';
 sendSlackSummary({
     runStatus: process.env.RUN_STATUS === 'passed' ? 'passed' : 'failed',
     suiteNames,
     jsonFile,
     spaLabel,
+    suiteLabels,
 });
 sendTeamsSummary({ suiteNames, jsonFile, spaLabel });

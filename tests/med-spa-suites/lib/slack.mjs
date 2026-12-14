@@ -66,30 +66,29 @@ const groupBy = (items, keyOf) => {
     return groups;
 };
 
-// One suite per run in CI. The test view can be a multi-file report, so each file is its own block.
-function buildMessage({ suiteCount, suiteNames, suiteNameFor, tests, env, spaLabel }) {
-    const sections = [];
+const LABEL_MAX_LENGTH = 60;
+
+// Single-suite runs have no file label, so the full name is cut to a fixed length.
+const labelFor = (suite, suiteLabels) =>
+    suiteLabels?.[suite] ?? (suite.length > LABEL_MAX_LENGTH ? `${suite.slice(0, LABEL_MAX_LENGTH - 1)}…` : suite);
+
+// The headline names the SPA. Two plain lines follow: the environment and browsers, then the totals across all suites.
+// Failed test names and first error lines follow only when something fails.
+// Sent as plain text only, so there is no bold markup: this webhook shows asterisks literally.
+function buildMessage({ suiteNames, suiteNameFor, tests, env, spaLabel }) {
     const grouped = groupBy(tests, (test) => suiteNameFor(test.suite));
     const allReported = suiteNames.every((name) => grouped.has(name));
     const allPassed = allReported && tests.every((test) => test.status === 'passed' || test.status === 'skipped');
-    sections.push(`${allPassed ? '✅' : '❌'} *Total ${spaLabel} suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}*`);
+    const sections = [`${allPassed ? '✅' : '❌'} Total ${spaLabel} Suites: ${grouped.size}`];
 
-    for (const suite of new Set([...suiteNames, ...grouped.keys()])) {
-        const suiteTests = grouped.get(suite) ?? [];
-        if (!suiteTests.length) {
-            sections.push(`❌ *${suite}*  No results recorded`);
-            continue;
-        }
-        const counts = countStatuses(suiteTests);
-        const suiteFailed = counts.failed > 0;
-        const summary = STATUS_ORDER.map((status) => `${counts[status]} ${status}`).join(', ');
-        const lines = [`${suiteFailed ? '❌' : '✓'} *${suite}*  ${summary}`];
-        for (const [browser, browserTests] of groupBy(suiteTests, (test) => test.browser)) {
-            const envPrefix = env ? `Environment: ${env}${INDENT}` : '';
-            lines.push(`${INDENT}${envPrefix}Browser: ${BROWSER_LABELS[browser] ?? browser}`);
-        }
-        sections.push(lines.join('\n'));
-    }
+    const counts = countStatuses(tests);
+    const browsers = [...new Set(tests.map((test) => BROWSER_LABELS[test.browser] ?? test.browser))].join('/') || '-';
+    sections.push(
+        `Env: ${env || '-'} · Browser: ${browsers}\nPassed: ${counts.passed} · Failed: ${counts.failed} · Skipped: ${counts.skipped} · Flaky: ${counts.flaky}`,
+    );
+
+    const flaky = tests.filter((test) => test.status === 'flaky').length;
+    if (flaky) sections.push(`⚠️ ${flaky} flaky test${flaky === 1 ? '' : 's'} passed on retry`);
 
     const failed = tests.filter((test) => test.status === 'failed');
     if (failed.length) {
@@ -100,7 +99,7 @@ function buildMessage({ suiteCount, suiteNames, suiteNameFor, tests, env, spaLab
         if (failed.length > MAX_FAILURES_LISTED) {
             failedLines.push(`${INDENT}…and ${failed.length - MAX_FAILURES_LISTED} more`);
         }
-        sections.push(['*Failed tests*', ...failedLines].join('\n'));
+        sections.push(['Failed tests', ...failedLines].join('\n'));
     }
 
     const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID } = process.env;
@@ -142,8 +141,8 @@ export function postSlackText(text) {
     }
 }
 
-// suiteNames lists the suites in run order. jsonFile is the Playwright JSON report for the run.
-export function sendSlackSummary({ suiteNames, jsonFile, spaLabel = 'Med SPA' }) {
+// suiteNames lists the suites in run order. suiteLabels maps a suite name to its short table label. jsonFile is the Playwright JSON report for the run.
+export function sendSlackSummary({ suiteNames, jsonFile, spaLabel = 'Med SPA', suiteLabels }) {
     // GitHub Actions sets CI=true. Local runs skip Slack even when SLACK_WEBHOOK_URL is in .env.
     if (process.env.CI !== 'true') {
         console.warn('\nNot running in CI. Skipping the Slack summary.');
@@ -159,6 +158,6 @@ export function sendSlackSummary({ suiteNames, jsonFile, spaLabel = 'Med SPA' })
         return;
     }
     const { tests, suiteNameFor } = readTests({ suiteNames, jsonFile });
-    const text = buildMessage({ suiteCount: suiteNames.length, suiteNames, suiteNameFor, tests, env: process.env.TEST_ENV, spaLabel });
+    const text = buildMessage({ suiteNames, suiteNameFor, tests, env: process.env.TEST_ENV, spaLabel });
     postSlackText(text);
 }

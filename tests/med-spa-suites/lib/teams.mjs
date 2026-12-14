@@ -16,67 +16,39 @@ const groupBy = (items, keyOf) => {
 
 const textBlock = (text, extra = {}) => ({ type: 'TextBlock', text, wrap: true, ...extra });
 
-// Two columns keep the suite name on one line: the name stretches and the counts take only the space they need.
-function suiteRow({ suite, suiteTests, env }) {
-    if (!suiteTests.length) {
-        return {
-            type: 'Container',
-            separator: true,
-            items: [
-                textBlock(`❌ **${suite}**`, { weight: 'Bolder' }),
-                textBlock('No results recorded', { isSubtle: true, spacing: 'None', color: 'Attention' }),
-            ],
-        };
-    }
-    const passed = suiteTests.filter((t) => t.status === 'passed').length;
-    const failed = suiteTests.filter((t) => t.status === 'failed').length;
-    const skipped = suiteTests.filter((t) => t.status === 'skipped').length;
-    const browserLines = [...groupBy(suiteTests, (t) => t.browser).keys()].map(
-        (browser) => `${env ? `Environment: ${env}   ` : ''}Browser: ${BROWSER_LABELS[browser] ?? browser}`,
-    );
-    const counts = [`${passed} passed`, `${failed} failed`, skipped && `${skipped} skipped`].filter(Boolean).join(', ');
+const tableCell = (text, extra = {}) => ({ type: 'TableCell', items: [textBlock(text, extra)] });
+
+// A single totals table, matching the Slack summary: Env, Browser (always Chrome/Edge), and status counts across all suites.
+function totalsTable({ tests, env }) {
+    const passed = tests.filter((t) => t.status === 'passed').length;
+    const failed = tests.filter((t) => t.status === 'failed').length;
+    const skipped = tests.filter((t) => t.status === 'skipped').length;
+    const flaky = tests.filter((t) => t.status === 'flaky').length;
+    const headers = ['Env', 'Browser', 'Passed', 'Failed', 'Skipped', 'Flaky'];
+    const values = [env || '-', 'Chrome/Edge', passed, failed, skipped, flaky].map(String);
+    const right = (i) => i >= 2;
     return {
-        type: 'Container',
-        separator: true,
-        items: [
-            {
-                type: 'ColumnSet',
-                columns: [
-                    {
-                        type: 'Column',
-                        width: 'stretch',
-                        items: [
-                            textBlock(`${failed ? '❌' : '✓'} **${suite}**`, { weight: 'Bolder' }),
-                            ...browserLines.map((line) => textBlock(line, { isSubtle: true, spacing: 'None' })),
-                        ],
-                    },
-                    {
-                        type: 'Column',
-                        width: 'auto',
-                        items: [textBlock(counts, { horizontalAlignment: 'Right', color: failed ? 'Attention' : 'Good' })],
-                    },
-                ],
-            },
+        type: 'Table',
+        columns: [{ width: 2 }, { width: 3 }, { width: 1 }, { width: 1 }, { width: 1 }, { width: 1 }],
+        firstRowAsHeaders: true,
+        showGridLines: true,
+        rows: [
+            { type: 'TableRow', cells: headers.map((text, i) => tableCell(text, { weight: 'Bolder', horizontalAlignment: right(i) ? 'Right' : 'Left' })) },
+            { type: 'TableRow', cells: values.map((text, i) => tableCell(text, { horizontalAlignment: right(i) ? 'Right' : 'Left', color: i === 3 && failed ? 'Attention' : 'Default' })) },
         ],
     };
 }
 
-// Builds an Adaptive Card that matches the Slack summary: total suites, one row per suite, then failed tests.
-export function buildTeamsCard({ suiteCount, suiteNames, suiteNameFor, tests, env, runUrl, spaLabel }) {
+// Builds an Adaptive Card that matches the Slack summary: total suites, one totals row, then failed tests.
+export function buildTeamsCard({ suiteNames, suiteNameFor, tests, env, runUrl, spaLabel }) {
     const failed = tests.filter((t) => t.status === 'failed');
     const grouped = groupBy(tests, (t) => suiteNameFor(t.suite));
     const allReported = suiteNames.every((name) => grouped.has(name));
     const allPassed = failed.length === 0 && allReported && tests.every((t) => t.status === 'passed' || t.status === 'skipped');
     const body = [
-        textBlock(
-            `${allPassed ? '✅' : '❌'} Total ${spaLabel} suites ran: ${suiteCount} suite${suiteCount === 1 ? '' : 's'}`,
-            { size: 'Large', weight: 'Bolder', wrap: true },
-        ),
+        textBlock(`${allPassed ? '✅' : '❌'} Total ${spaLabel} Suites: ${grouped.size}`, { size: 'Large', weight: 'Bolder', wrap: true }),
+        totalsTable({ tests, env }),
     ];
-
-    for (const suite of new Set([...suiteNames, ...grouped.keys()])) {
-        body.push(suiteRow({ suite, suiteTests: grouped.get(suite) ?? [], env }));
-    }
 
     if (failed.length) {
         body.push(textBlock('**Failed tests**', { separator: true }));
@@ -93,7 +65,7 @@ export function buildTeamsCard({ suiteCount, suiteNames, suiteNameFor, tests, en
     return {
         type: 'AdaptiveCard',
         $schema: 'http://adaptivecards.io/schemas/adaptive-card.json',
-        version: '1.4',
+        version: '1.5',
         msteams: { width: 'Full' },
         body,
         actions,
@@ -122,7 +94,6 @@ export function sendTeamsSummary({ suiteNames, jsonFile, spaLabel = 'Med SPA' })
         ? `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`
         : undefined;
     const card = buildTeamsCard({
-        suiteCount: suiteNames.length,
         suiteNames,
         suiteNameFor,
         tests,

@@ -7,6 +7,7 @@ import { BROWSER_LABELS, postSlackText, readTests } from '../../tests/med-spa-su
 // Usage: node scripts/ci/testrail-regression.mjs <lanes directory>
 // Only the full regression reaches this script, so single-suite runs never add to the metrics.
 const RUN_PREFIX = 'Full regression';
+const TESTRAIL_NAME_MAX_LENGTH = 250;
 const CASE_STATUS_AUTOMATED = 7;
 const CASE_DESCRIPTION = 'Automated Playwright test from the full regression CI run';
 const JUNIT_LANE_FILE = /^junit-.+-\d+\.xml$/;
@@ -81,7 +82,14 @@ function uploadSuite(name, label, laneJunitFiles, date, ciRun) {
     const mergedFile = path.join('test-results', `testrail-${keyFor(name)}-${label.toLowerCase()}.xml`);
     writeFileSync(mergedFile, mergeJunitFiles(suiteFiles));
 
-    const title = `${RUN_PREFIX}: ${name} (${label}) - ${date} - CI run ${ciRun}`;
+    // TestRail rejects run names longer than 250 characters, so only the suite name is shortened to fit.
+    const titleSuffix = ` (${label}) - ${date} - CI run ${ciRun}`;
+    const maxNameLength = TESTRAIL_NAME_MAX_LENGTH - `${RUN_PREFIX}: `.length - titleSuffix.length;
+    const shortName = name.length > maxNameLength ? `${name.slice(0, maxNameLength - 3)}...` : name;
+    if (shortName !== name) {
+        console.log(`Shortened TestRail run name for ${name} to fit the 250-character limit.`);
+    }
+    const title = `${RUN_PREFIX}: ${shortName}${titleSuffix}`;
     const result = runTrcli([
         '--yes',
         '--project', config.projectName,
