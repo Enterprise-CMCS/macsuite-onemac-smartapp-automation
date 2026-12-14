@@ -26,10 +26,10 @@ export class SmartRecordSearch {
         // A newly submitted SPA can take minutes to index in SMART, so reload and search again until it appears.
         for (;;) {
             attempt++;
-            await this.searchButton.click();
-            await this.searchInput.fill(spaId);
-            await this.searchInput.press('Enter');
             try {
+                await this.searchButton.click({ timeout: SEARCH_ATTEMPT_MS });
+                await this.searchInput.fill(spaId, { timeout: SEARCH_ATTEMPT_MS });
+                await this.searchInput.press('Enter', { timeout: SEARCH_ATTEMPT_MS });
                 await expect(record).toHaveCount(1, { timeout: SEARCH_ATTEMPT_MS });
                 break;
             } catch (error) {
