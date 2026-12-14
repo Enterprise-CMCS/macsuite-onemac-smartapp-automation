@@ -15,8 +15,7 @@ export async function loadSuites(directories = [medSpaDirectory, chipSpaDirector
             .sort();
         for (const file of suiteFiles) {
             const { suite } = await import(pathToFileURL(fileURLToPath(new URL(file, directory))).href);
-            // The Slack table uses this short label (for example rai-approve) instead of the full suite name.
-            if (suite) suites.push({ ...suite, label: file.replace(/^run-suite-/, '').replace(/\.mjs$/, '') });
+            if (suite) suites.push(suite);
         }
     }
     return suites;

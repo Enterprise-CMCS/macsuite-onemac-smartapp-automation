@@ -1,5 +1,5 @@
 name: SPA Test Suites
-# Runs the checked med SPA suites and/or the CHIP suites on a chosen CI state. CHIP suites run in two lanes (GA and GU) and post one Teams summary. Full regression has its own workflow.
+# Runs the checked med SPA suites and/or the CHIP suites on a chosen CI state. CHIP suites run in two lanes (GA and GU) and post one Slack and Teams summary. Full regression has its own workflow.
 # One med suite runs as one job. Two or more med suites run as two lanes, with the second delayed, and one Slack/Teams summary.
 on:
   workflow_dispatch:
@@ -198,8 +198,8 @@ jobs:
       artifact: live-chip-lane-1
       start-delay: 20
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
-      # A single CHIP suite has no summary job, so its own run posts the Teams card.
-      post-teams: ${{ needs.resolve.outputs.chip_count == '1' }}
+      # A single CHIP suite has no summary job, so its own run posts the Slack and Teams summary.
+      post-slack: ${{ needs.resolve.outputs.chip_count == '1' }}
   chip_lane2:
     needs: resolve
     if: ${{ needs.resolve.outputs.chip_count > 1 }}
@@ -214,8 +214,8 @@ jobs:
       artifact: live-chip-lane-2
       start-delay: 60
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
-      post-teams: false
-  # Only two med lanes need a combined summary. A single med lane posts its own message from runSuites. Two or more CHIP lanes post one Teams summary (no Slack).
+      post-slack: true
+  # Only two med lanes need a combined summary. A single med lane posts its own message from runSuites. Two or more CHIP lanes post one Slack and Teams summary.
   summary:
     needs: [resolve, lane1, lane2]
     if: ${{ !cancelled() && needs.resolve.outputs.med_count > 1 }}
@@ -255,8 +255,9 @@ jobs:
       with:
         pattern: live-chip-lane-*
         path: lanes
-    - name: Post one CHIP Teams summary
+    - name: Post one CHIP Slack and Teams summary
       env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
         TEST_ENV: QA
         RUN_STATUS: ${{ needs.chip_lane1.result == 'success' && (needs.chip_lane2.result == 'success' || needs.chip_lane2.result == 'skipped') && 'passed' || 'failed' }}

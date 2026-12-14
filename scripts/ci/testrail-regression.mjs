@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { BROWSER_LABELS, postSlackText, readTests } from '../../tests/med-spa-suites/lib/slack.mjs';
+import { BROWSER_LABELS, readTests } from '../../tests/med-spa-suites/lib/slack.mjs';
 
-// Uploads each lane's JUnit results to TestRail as one run per browser inside a plan, then posts the plan's cumulative totals to Slack.
+// Uploads each lane's JUnit results to TestRail as one run per browser inside a plan.
 // Usage: node scripts/ci/testrail-regression.mjs <lanes directory>
 // Only the full regression reaches this script, so single-suite runs never add to the metrics.
 const RUN_PREFIX = 'Full regression';
@@ -134,24 +134,12 @@ function uploadLane(lane, laneDirectory, date, ciRun) {
     return ok;
 }
 
-// The milestone rolls up every run CI attaches to it. Without a milestone, link to the plan instead.
-const resultsUrl = config.milestoneId
-    ? `${config.host}/index.php?/milestones/view/${config.milestoneId}`
-    : `${config.host}/index.php?/plans/view/${config.planId}`;
-
 const date = new Date().toISOString().slice(0, 10);
 const ciRun = process.env.GITHUB_RUN_ID ?? 'local';
 let failed = false;
 
 for (const lane of readdirSync(lanesDirectory).sort()) {
     if (!uploadLane(lane, path.join(lanesDirectory, lane), date, ciRun)) failed = true;
-}
-
-const message = `*${RUN_PREFIX}: cumulative TestRail results*\n<${resultsUrl}|Open in TestRail>`;
-if (process.env.SLACK_WEBHOOK_URL) {
-    postSlackText(message);
-} else {
-    console.log(message);
 }
 
 process.exitCode = failed ? 1 : 0;
