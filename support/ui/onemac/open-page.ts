@@ -4,7 +4,7 @@ import { expect, Page } from '@playwright/test';
 export async function openOneMacPage(page: Page, url: string): Promise<void> {
     await expect(async () => {
         await page.goto(url);
-        await page.waitForLoadState('networkidle');
+        await expect(page.getByRole('main')).toBeVisible();
         await expect(page.getByText(/Sorry, we couldn.t find that page/)).toHaveCount(0);
     }).toPass({ timeout: 90_000, intervals: [5_000] });
 }

@@ -75,9 +75,8 @@ export class OneMacDashboard {
             await expect(this.page).toHaveURL(new RegExp(`/details/${encodeURIComponent(authority)}/${spaId}(?:[?#]|$)`), { timeout: 10_000 });
         }).toPass({ timeout: 180_000, intervals: [3_000] });
         await expect(this.page.locator('dt', { hasText: new RegExp(`^${shown}$`) })).toBeVisible();
-        // The details page keeps loading sections after the status appears, so let it settle before the screenshot.
-        await this.page.waitForLoadState('networkidle');
-        await this.page.waitForTimeout(5_000);
+        // The details page keeps loading sections after the status appears, so wait for the activity list before the screenshot.
+        await expect(this.page.getByRole('heading', { name: /^Package Activity \(\d+\)/ })).toBeVisible();
         await testInfo.attach(`onemac-details-${spaId}-${shown.replace(/\s+/g, '-')}`, {
             body: await this.page.screenshot({ fullPage: true }),
             contentType: 'image/png',
