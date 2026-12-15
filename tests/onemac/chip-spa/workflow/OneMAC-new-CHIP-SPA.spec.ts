@@ -1,7 +1,6 @@
 import { expect } from '@playwright/test';
 import path from 'node:path';
-import { pickDate } from '../../../../support/data/future-date';
-import { addBusinessDays } from '../../../../support/data/business-days';
+import { addDays, pickDate } from '../../../../support/data/future-date';
 import { test } from '../../../../support/fixtures/onemac.fixture';
 import { chooseSpaId, spaOptionsFromEnv } from '../../../../support/data/spa';
 import { createSpaRecordStore } from '../../../../support/data/spa-store';
@@ -31,9 +30,8 @@ test('OneMAC creates a new CHIP SPA', async ({ page }, testInfo) => {
     const spaId = await chooseSpaId(page, spaOptions, records.reserve);
     console.log(`Using CHIP SPA ID: ${spaId}`);
     await page.getByTestId('proposedEffectiveDate-datepicker').click();
-    // A past effective date, 9–15 business days back, so the clock has real elapsed time to check.
-    const backdateBusinessDays = 9 + Math.floor(Math.random() * 7);
-    await pickDate(page, addBusinessDays(new Date(), -backdateBusinessDays));
+    // A future effective date, 30 days from today, matching the Med SPA.
+    await pickDate(page, addDays(30));
 
     for (const { testId, fileName } of onemacAttachments) {
         await page.getByTestId(`${testId}-upload`).setInputFiles(uploadFile(fileName));

@@ -38,6 +38,8 @@ test.use({ spaId: async ({ }, use) => use(workflowSpaIds[0]) });
 test.use({ smartRole: 'INTAKE_CPOC' });
 
 test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pending', async ({ navigation, onemacSubmission, page, recordSearch, spaRecord, spaStore }) => {
+    // SMART stamps the intake date when it is saved, which can be before a 5pm ET rollover; the check runs later.
+    const runStartedDate = smartToday();
     const subject = 'testing';
     const description = 'testing description';
     const typeName = 'Application/Enroll';
@@ -122,7 +124,7 @@ test('Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pend
         });
 
         await test.step('Verify intake changes and OneMAC creation in Field History Tracking', async () => {
-            const intakeCompleteDate = smartToday();
+            const intakeCompleteDate = [runStartedDate, smartToday()];
             await spaRecord.fieldHistory.verifyIntakeChanges({
                 subject,
                 description,

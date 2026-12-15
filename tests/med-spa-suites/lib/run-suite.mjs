@@ -174,6 +174,9 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
 
     if (parts.length) {
         writeFileSync(jsonFile, JSON.stringify(combineReports(parts)));
+        // A copy per SPA type keeps a later CHIP run from replacing the Med results that a manual Teams post reads.
+        const spaKey = suites.some((suite) => suite.spaType === 'chip') ? 'chip' : 'med';
+        copyFileSync(jsonFile, `test-results/suite-results-${spaKey}.json`);
     }
     const runStatus = failedSuites.length || mergeFailed || htmlMerge.status !== 0 ? 'failed' : 'passed';
     const suiteNames = keys.map((k) => k.name);
