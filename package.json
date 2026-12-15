@@ -16,7 +16,6 @@
     "test:onemac": "playwright test --headed tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts",
     "test:onemac-rai-response": "playwright test --headed tests/onemac/med-spa/workflow/OneMAC-respond-rai.spec.ts",
     "test:onemac-status": "playwright test --headed tests/onemac/med-spa/status/OneMAC-status-under-review.spec.ts",
-    "test:all": "node tests/med-spa-suites/run-suite-approval.mjs",
     "test:chip-approval": "node tests/chip-spa-suites/run-suite-chip-approval.mjs",
     "test:chip-return": "node tests/chip-spa-suites/run-suite-chip-approve-division-return-disapprove.mjs",
     "test:rai": "node tests/med-spa-suites/run-suite-rai-approve.mjs",

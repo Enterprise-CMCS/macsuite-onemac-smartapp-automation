@@ -8,7 +8,9 @@ export type OnemacCredentials = {
 
 export async function loginToOnemac(page: Page, creds: OnemacCredentials) {
     await page.goto(appUrls.onemac);
-    await page.getByTestId('sign-in-button-d').click();
+    const signIn = page.getByTestId('sign-in-button-d');
+    await expect(signIn, 'OneMAC sign-in button did not render; the app may not have loaded').toBeVisible({ timeout: 60_000 });
+    await signIn.click();
     await page.getByRole('textbox', { name: 'name@host.com' }).fill(creds.username);
     await page.getByRole('textbox', { name: 'Password' }).fill(creds.password);
     await page.getByRole('button', { name: 'submit' }).click();

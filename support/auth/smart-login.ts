@@ -25,13 +25,18 @@ export async function loginAsUser(page: Page, creds: SmartCredentials) {
     await codeInput.waitFor();
 
     for (let attempt = 1; attempt <= MAX_VERIFICATION_ATTEMPTS; attempt++) {
-        await codeInput.fill(await getTotpCode(creds.totpSecret));
+        const code = await getTotpCode(creds.totpSecret);
+        const window = Math.floor(Date.now() / TOTP_PERIOD_MS);
+        console.log(`[smart-login] ${creds.username} attempt ${attempt} window=${window} at=${new Date().toISOString()}`);
+        await codeInput.fill(code);
         await page.click('button[type="submit"], #save');
         await appLauncher.or(page.getByText(CODE_REJECTED)).first().waitFor();
-        if (await appLauncher.isVisible()) return;
+        const accepted = await appLauncher.isVisible();
+        console.log(`[smart-login] ${creds.username} attempt ${attempt} ${accepted ? 'accepted' : 'rejected'}`);
+        if (accepted) return;
         if (attempt < MAX_VERIFICATION_ATTEMPTS) {
             // Wait 1s past the next 30-second boundary so the retry gets a code that has not been used.
-            await page.waitForTimeout(TOTP_PERIOD_MS - (Date.now() % TOTP_PERIOD_MS) + 1_000);
+            await new Promise((resolve) => setTimeout(resolve, TOTP_PERIOD_MS - (Date.now() % TOTP_PERIOD_MS) + 1_000));
         }
     }
     await expect(appLauncher, 'Salesforce rejected every verification code').toBeVisible();
