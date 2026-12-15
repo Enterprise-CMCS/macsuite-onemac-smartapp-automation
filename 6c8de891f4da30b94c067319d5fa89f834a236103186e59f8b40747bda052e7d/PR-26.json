@@ -4,7 +4,7 @@
   "state": "PR",
   "year": "26",
   "lastReserved": 2,
-  "lastSuffix": 49,
+  "lastSuffix": 55,
   "latestSubmittedSpaIds": {
     "med": null
   },
@@ -4033,6 +4033,205 @@
       "raiReviewsCompleted": {
         "srt": "2026-12-15T15:04:29.016Z",
         "cpoc": "2026-12-15T15:05:13.109Z"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "PR-26-0002-QA50",
+      "spaType": "med",
+      "reservedAt": "2026-12-15T15:29:34.537Z",
+      "submittedAt": "2026-12-15T15:29:50.639Z",
+      "smartStatusAt": "2026-12-15T15:35:57.022Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/15/2026",
+        "proposedEffectiveDate": "January 14, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-15T15:32:21.290Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-15T15:34:58.414Z",
+        "cpoc": "2026-12-15T15:35:28.894Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "disapproved"
+    },
+    {
+      "spaId": "PR-26-0002-QA51",
+      "spaType": "med",
+      "reservedAt": "2026-12-15T15:36:08.640Z",
+      "submittedAt": "2026-12-15T15:36:18.511Z",
+      "smartStatusAt": "2026-12-15T15:42:22.328Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/15/2026",
+        "proposedEffectiveDate": "January 14, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "reviewsCompleted": {
+        "srt": "2026-12-15T15:39:23.704Z",
+        "cpoc": "2026-12-15T15:40:01.125Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "PR-26-0002-QA52",
+      "spaType": "med",
+      "reservedAt": "2026-12-15T15:43:05.331Z",
+      "submittedAt": "2026-12-15T15:43:16.612Z",
+      "smartStatusAt": "2026-12-15T15:46:36.624Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/15/2026",
+        "proposedEffectiveDate": "January 14, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-15T15:44:59.112Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-15T15:45:35.325Z",
+        "cpoc": "2026-12-15T15:46:10.064Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "disapproved"
+    },
+    {
+      "spaId": "PR-26-0002-QA53",
+      "spaType": "med",
+      "reservedAt": "2026-12-15T15:46:47.105Z",
+      "submittedAt": "2026-12-15T15:46:56.195Z",
+      "smartStatusAt": "2026-12-15T15:53:26.807Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/15/2026",
+        "proposedEffectiveDate": "January 14, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "raiDetails": {
+        "issuedDate": "12/15/2026",
+        "expiresDate": "3/16/2027"
+      },
+      "formalRaiResponseDate": "12/15/2026",
+      "raiReviewsCompleted": {
+        "srt": "2026-12-15T15:51:28.061Z",
+        "cpoc": "2026-12-15T15:51:59.346Z"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "PR-26-0002-QA54",
+      "spaType": "med",
+      "reservedAt": "2026-12-15T15:54:09.338Z",
+      "submittedAt": "2026-12-15T15:54:19.084Z",
+      "smartStatusAt": "2026-12-15T16:00:37.312Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/15/2026",
+        "proposedEffectiveDate": "January 14, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "splits": [
+        {
+          "spaId": "PR-26-0002-QA54-A",
+          "spaType": "med",
+          "reservedAt": "2026-12-15T15:56:08.795Z",
+          "submittedAt": "2026-12-15T15:54:19.084Z",
+          "smartStatusAt": "2026-12-15T16:00:54.048Z",
+          "details": {
+            "state": "Puerto Rico",
+            "initialSubmissionDate": "12/15/2026",
+            "proposedEffectiveDate": "January 14, 2027",
+            "additionalInformation": "this is a test"
+          },
+          "onemacStatus": "approved",
+          "smartStatus": "approved",
+          "splitIdentifier": "A",
+          "splitReason": "SRT reviews documents and CPOC reviews financials",
+          "splitAt": "2026-12-15T15:56:08.795Z",
+          "reviewsCompleted": {
+            "srt": "2026-12-15T15:58:28.519Z",
+            "cpoc": "2026-12-15T15:59:25.672Z"
+          },
+          "reviewRecommendations": {
+            "srt": "approve",
+            "cpoc": "approve"
+          }
+        }
+      ],
+      "reviewsCompleted": {
+        "srt": "2026-12-15T15:58:17.044Z",
+        "cpoc": "2026-12-15T15:59:07.162Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "PR-26-0002-QA55",
+      "spaType": "med",
+      "reservedAt": "2026-12-15T16:01:53.225Z",
+      "submittedAt": "2026-12-15T16:02:06.344Z",
+      "smartStatusAt": "2026-12-15T16:10:21.000Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/15/2026",
+        "proposedEffectiveDate": "January 14, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "raiDetails": {
+        "issuedDate": "12/15/2026",
+        "expiresDate": "3/16/2027"
+      },
+      "formalRaiResponseDate": "12/15/2026",
+      "splits": [
+        {
+          "spaId": "PR-26-0002-QA55-A",
+          "spaType": "med",
+          "reservedAt": "2026-12-15T16:07:31.334Z",
+          "submittedAt": "2026-12-15T16:02:06.344Z",
+          "smartStatusAt": "2026-12-15T16:10:37.130Z",
+          "details": {
+            "state": "Puerto Rico",
+            "initialSubmissionDate": "12/15/2026",
+            "proposedEffectiveDate": "January 14, 2027",
+            "additionalInformation": "this is a test"
+          },
+          "raiDetails": {
+            "issuedDate": "12/15/2026",
+            "expiresDate": "3/16/2027"
+          },
+          "formalRaiResponseDate": "12/15/2026",
+          "onemacStatus": "approved",
+          "smartStatus": "approved",
+          "splitIdentifier": "A",
+          "splitReason": "SRT reviews documents and CPOC reviews financials",
+          "splitAt": "2026-12-15T16:07:31.334Z",
+          "raiReviewsCompleted": {
+            "srt": "2026-12-15T16:08:21.946Z",
+            "cpoc": "2026-12-15T16:09:05.859Z"
+          }
+        }
+      ],
+      "raiReviewsCompleted": {
+        "srt": "2026-12-15T16:08:03.906Z",
+        "cpoc": "2026-12-15T16:08:54.087Z"
       },
       "onemacStatus": "approved",
       "smartStatus": "approved"
