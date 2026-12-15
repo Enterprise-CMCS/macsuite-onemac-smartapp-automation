@@ -78,6 +78,13 @@
       "recordId": "a1iSL00000700f7YAA",
       "createdByRole": "division_director",
       "createdAt": "2026-12-14T22:01:32.469Z"
+    },
+    {
+      "spaId": "PR-26-0002-QA45",
+      "letterName": "PR-26-0002-QA45-CL",
+      "recordId": "a1iSL0000070OJFYA2",
+      "createdByRole": "division_director",
+      "createdAt": "2026-12-15T14:40:49.335Z"
     }
   ]
 }
