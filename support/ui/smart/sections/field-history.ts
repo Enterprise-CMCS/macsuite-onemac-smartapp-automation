@@ -8,8 +8,8 @@ export interface IntakeHistoryExpectations {
     typeSubtype: string;
     /** Field label to expected New Value, e.g. { 'Alert 1 Day': '45' }. */
     alerts: Record<string, string>;
-    /** Formatted as MM/DD/YYYY. */
-    intakeCompleteDate: string;
+    /** Formatted as MM/DD/YYYY. Pass several dates when a run can cross SMART's 5pm ET rollover. */
+    intakeCompleteDate: string | string[];
     /** The Status value Intake Complete sets. MED moves to "Pending - First Clock"; CHIP moves to "Pending". */
     pendingStatus?: string;
     /** False for a split SPA, whose field history starts new and does not carry the parent's OneMAC "Created." row. */
@@ -116,7 +116,9 @@ export class SmartFieldHistory {
 
         // The Intake Complete value is a checkbox icon, so only its presence is checked.
         await expect(await findRow('Intake Complete')).toBeVisible();
-        await expectNewValue('Intake Complete Date', expected.intakeCompleteDate);
+        const acceptedIntakeDates = [expected.intakeCompleteDate].flat();
+        await expect((await findRow('Intake Complete Date')).locator('[role="gridcell"][data-label="New Value"]'))
+            .toHaveText(new RegExp(`^(${acceptedIntakeDates.join('|')})$`));
 
         if (expected.expectOnemacCreated) {
             // "Created." is the oldest entry, so it is usually on the last page.

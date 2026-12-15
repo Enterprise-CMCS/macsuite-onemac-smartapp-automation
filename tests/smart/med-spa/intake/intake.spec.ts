@@ -24,6 +24,8 @@ test.use({ smartRole: 'INTAKE' });
 test('Intake completes each OneMAC Medicaid SPA in the workflow and moves it to Pending - First Clock', async ({ navigation, onemacSubmission, page, recordSearch, spaRecord, spaStore }) => {
     // Each SPA waits up to 4 minutes to index in SMART, so the test budget scales with the workflow size.
     test.setTimeout(workflowSpaIds.length * 10 * 60_000);
+    // SMART stamps the intake date when it is saved, which can be before a 5pm ET rollover; the check runs later.
+    const runStartedDate = smartToday();
     const subject = 'testing';
     const description = 'testing description';
     const typeName = 'Administrative';
@@ -86,7 +88,7 @@ test('Intake completes each OneMAC Medicaid SPA in the workflow and moves it to 
         });
 
         await test.step('Verify intake changes and OneMAC creation in Field History Tracking', async () => {
-            const intakeCompleteDate = smartToday();
+            const intakeCompleteDate = [runStartedDate, smartToday()];
             await spaRecord.fieldHistory.verifyIntakeChanges({
                 subject,
                 description,
