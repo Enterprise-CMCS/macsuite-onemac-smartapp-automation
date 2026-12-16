@@ -34,33 +34,18 @@ export class OneMacDashboard {
         const allowed = Array.isArray(status) ? status : [status];
         const spaRow = this.page.getByTestId('os-table').getByRole('row').filter({ has: this.page.getByRole('link', { name: spaId, exact: true }) });
         let spaLink: Locator | undefined;
-        let observed: T | undefined;
-        let lastSeen = 'no attempt completed';
         let attempts = 0;
         // Reload and search again on every retry. A row read before OneMAC finishes updating does not change on its own.
         try {
             await expect(async () => {
                 attempts++;
-                lastSeen = 'row not shown';
                 if (attempts > 1) await this.page.reload();
                 spaLink = await findPackageOnDashboard(this.page, spaId);
                 await expect(spaRow.getByRole('cell').first()).toBeVisible({ timeout: 15_000 });
-                if (await spaRow.count()) {
-                    lastSeen = (await spaRow.first().textContent())?.replace(/\s+/g, ' ').trim() || 'row with no text';
-                }
-                for (const candidate of allowed) {
-                    // The cell can hold a sub-status after the status, e.g. "Under Review · Withdraw Formal RAI Response - Enabled".
-                    if (await spaRow.getByRole('cell', { name: new RegExp(`^${candidate}\\b`) }).isVisible()) {
-                        observed = candidate;
-                        break;
-                    }
-                }
-                expect(observed).toBeDefined();
             }).toPass({ timeout: 5 * 60_000, intervals: [5_000] });
         } catch (error) {
-            throw new Error(`OneMAC did not show ${allowed.join(' or ')} for ${spaId} after ${attempts} attempts. Last row text: "${lastSeen}"`, { cause: error });
+            throw new Error(`OneMAC did not show package ${spaId} on the dashboard after ${attempts} attempts`, { cause: error });
         }
-        const shown = observed as T;
 
         // The row link can ignore a click while the table is still re-rendering, so retry until the route changes.
         // "Page not found" can replace the page after a click, and the row link is gone then. Search the dashboard again before each click.
@@ -74,7 +59,10 @@ export class OneMacDashboard {
             // OneMAC can add query parameters (code, os) to the details URL, so do not anchor the match at the end.
             await expect(this.page).toHaveURL(new RegExp(`/details/${encodeURIComponent(authority)}/${spaId}(?:[?#]|$)`), { timeout: 10_000 });
         }).toPass({ timeout: 180_000, intervals: [3_000] });
-        await expect(this.page.locator('dt', { hasText: new RegExp(`^${shown}$`) })).toBeVisible();
+        // The details page is the only source for the status. The dashboard row is used only to open the package.
+        const statusTerm = this.page.locator('dt').filter({ hasText: new RegExp(`^(${allowed.join('|')})$`) }).first();
+        await expect(statusTerm).toBeVisible();
+        const shown = ((await statusTerm.textContent()) ?? '').trim() as T;
         // The details page keeps loading sections after the status appears, so wait for the activity list before the screenshot.
         await expect(this.page.getByRole('heading', { name: /^Package Activity \(\d+\)/ })).toBeVisible();
         await testInfo.attach(`onemac-details-${spaId}-${shown.replace(/\s+/g, '-')}`, {
