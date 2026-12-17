@@ -4,7 +4,7 @@
   "state": "PR",
   "year": "26",
   "lastReserved": 2,
-  "lastSuffix": 73,
+  "lastSuffix": 79,
   "latestSubmittedSpaIds": {
     "med": null
   },
@@ -4832,6 +4832,96 @@
       },
       "onemacStatus": "submitted",
       "smartStatus": "pending_approval"
+    },
+    {
+      "spaId": "PR-26-0002-QA74",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:36:46.165Z",
+      "submittedAt": "2026-12-17T22:37:06.010Z",
+      "smartStatusAt": "2026-12-17T22:38:19.363Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0002-QA75",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:39:36.124Z",
+      "submittedAt": "2026-12-17T22:39:52.557Z",
+      "smartStatusAt": "2026-12-17T22:41:05.656Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0002-QA76",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:42:23.681Z",
+      "submittedAt": "2026-12-17T22:42:42.691Z",
+      "smartStatusAt": "2026-12-17T22:43:53.403Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0002-QA77",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:45:11.546Z",
+      "submittedAt": "2026-12-17T22:45:27.859Z",
+      "smartStatusAt": "2026-12-17T22:46:37.416Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0002-QA78",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:47:53.825Z",
+      "submittedAt": "2026-12-17T22:48:09.641Z",
+      "smartStatusAt": "2026-12-17T22:49:21.559Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0002-QA79",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:50:38.561Z",
+      "submittedAt": "2026-12-17T22:50:54.269Z",
+      "smartStatusAt": "2026-12-17T22:52:03.130Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
     }
   ]
 }
