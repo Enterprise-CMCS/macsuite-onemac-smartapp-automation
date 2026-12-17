@@ -3,8 +3,8 @@
   "environment": "https://mako-dev.cms.gov",
   "state": "OH",
   "year": "26",
-  "lastReserved": 2,
-  "lastSuffix": 95,
+  "lastReserved": 3,
+  "lastSuffix": 2,
   "latestSubmittedSpaIds": {
     "med": null,
     "chip": "OH-26-0002-QA05"
@@ -4537,6 +4537,116 @@
       },
       "onemacStatus": "approved",
       "smartStatus": "approved"
+    },
+    {
+      "spaId": "OH-26-0002-QA96",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:36:38.622Z",
+      "submittedAt": "2026-12-17T22:36:49.279Z",
+      "smartStatusAt": "2026-12-17T22:37:56.768Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "OH-26-0002-QA97",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:39:10.804Z",
+      "submittedAt": "2026-12-17T22:39:22.776Z",
+      "smartStatusAt": "2026-12-17T22:40:24.797Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "OH-26-0002-QA98",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:41:38.439Z",
+      "submittedAt": "2026-12-17T22:41:47.980Z",
+      "smartStatusAt": "2026-12-17T22:42:54.614Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "OH-26-0002-QA99",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:44:08.510Z",
+      "submittedAt": "2026-12-17T22:44:17.337Z",
+      "smartStatusAt": "2026-12-17T22:45:39.122Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "OH-26-0003-QA01",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:46:51.182Z",
+      "submittedAt": "2026-12-17T22:46:59.543Z",
+      "smartStatusAt": "2026-12-17T22:48:05.165Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "OH-26-0003-QA02",
+      "spaType": "med",
+      "reservedAt": "2026-12-17T22:49:21.454Z",
+      "submittedAt": "2026-12-17T22:49:29.070Z",
+      "smartStatusAt": "2026-12-17T22:51:02.764Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/17/2026",
+        "proposedEffectiveDate": "January 16, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "splits": [
+        {
+          "spaId": "OH-26-0003-QA02-A",
+          "spaType": "med",
+          "reservedAt": "2026-12-17T22:50:18.061Z",
+          "submittedAt": "2026-12-17T22:49:29.070Z",
+          "smartStatusAt": "2026-12-17T22:49:29.070Z",
+          "details": {
+            "state": "Ohio",
+            "initialSubmissionDate": "12/17/2026",
+            "proposedEffectiveDate": "January 16, 2027",
+            "additionalInformation": "this is a test"
+          },
+          "onemacStatus": "submitted",
+          "smartStatus": "intake_needed",
+          "splitIdentifier": "A",
+          "splitReason": "Split before intake for parallel approval",
+          "splitAt": "2026-12-17T22:50:18.061Z"
+        }
+      ],
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
     }
   ]
 }
