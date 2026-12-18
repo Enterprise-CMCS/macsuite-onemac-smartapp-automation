@@ -18,12 +18,8 @@ on:
         description: Optional SUITE_LANE value such as 1/2
         type: string
         default: ''
-      post-slack:
-        description: Post the Slack summary from inside this run
-        type: boolean
-        default: false
       post-teams:
-        description: Post the Teams summary from inside this run without posting to Slack
+        description: Post the Teams summary from inside this run
         type: boolean
         default: false
       start-delay:
@@ -58,8 +54,7 @@ jobs:
       BROWSER: ${{ inputs.browser }}
       HEADLESS: '1'
       SUITE_LANE: ${{ inputs.lane }}
-      SLACK_WEBHOOK_URL: ${{ inputs.post-slack && secrets.SLACK_WEBHOOK_URL || '' }}
-      TEAMS_WEBHOOK_URL: ${{ (inputs.post-slack || inputs.post-teams) && secrets.TEAMS_WEBHOOK_URL || '' }}
+      TEAMS_WEBHOOK_URL: ${{ inputs.post-teams && secrets.TEAMS_WEBHOOK_URL || '' }}
       ONEMAC_USERNAME: ${{ secrets.ONEMAC_USERNAME }}
       ONEMAC_PASSWORD: ${{ secrets.ONEMAC_PASSWORD }}
       SF_INTAKE_USERNAME: ${{ secrets.SF_INTAKE_USERNAME }}

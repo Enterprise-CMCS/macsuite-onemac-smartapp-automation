@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { sendSlackSummary } from './lib/slack.mjs';
 import { sendTeamsSummary } from './lib/teams.mjs';
 
 // Each browser gets its own SPA state, so the parallel runs don't write to the same store.
@@ -78,7 +77,7 @@ const jsonMerge = spawnSync(
     { stdio: 'inherit', env: { ...process.env, PLAYWRIGHT_JSON_OUTPUT_NAME: jsonFile } },
 );
 if (jsonMerge.status === 0 && existsSync(jsonFile)) {
-    // The Slack layout groups tests by the top-level folder of their file, so the suite name is the first folder.
+    // The Teams layout groups tests by the top-level folder of their file, so the suite name is the first folder.
     const report = JSON.parse(readFileSync(jsonFile, 'utf8'));
     for (const suite of report.suites ?? []) {
         suite.file = `${suiteName}/${suite.file}`;
@@ -99,13 +98,6 @@ if (htmlMerge.status !== 0) {
 }
 
 const mergeFailed = jsonMerge.status !== 0 || htmlMerge.status !== 0;
-const runStatus = failedBrowsers.length || mergeFailed ? 'failed' : 'passed';
-sendSlackSummary({
-        runStatus,
-        suiteNames: [suiteName],
-        projects: BROWSERS.map((b) => b.project),
-        jsonFile,
-    });
 sendTeamsSummary({ suiteNames: [suiteName], jsonFile });
 
 cleanup();

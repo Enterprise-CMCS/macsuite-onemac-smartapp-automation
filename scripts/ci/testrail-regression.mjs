@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { BROWSER_LABELS, readTests } from '../../tests/med-spa-suites/lib/slack.mjs';
+import { BROWSER_LABELS, readTests } from '../../tests/med-spa-suites/lib/test-results.mjs';
 
 // Uploads each lane's JUnit results to TestRail as one run per browser inside a plan.
 // Usage: node scripts/ci/testrail-regression.mjs <lanes directory>

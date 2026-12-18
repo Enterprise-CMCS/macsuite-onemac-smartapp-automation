@@ -1,7 +1,6 @@
 import 'dotenv/config';
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { sendSlackSummary } from './slack.mjs';
 import { sendTeamsSummary } from './teams.mjs';
 
 const blobDir = 'blob-report';
@@ -32,7 +31,7 @@ function requiredBrowser() {
     return browser;
 }
 
-// Joins each suite's JSON report into one. Each top-level suite is prefixed with the suite name so the Slack layout can group by it.
+// Joins each suite's JSON report into one. Each top-level suite is prefixed with the suite name so the summary can group by it.
 function combineReports(parts) {
     const combined = {
         config: {},
@@ -57,7 +56,7 @@ function combineReports(parts) {
 }
 
 // Runs each suite's steps in order. A suite stops at its first failed step, and the other suites still run.
-// One Slack message covers all suites, with a section per suite.
+// One Teams summary covers all suites, with a section per suite.
 export function runSuites(suites, { title = 'Playwright suite' } = {}) {
     const browser = requiredBrowser();
 
@@ -97,7 +96,7 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
                         ...(step.role ? { SF_ROLE: step.role } : {}),
                         // Each suite names its SPA type. Without it, a stray SPA_TYPE in the shell would send a suite to the wrong records.
                         SPA_TYPE: suite.spaType ?? 'med',
-                        // The html reporter otherwise serves its report and waits for Ctrl+C after a failure, which stops the suite before Slack.
+                        // The html reporter otherwise serves its report and waits for Ctrl+C after a failure, which stops the suite before the summary.
                         PLAYWRIGHT_HTML_OPEN: 'never',
                         SUITE_BLOB: '1',
                         PWTEST_BLOB_DO_NOT_REMOVE: '1',
@@ -178,12 +177,10 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
         const spaKey = suites.some((suite) => suite.spaType === 'chip') ? 'chip' : 'med';
         copyFileSync(jsonFile, `test-results/suite-results-${spaKey}.json`);
     }
-    const runStatus = failedSuites.length || mergeFailed || htmlMerge.status !== 0 ? 'failed' : 'passed';
     const suiteNames = keys.map((k) => k.name);
     // Lane runs leave posting to scripts/ci/post-regression-summary.mjs, which sends one message for all lanes.
     if (!process.env.SUITE_LANE?.trim()) {
         const spaLabel = suites.some((suite) => suite.spaType === 'chip') ? 'CHIP SPA' : 'Med SPA';
-        sendSlackSummary({ runStatus, suiteNames, jsonFile, spaLabel });
         sendTeamsSummary({ suiteNames, jsonFile, spaLabel });
     }
 

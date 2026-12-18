@@ -1,6 +1,6 @@
 name: SPA Test Suites
-# Runs the checked med SPA suites and/or the CHIP suites on a chosen CI state. CHIP suites run in two lanes (GA and GU) and post one Slack and Teams summary. Full regression has its own workflow.
-# One med suite runs as one job. Two or more med suites run as two lanes, with the second delayed, and one Slack/Teams summary.
+# Runs the checked med SPA suites and/or the CHIP suites on a chosen CI state. CHIP suites run in two lanes (GA and GU) and post one Teams summary. Full regression has its own workflow.
+# One med suite runs as one job. Two or more med suites run as two lanes, with the second delayed, and one Teams summary.
 on:
   workflow_dispatch:
     inputs:
@@ -47,6 +47,9 @@ on:
         type: boolean
         default: false
       run-suite-chip-disapproval:
+        type: boolean
+        default: false
+      run-suite-chip-disapprove-return-approve:
         type: boolean
         default: false
       state:
@@ -102,6 +105,7 @@ jobs:
           RUN_CHIP_APPROVAL: ${{ inputs['run-suite-chip-approval'] }}
           RUN_CHIP_APPROVE_DIVISION_RETURN_DISAPPROVE: ${{ inputs['run-suite-chip-approve-division-return-disapprove'] }}
           RUN_CHIP_DISAPPROVAL: ${{ inputs['run-suite-chip-disapproval'] }}
+          RUN_CHIP_DISAPPROVE_RETURN_APPROVE: ${{ inputs['run-suite-chip-disapprove-return-approve'] }}
         run: |
           case "$STATE" in OH|GA|GU|SC|PR) ;; *) echo "Unknown state: $STATE" >&2; exit 1 ;; esac
           case "$BROWSER" in chrome|edge) ;; *) echo "Unknown browser: $BROWSER" >&2; exit 1 ;; esac
@@ -125,6 +129,7 @@ jobs:
             if [[ "$RUN_CHIP_APPROVAL" == true ]]; then chip_files+=(run-suite-chip-approval); fi
             if [[ "$RUN_CHIP_APPROVE_DIVISION_RETURN_DISAPPROVE" == true ]]; then chip_files+=(run-suite-chip-approve-division-return-disapprove); fi
             if [[ "$RUN_CHIP_DISAPPROVAL" == true ]]; then chip_files+=(run-suite-chip-disapproval); fi
+            if [[ "$RUN_CHIP_DISAPPROVE_RETURN_APPROVE" == true ]]; then chip_files+=(run-suite-chip-disapprove-return-approve); fi
           fi
           for suite in "${files[@]}"; do
             if [[ ! "$suite" =~ ^run-suite-[a-z0-9-]+$ || ! -f "tests/med-spa-suites/$suite.mjs" ]]; then
@@ -167,7 +172,7 @@ jobs:
       lane: ${{ needs.resolve.outputs.med_count > 1 && '1/2' || '' }}
       artifact: live-lane-1
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
-      post-slack: true
+      post-teams: true
   lane2:
     needs: resolve
     if: ${{ needs.resolve.outputs.med_count > 1 }}
@@ -182,7 +187,7 @@ jobs:
       artifact: live-lane-2
       start-delay: 40
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
-      post-slack: true
+      post-teams: true
   # CHIP suites run in two lanes like med: GA starts at 20s and GU at 60s, so the four lanes start 0, 20, 40, and 60 seconds apart.
   chip_lane1:
     needs: resolve
@@ -198,8 +203,8 @@ jobs:
       artifact: live-chip-lane-1
       start-delay: 20
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
-      # A single CHIP suite has no summary job, so its own run posts the Slack and Teams summary.
-      post-slack: ${{ needs.resolve.outputs.chip_count == '1' }}
+      # A single CHIP suite has no summary job, so its own run posts the Teams summary.
+      post-teams: ${{ needs.resolve.outputs.chip_count == '1' }}
   chip_lane2:
     needs: resolve
     if: ${{ needs.resolve.outputs.chip_count > 1 }}
@@ -214,8 +219,8 @@ jobs:
       artifact: live-chip-lane-2
       start-delay: 60
       browser: ${{ needs.resolve.outputs.browser == 'edge' && 'msedge' || 'chromium' }}
-      post-slack: true
-  # Only two med lanes need a combined summary. A single med lane posts its own message from runSuites. Two or more CHIP lanes post one Slack and Teams summary.
+      post-teams: true
+  # Only two med lanes need a combined summary. A single med lane posts its own message from runSuites. Two or more CHIP lanes post one Teams summary.
   summary:
     needs: [resolve, lane1, lane2]
     if: ${{ !cancelled() && needs.resolve.outputs.med_count > 1 }}
@@ -232,12 +237,10 @@ jobs:
       with:
         pattern: live-lane-*
         path: lanes
-    - name: Post one Slack and Teams summary
+    - name: Post one Teams summary
       env:
-        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
         TEST_ENV: QA
-        RUN_STATUS: ${{ needs.lane1.result == 'success' && needs.lane2.result == 'success' && 'passed' || 'failed' }}
       run: node scripts/ci/post-regression-summary.mjs lanes
   chip-summary:
     needs: [resolve, chip_lane1, chip_lane2]
@@ -255,10 +258,8 @@ jobs:
       with:
         pattern: live-chip-lane-*
         path: lanes
-    - name: Post one CHIP Slack and Teams summary
+    - name: Post one CHIP Teams summary
       env:
-        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
         TEST_ENV: QA
-        RUN_STATUS: ${{ needs.chip_lane1.result == 'success' && (needs.chip_lane2.result == 'success' || needs.chip_lane2.result == 'skipped') && 'passed' || 'failed' }}
       run: node scripts/ci/post-regression-summary.mjs lanes chip

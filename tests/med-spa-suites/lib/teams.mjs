@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, rmSync, writeFileSync } from 'node:fs';
-import { BROWSER_LABELS, readTests } from './slack.mjs';
+import { BROWSER_LABELS, readTests } from './test-results.mjs';
 
 const curlConfigFile = 'test-results/teams-curl-config.txt';
 const MAX_FAILURES_LISTED = 15;
@@ -18,7 +18,7 @@ const textBlock = (text, extra = {}) => ({ type: 'TextBlock', text, wrap: true, 
 
 const tableCell = (text, extra = {}) => ({ type: 'TableCell', items: [textBlock(text, extra)] });
 
-// A single totals table, matching the Slack summary: Env, Browser (always Chrome/Edge), and status counts across all suites.
+// A single totals table: Env, Browser (always Chrome/Edge), and status counts across all suites.
 function totalsTable({ tests, env }) {
     const passed = tests.filter((t) => t.status === 'passed').length;
     const failed = tests.filter((t) => t.status === 'failed').length;
@@ -39,7 +39,7 @@ function totalsTable({ tests, env }) {
     };
 }
 
-// Builds an Adaptive Card that matches the Slack summary: total suites, one totals row, then failed tests.
+// Builds an Adaptive Card with total suites, one totals row, then failed tests.
 export function buildTeamsCard({ suiteNames, suiteNameFor, tests, env, runUrl, spaLabel }) {
     const failed = tests.filter((t) => t.status === 'failed');
     const grouped = groupBy(tests, (t) => suiteNameFor(t.suite));
@@ -74,7 +74,7 @@ export function buildTeamsCard({ suiteNames, suiteNameFor, tests, env, runUrl, s
 }
 
 // Posts the summary to the Teams channel webhook (a Power Automate Workflows URL, which needs an Adaptive Card).
-// Gated like the Slack summary: CI only, and skipped when TEAMS_WEBHOOK_URL is missing. Failures are logged, not thrown.
+// Runs only in CI and is skipped when TEAMS_WEBHOOK_URL is missing. Failures are logged, not thrown.
 export function sendTeamsSummary({ suiteNames, jsonFile, spaLabel = 'Med SPA' }) {
     if (process.env.CI !== 'true') {
         console.warn('\nNot running in CI. Skipping the Teams summary.');
