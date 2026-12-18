@@ -11,7 +11,7 @@ export async function loginToOnemac(page: Page, creds: OnemacCredentials) {
     const signIn = page.getByTestId('sign-in-button-d');
     await expect(signIn, 'OneMAC sign-in button did not render; the app may not have loaded').toBeVisible({ timeout: 60_000 });
     await signIn.click();
-    await page.getByRole('textbox', { name: 'name@host.com' }).fill(creds.username);
+    await page.getByRole('textbox', { name: 'name@example.com' }).fill(creds.username);
     await page.getByRole('textbox', { name: 'Password' }).fill(creds.password);
     await page.getByRole('button', { name: 'submit' }).click();
     await expect(page.getByRole('link', { name: 'New Submission' })).toBeVisible();
