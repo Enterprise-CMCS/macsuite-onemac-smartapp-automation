@@ -21,7 +21,7 @@ matches, the spec stops with `No SPA in <status> for <env>, <state>-<year>`.
 | Run SMART tests via npm script | `SF_ROLE=CPOC npm run test:smart -- intake.spec.ts --headed` |
 | Create a new OneMAC SPA (live: submits a record) | `SPA_STATE=CA npx playwright test --project=chromium --headed tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts` |
 | Create a new OneMAC SPA on Edge or Firefox (live: submits a record) | `SPA_STATE=VA npx playwright test --project=msedge --headed tests/onemac/med-spa/workflow/OneMAC-new-SPA.spec.ts` (use `--project=firefox` for Firefox) |
-| Create a new OneMAC SPA in Chrome, Edge, and Firefox in parallel (live: submits three records, one per browser; one merged report and one Slack message) | `npm run test:browsers` |
+| Create a new OneMAC SPA in Chrome, Edge, and Firefox in parallel (live: submits three records, one per browser; one merged report and one Teams message) | `npm run test:browsers` |
 | Run OneMAC new-SPA workflow (live: submits a record) | `SPA_STATE=CA npm run test:onemac` |
 | Run OneMAC RAI response workflow (live: starts the review clock) | `SPA_STATE=CO npm run test:onemac-rai-response` |
 | Run OneMAC "under review" status check only | `SPA_STATE=CA npm run test:onemac-status` |

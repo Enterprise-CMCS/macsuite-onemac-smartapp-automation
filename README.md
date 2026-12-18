@@ -83,13 +83,12 @@ Reusable suite job
 ├── save SPA state back to ci-state (retries on conflict)
 └── upload reports as artifacts (30-day retention)
 Summary job (regression and multi-lane live CI)
-├── Slack summary
 ├── Teams summary
 └── TestRail upload
 External systems
 ├── OneMAC QA
 ├── Salesforce SMART QA
-├── Slack and Teams webhooks
+├── Teams webhook
 └── TestRail
 Secrets
 └── role credentials and TOTP seeds, from the environment

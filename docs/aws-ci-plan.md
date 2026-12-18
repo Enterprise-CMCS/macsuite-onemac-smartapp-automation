@@ -41,4 +41,4 @@ Working notes for moving live Playwright suites to an AWS VM with AWS Secrets Ma
 ## Other open items
 - Post-intake split spec (`tests/smart/med-spa/super/split-spa-pending-first-clock.spec.ts`): Notes and Review checks are written but have never run live. They need a fresh SPA and approval.
 - Intake Needed split suite (`tests/med-spa-suites/run-suite-split-intake-approval.mjs`): not run end to end.
-- Slack webhook: create with a Slack app (Incoming Webhooks), store in Secrets Manager, not in the repo.
+- Teams webhook: create a Power Automate Workflows URL for the channel, store in Secrets Manager, not in the repo.

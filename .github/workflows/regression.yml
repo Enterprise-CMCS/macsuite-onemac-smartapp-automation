@@ -1,6 +1,6 @@
 name: Full regression
-# med_spa runs every Med SPA suite in two parallel lanes, each on its own CI state, then posts one Slack summary and uploads to TestRail.
-# chip_spa runs every CHIP SPA suite in two lanes (GA and GU), then posts one Slack and Teams summary. It runs alongside the med lanes when both are checked, and skips TestRail.
+# med_spa runs every Med SPA suite in two parallel lanes, each on its own CI state, then posts one Teams summary and uploads to TestRail.
+# chip_spa runs every CHIP SPA suite in two lanes (GA and GU), then posts one Teams summary. It runs alongside the med lanes when both are checked, and skips TestRail.
 on:
   workflow_dispatch:
     inputs:
@@ -41,7 +41,7 @@ jobs:
     uses: ./.github/workflows/reusable-suite.yml
     secrets: inherit
     with:
-      command: node tests/chip-spa-suites/run-selected.mjs run-suite-chip-approval run-suite-chip-approve-division-return-disapprove run-suite-chip-disapproval
+      command: node tests/chip-spa-suites/run-all.mjs
       state: GA
       lane: '1/2'
       artifact: live-chip-lane-1
@@ -54,7 +54,7 @@ jobs:
     uses: ./.github/workflows/reusable-suite.yml
     secrets: inherit
     with:
-      command: node tests/chip-spa-suites/run-selected.mjs run-suite-chip-approval run-suite-chip-approve-division-return-disapprove run-suite-chip-disapproval
+      command: node tests/chip-spa-suites/run-all.mjs
       state: GU
       lane: '2/2'
       artifact: live-chip-lane-2
@@ -77,12 +77,10 @@ jobs:
       with:
         pattern: live-chip-lane-*
         path: lanes
-    - name: Post one CHIP Slack and Teams summary
+    - name: Post one CHIP Teams summary
       env:
-        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
         TEST_ENV: QA
-        RUN_STATUS: ${{ needs.chip-lane-1.result == 'success' && (needs.chip-lane-2.result == 'success' || needs.chip-lane-2.result == 'skipped') && 'passed' || 'failed' }}
       run: node scripts/ci/post-regression-summary.mjs lanes chip
   summary:
     needs: lanes
@@ -100,12 +98,10 @@ jobs:
       with:
         pattern: lane-*
         path: lanes
-    - name: Post one Slack and Teams summary
+    - name: Post one Teams summary
       env:
-        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
         TEST_ENV: QA
-        RUN_STATUS: ${{ needs.lanes.result == 'success' && 'passed' || 'failed' }}
       run: node scripts/ci/post-regression-summary.mjs lanes
     - uses: actions/setup-python@v5
       with:

@@ -18,6 +18,7 @@
     "test:onemac-status": "playwright test --headed tests/onemac/med-spa/status/OneMAC-status-under-review.spec.ts",
     "test:chip-approval": "node tests/chip-spa-suites/run-suite-chip-approval.mjs",
     "test:chip-return": "node tests/chip-spa-suites/run-suite-chip-approve-division-return-disapprove.mjs",
+    "test:chip-all": "node tests/chip-spa-suites/run-all.mjs",
     "test:rai": "node tests/med-spa-suites/run-suite-rai-approve.mjs",
     "test:rai-withdrawal": "node tests/med-spa-suites/run-suite-rai-withdrawal.mjs",
     "test:companion-letter": "node tests/med-spa-suites/run-suite-companion-letter.mjs",
@@ -33,7 +34,6 @@
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.5",
     "dotenv": "^18.0.8",
-    "playwright-slack-report": "^1.1.118",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
     "yaml": "^2.9.1"
