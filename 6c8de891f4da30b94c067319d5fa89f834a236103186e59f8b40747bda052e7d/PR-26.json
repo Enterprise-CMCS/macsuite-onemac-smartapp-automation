@@ -4,7 +4,7 @@
   "state": "PR",
   "year": "26",
   "lastReserved": 2,
-  "lastSuffix": 91,
+  "lastSuffix": 97,
   "latestSubmittedSpaIds": {
     "med": null
   },
@@ -5265,9 +5265,117 @@
         "proposedEffectiveDate": "January 20, 2027",
         "additionalInformation": "this is a test"
       },
+      "underReviewAt": "2026-12-21T21:02:48.751Z",
       "onemacStatus": "under_review",
-      "smartStatus": "pending_first_clock",
-      "underReviewAt": "2026-12-21T21:02:48.751Z"
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0002-QA92",
+      "spaType": "med",
+      "reservedAt": "2026-12-21T21:44:42.642Z",
+      "submittedAt": "2026-12-21T21:44:54.108Z",
+      "smartStatusAt": "2026-12-21T21:48:00.833Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/21/2026",
+        "proposedEffectiveDate": "January 20, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-21T21:46:36.482Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-21T21:47:21.380Z",
+        "cpoc": "2026-12-21T21:48:00.833Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_concurrence"
+    },
+    {
+      "spaId": "PR-26-0002-QA93",
+      "spaType": "med",
+      "reservedAt": "2026-12-21T21:53:18.140Z",
+      "submittedAt": "2026-12-21T21:53:30.082Z",
+      "smartStatusAt": "2026-12-21T21:56:58.425Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/21/2026",
+        "proposedEffectiveDate": "January 20, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-21T21:55:24.032Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-21T21:56:22.419Z",
+        "cpoc": "2026-12-21T21:56:58.425Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_concurrence"
+    },
+    {
+      "spaId": "PR-26-0002-QA94",
+      "spaType": "med",
+      "reservedAt": "2026-12-21T22:02:16.088Z",
+      "submittedAt": "2026-12-21T22:02:29.049Z",
+      "smartStatusAt": "2026-12-21T22:04:15.197Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/21/2026",
+        "proposedEffectiveDate": "January 20, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0002-QA95",
+      "spaType": "med",
+      "reservedAt": "2026-12-21T22:05:30.119Z",
+      "submittedAt": "2026-12-21T22:05:40.451Z",
+      "smartStatusAt": "2026-12-21T22:07:12.969Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/21/2026",
+        "proposedEffectiveDate": "January 20, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0002-QA96",
+      "spaType": "med",
+      "reservedAt": "2026-12-21T22:08:27.659Z",
+      "submittedAt": "2026-12-21T22:08:37.342Z",
+      "smartStatusAt": "2026-12-21T22:09:56.925Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/21/2026",
+        "proposedEffectiveDate": "January 20, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "PR-26-0002-QA97",
+      "spaType": "med",
+      "reservedAt": "2026-12-21T22:11:11.503Z",
+      "submittedAt": "2026-12-21T22:11:23.349Z",
+      "smartStatusAt": "2026-12-21T22:12:43.530Z",
+      "details": {
+        "state": "Puerto Rico",
+        "initialSubmissionDate": "12/21/2026",
+        "proposedEffectiveDate": "January 20, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_first_clock"
     }
   ]
 }
