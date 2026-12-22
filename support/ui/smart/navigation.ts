@@ -12,8 +12,8 @@ export class SmartNavigation {
     }
 
     async openSmartHome(): Promise<void> {
-        // A user without SMART access sees "No apps found" instead of the tile. A reload covers a slow UI load.
-        const noApps = this.page.getByText('No apps found', { exact: true });
+        // "No apps found" also appears on the MACTrack home page, so the check is scoped to the App Launcher dialog.
+        const noApps = this.page.getByRole('dialog', { name: 'App Launcher' }).getByText('No apps found', { exact: true });
         const tileOrEmpty = this.smartApp.or(noApps).first();
         await this.appLauncher.click();
         await expect(tileOrEmpty).toBeVisible({ timeout: 30_000 });
