@@ -4,7 +4,7 @@
   "state": "OH",
   "year": "26",
   "lastReserved": 3,
-  "lastSuffix": 20,
+  "lastSuffix": 26,
   "latestSubmittedSpaIds": {
     "med": null,
     "chip": "OH-26-0002-QA05"
@@ -5097,6 +5097,179 @@
       ],
       "onemacStatus": "submitted",
       "smartStatus": "pending_first_clock"
+    },
+    {
+      "spaId": "OH-26-0003-QA21",
+      "spaType": "med",
+      "reservedAt": "2026-12-22T14:28:48.443Z",
+      "submittedAt": "2026-12-22T14:28:59.790Z",
+      "smartStatusAt": "2026-12-22T14:32:09.606Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/22/2026",
+        "proposedEffectiveDate": "January 21, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-22T14:30:39.874Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-22T14:31:35.351Z",
+        "cpoc": "2026-12-22T14:32:09.606Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_concurrence"
+    },
+    {
+      "spaId": "OH-26-0003-QA22",
+      "spaType": "med",
+      "reservedAt": "2026-12-22T14:37:26.553Z",
+      "submittedAt": "2026-12-22T14:37:35.923Z",
+      "smartStatusAt": "2026-12-22T14:40:26.714Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/22/2026",
+        "proposedEffectiveDate": "January 21, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-22T14:39:15.110Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-22T14:39:51.113Z",
+        "cpoc": "2026-12-22T14:40:26.714Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_concurrence"
+    },
+    {
+      "spaId": "OH-26-0003-QA23",
+      "spaType": "med",
+      "reservedAt": "2026-12-22T14:45:39.763Z",
+      "submittedAt": "2026-12-22T14:45:50.708Z",
+      "smartStatusAt": "2026-12-22T14:48:57.457Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/22/2026",
+        "proposedEffectiveDate": "January 21, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-22T14:47:27.461Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-22T14:48:21.062Z",
+        "cpoc": "2026-12-22T14:48:57.457Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_concurrence"
+    },
+    {
+      "spaId": "OH-26-0003-QA24",
+      "spaType": "med",
+      "reservedAt": "2026-12-22T14:54:11.401Z",
+      "submittedAt": "2026-12-22T14:54:20.052Z",
+      "smartStatusAt": "2026-12-22T14:57:01.626Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/22/2026",
+        "proposedEffectiveDate": "January 21, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-22T14:55:56.336Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-22T14:56:29.112Z",
+        "cpoc": "2026-12-22T14:57:01.626Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_disapproval"
+    },
+    {
+      "spaId": "OH-26-0003-QA25",
+      "spaType": "med",
+      "reservedAt": "2026-12-22T15:02:14.303Z",
+      "submittedAt": "2026-12-22T15:02:22.623Z",
+      "smartStatusAt": "2026-12-22T15:08:08.844Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/22/2026",
+        "proposedEffectiveDate": "January 21, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "raiDetails": {
+        "issuedDate": "12/22/2026",
+        "expiresDate": "3/23/2027"
+      },
+      "formalRaiResponseDate": "12/22/2026",
+      "raiReviewsCompleted": {
+        "srt": "2026-12-22T15:07:42.420Z",
+        "cpoc": "2026-12-22T15:08:08.844Z"
+      },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending_concurrence"
+    },
+    {
+      "spaId": "OH-26-0003-QA26",
+      "spaType": "med",
+      "reservedAt": "2026-12-22T15:13:21.483Z",
+      "submittedAt": "2026-12-22T15:13:29.752Z",
+      "smartStatusAt": "2026-12-22T15:18:39.394Z",
+      "details": {
+        "state": "Ohio",
+        "initialSubmissionDate": "12/22/2026",
+        "proposedEffectiveDate": "January 21, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "splits": [
+        {
+          "spaId": "OH-26-0003-QA26-A",
+          "spaType": "med",
+          "reservedAt": "2026-12-22T15:14:34.223Z",
+          "submittedAt": "2026-12-22T15:13:29.752Z",
+          "smartStatusAt": "2026-12-22T15:18:59.735Z",
+          "details": {
+            "state": "Ohio",
+            "initialSubmissionDate": "12/22/2026",
+            "proposedEffectiveDate": "January 21, 2027",
+            "additionalInformation": "this is a test"
+          },
+          "onemacStatus": "under_review",
+          "smartStatus": "pending_concurrence",
+          "splitIdentifier": "A",
+          "splitReason": "Split before intake for parallel approval",
+          "splitAt": "2026-12-22T15:14:34.223Z",
+          "underReviewAt": "2026-12-22T15:16:51.589Z",
+          "reviewsCompleted": {
+            "srt": "2026-12-22T15:18:05.141Z",
+            "cpoc": "2026-12-22T15:18:59.734Z"
+          },
+          "reviewRecommendations": {
+            "srt": "approve",
+            "cpoc": "approve"
+          }
+        }
+      ],
+      "underReviewAt": "2026-12-22T15:16:40.243Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-22T15:17:52.605Z",
+        "cpoc": "2026-12-22T15:18:39.394Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "pending_concurrence"
     }
   ]
 }
