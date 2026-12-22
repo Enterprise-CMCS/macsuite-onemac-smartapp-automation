@@ -470,6 +470,25 @@ test('a withdrawn formal RAI response returns the SPA to Pending RAI so it can b
     expect((await store.latestPendingRai()).spaId).toBe(spaId);
 });
 
+test('CHIP keeps each RAI on the SPA in issue order, from Pending each time', async () => {
+    const store = createSpaRecordStore(environment, { ...seed, spaType: 'chip' }, directory);
+    const spaId = await store.reserve();
+    await store.markSubmitted(spaId);
+    await store.markPending(spaId);
+    await store.markPendingRai(spaId, { issuedDate: '01/02/2027', expiresDate: '03/02/2027' }, { number: 1, raiId: `${spaId}-RAI-1`, sfId: 'a0y1' });
+    await store.markFormalRaiResponse(spaId, '01/05/2027');
+    await store.markChipRaiResponded(spaId);
+    await store.markPendingRai(spaId, { issuedDate: '02/01/2027', expiresDate: '04/01/2027' }, { number: 2, raiId: `${spaId}-RAI-2`, sfId: 'a0y2' });
+    expect(await store.find(spaId)).toMatchObject({
+        smartStatus: 'pending_rai',
+        rais: [
+            { number: 1, raiId: `${spaId}-RAI-1`, sfId: 'a0y1', issuedDate: '01/02/2027', expiresDate: '03/02/2027' },
+            { number: 2, raiId: `${spaId}-RAI-2`, sfId: 'a0y2', issuedDate: '02/01/2027', expiresDate: '04/01/2027' },
+        ],
+    });
+});
+
+
 test('an interrupted reservation is never reused or handed off', async () => {
         const firstRun = createSpaRecordStore(environment, seed, directory);
         await firstRun.reserve();

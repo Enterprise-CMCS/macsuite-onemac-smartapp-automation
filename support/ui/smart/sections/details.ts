@@ -184,6 +184,14 @@ export class SmartDetails {
     }
 
     async setInitialSubmissionComplete(answer: 'Yes' | 'No'): Promise<void> {
+        await this.setSubmissionInformationAnswer('Initial Submission Complete', answer);
+    }
+
+    async setSubmissionVerifiedComplete(answer: 'Yes' | 'No'): Promise<void> {
+        await this.setSubmissionInformationAnswer('Submission Verified Complete', answer);
+    }
+
+    private async setSubmissionInformationAnswer(field: string, answer: 'Yes' | 'No'): Promise<void> {
         await this.open();
         // Details rows render only once their section scrolls into view, so scroll the section header before looking for the row.
         const sectionHeader = this.page.getByRole('button', { name: 'Submission Information', exact: true });
@@ -191,13 +199,13 @@ export class SmartDetails {
         await sectionHeader.scrollIntoViewIfNeeded();
         // The Edit pencil only renders while its row is hovered; hovering the row also scrolls it into view.
         const row = this.page.getByRole('listitem')
-            .filter({ has: this.page.getByText('Initial Submission Complete', { exact: true }) });
+            .filter({ has: this.page.getByText(field, { exact: true }) });
         await expect(row).toHaveCount(1);
         await row.hover();
-        const editField = this.page.getByRole('button', { name: 'Edit Initial Submission Complete', exact: true });
+        const editField = this.page.getByRole('button', { name: `Edit ${field}`, exact: true });
         await expect(editField).toHaveCount(1);
         await editField.click();
-        const answerField = this.page.getByRole('combobox', { name: 'Initial Submission Complete', exact: true });
+        const answerField = this.page.getByRole('combobox', { name: field, exact: true });
         await expect(answerField).toHaveCount(1);
         await answerField.click();
         await this.page.getByRole('option', { name: answer, exact: true }).click();
@@ -205,7 +213,7 @@ export class SmartDetails {
         await expect(save).toHaveCount(1);
         await save.click();
         await expect(answerField).toBeHidden();
-        await this.expectRowValue('Initial Submission Complete', answer);
+        await this.expectRowValue(field, answer);
     }
 
     async markIntakeComplete(): Promise<void> {
