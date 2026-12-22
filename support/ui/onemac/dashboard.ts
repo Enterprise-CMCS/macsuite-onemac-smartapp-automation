@@ -61,7 +61,16 @@ export class OneMacDashboard {
         }).toPass({ timeout: 180_000, intervals: [3_000] });
         // The details page is the only source for the status. The dashboard row is used only to open the package.
         const statusTerm = this.page.locator('dt').filter({ hasText: new RegExp(`^(${allowed.join('|')})$`) }).first();
-        await expect(statusTerm).toBeVisible();
+        // OneMAC can take longer than the default expect timeout to show the status, so reload and retry if it has not appeared.
+        await expect(async () => {
+            try {
+                await statusTerm.waitFor({ state: 'visible', timeout: 45_000 });
+            } catch {
+                const shownTerms = await this.page.locator('dt').allTextContents();
+                await this.page.reload();
+                throw new Error(`Expected status ${allowed.join(' or ')} on ${spaId}; details page showed: ${shownTerms.map((term) => term.trim()).join(', ')}`);
+            }
+        }).toPass({ timeout: 4 * 60_000, intervals: [5_000] });
         const shown = ((await statusTerm.textContent()) ?? '').trim() as T;
         // The details page keeps loading sections after the status appears, so wait for the activity list before the screenshot.
         await expect(this.page.getByRole('heading', { name: /^Package Activity \(\d+\)/ })).toBeVisible();
