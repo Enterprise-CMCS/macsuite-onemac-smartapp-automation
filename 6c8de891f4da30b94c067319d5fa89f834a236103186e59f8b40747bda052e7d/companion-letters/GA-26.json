@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "environment": "https://mako-dev.cms.gov",
+  "records": [
+    {
+      "spaId": "GA-26-0001-QA25",
+      "letterName": "GA-26-0001-QA25-CL",
+      "recordId": "a1iSL0000074GocYAE",
+      "createdByRole": "division_director",
+      "createdAt": "2026-12-22T16:58:31.876Z"
+    }
+  ]
+}
