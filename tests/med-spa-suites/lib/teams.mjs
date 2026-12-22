@@ -45,17 +45,25 @@ export function buildTeamsCard({ suiteNames, suiteNameFor, tests, env, runUrl, s
     const grouped = groupBy(tests, (t) => suiteNameFor(t.suite));
     const allReported = suiteNames.every((name) => grouped.has(name));
     const allPassed = failed.length === 0 && allReported && tests.every((t) => t.status === 'passed' || t.status === 'skipped');
+    const failedSuiteCount = [...grouped.values()].filter((suiteTests) => suiteTests.some((t) => t.status === 'failed')).length;
+    const passedSuiteCount = grouped.size - failedSuiteCount;
     const body = [
         textBlock('OneMac-SmartApp Test Automation Results', { size: 'ExtraLarge', weight: 'Bolder', wrap: true }),
         textBlock(`${allPassed ? '✅' : '❌'} Total ${spaLabel} Suites: ${grouped.size}`, { size: 'Large', wrap: true }),
+        textBlock(`PASS: ${passedSuiteCount}  FAIL: ${failedSuiteCount}`, { spacing: 'Small', wrap: true }),
         totalsTable({ tests, env }),
     ];
 
     if (failed.length) {
         body.push(textBlock('**Failed tests**', { separator: true }));
-        for (const test of failed.slice(0, MAX_FAILURES_LISTED)) {
-            body.push(textBlock(`• ${test.name} (${BROWSER_LABELS[test.browser] ?? test.browser})`, { spacing: 'Small' }));
-            if (test.detail) body.push(textBlock(test.detail, { isSubtle: true, spacing: 'None' }));
+        const listed = failed.slice(0, MAX_FAILURES_LISTED);
+        const failedBySuite = groupBy(listed, (t) => suiteNameFor(t.suite));
+        for (const [suite, suiteFailures] of failedBySuite) {
+            body.push(textBlock(`**${suite}**`, { spacing: 'Small' }));
+            for (const test of suiteFailures) {
+                body.push(textBlock(`• ${test.name} (${BROWSER_LABELS[test.browser] ?? test.browser})`, { spacing: 'Small' }));
+                if (test.detail) body.push(textBlock(test.detail, { isSubtle: true, spacing: 'None' }));
+            }
         }
         if (failed.length > MAX_FAILURES_LISTED) {
             body.push(textBlock(`…and ${failed.length - MAX_FAILURES_LISTED} more`, { isSubtle: true }));
