@@ -12,7 +12,19 @@ export class SmartNavigation {
     }
 
     async openSmartHome(): Promise<void> {
+        // A user without SMART access sees "No apps found" instead of the tile. A reload covers a slow UI load.
+        const noApps = this.page.getByText('No apps found', { exact: true });
+        const tileOrEmpty = this.smartApp.or(noApps).first();
         await this.appLauncher.click();
+        await expect(tileOrEmpty).toBeVisible({ timeout: 30_000 });
+        if (await noApps.isVisible()) {
+            await this.page.reload();
+            await this.appLauncher.click();
+            await expect(tileOrEmpty).toBeVisible({ timeout: 30_000 });
+        }
+        if (!(await this.smartApp.isVisible())) {
+            throw new Error('SMART tile not found in the App Launcher. Check SMART app access for this user in Salesforce.');
+        }
         await this.smartApp.click();
         await expect(this.spaWaiversList).toBeVisible();
     }
