@@ -237,6 +237,24 @@ test.describe('persistent SPA records', () => {
         await expect(chip.markPending('CA-26-0099')).rejects.toThrow('no SMART status');
     });
 
+    test('CHIP moves to Pending - Concurrence on CPOC alone, with or without SRT', async () => {
+        const chip = createSpaRecordStore(environment, { ...seed, spaType: 'chip' }, directory);
+        const withoutSrt = await chip.reserve();
+        await chip.markSubmitted(withoutSrt);
+        await chip.markPending(withoutSrt);
+        await chip.markReviewCompleted(withoutSrt, 'cpoc');
+        expect(await createSpaRecordStore(environment, { ...seed, spaType: 'chip' }, directory).latestPendingConcurrence())
+            .toMatchObject({ spaId: withoutSrt, smartStatus: 'pending_concurrence' });
+
+        const withSrt = await chip.reserve();
+        await chip.markSubmitted(withSrt);
+        await chip.markPending(withSrt);
+        await chip.markReviewCompleted(withSrt, 'srt');
+        expect((await createSpaRecordStore(environment, { ...seed, spaType: 'chip' }, directory).find(withSrt)).smartStatus).toBe('pending');
+        await chip.markReviewCompleted(withSrt, 'cpoc');
+        expect((await createSpaRecordStore(environment, { ...seed, spaType: 'chip' }, directory).find(withSrt)).smartStatus).toBe('pending_concurrence');
+    });
+
     test('intake marks a submitted SPA Pending - First Clock, handing it to SRT and CPOC', async () => {
         const store = createSpaRecordStore(environment, seed, directory);
         await expect(store.latestPendingFirstClock()).rejects.toThrow('Run the earlier suite steps first');

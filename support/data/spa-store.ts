@@ -338,6 +338,7 @@ export function createSpaRecordStore(
             if (data.latestSubmittedSpaIds[type] === spaId) data.latestSubmittedSpaIds[type] = null;
         }),
         // Called when a reviewer finishes. Once SRT and CPOC are both done, the SPA moves to Pending - Concurrence.
+        // CHIP SRT is optional, so CHIP moves to Pending - Concurrence on CPOC alone and SRT never advances it.
         // MED disapproval skips concurrence and goes straight to Pending - Disapproval. CHIP disapproval goes through
         // concurrence first (OMO-3516), so markConcurred sends it on to Pending - Disapproval.
         markReviewCompleted: (spaId: string, role: ReviewRole, recommendation: ReviewRecommendation = 'approve') => update((data) => {
@@ -350,7 +351,9 @@ export function createSpaRecordStore(
             if (record.smartStatus !== 'pending_first_clock' && !chipPending) return;
             record.reviewsCompleted = { ...record.reviewsCompleted, [role]: record.reviewsCompleted?.[role] ?? new Date().toISOString() };
             record.reviewRecommendations = { ...record.reviewRecommendations, [role]: recommendation };
-            if (reviewRoles.every((reviewRole) => record.reviewsCompleted?.[reviewRole])) {
+            const chip = (record.spaType ?? 'med') === 'chip';
+            const ready = chip ? role === 'cpoc' : reviewRoles.every((reviewRole) => record.reviewsCompleted?.[reviewRole]);
+            if (ready) {
                 const disapproved = reviewRoles.some((reviewRole) => record.reviewRecommendations?.[reviewRole] === 'disapprove');
                 record.smartStatus = disapproved && (record.spaType ?? 'med') === 'med' ? 'pending_disapproval' : 'pending_concurrence';
                 record.smartStatusAt = new Date().toISOString();
