@@ -12,7 +12,19 @@ export class SmartNavigation {
     }
 
     async openSmartHome(): Promise<void> {
+        // "No apps found" also appears on the MACTrack home page, so the check is scoped to the App Launcher dialog.
+        const noApps = this.page.getByRole('dialog', { name: 'App Launcher' }).getByText('No apps found', { exact: true });
+        const tileOrEmpty = this.smartApp.or(noApps).first();
         await this.appLauncher.click();
+        await expect(tileOrEmpty).toBeVisible({ timeout: 30_000 });
+        if (await noApps.isVisible()) {
+            await this.page.reload();
+            await this.appLauncher.click();
+            await expect(tileOrEmpty).toBeVisible({ timeout: 30_000 });
+        }
+        if (!(await this.smartApp.isVisible())) {
+            throw new Error('SMART tile not found in the App Launcher. Check SMART app access for this user in Salesforce.');
+        }
         await this.smartApp.click();
         await expect(this.spaWaiversList).toBeVisible();
     }

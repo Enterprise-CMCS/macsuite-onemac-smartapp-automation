@@ -16,7 +16,10 @@ let targetSpaId: string;
 let spaOptions: SpaOptions;
 test.beforeAll(async () => {
     spaOptions = spaOptionsFromEnv();
-    targetSpaId = process.env.RAI_SPA_ID ?? (await createSpaRecordStore(appUrls.onemac, spaOptions).latestPendingRai()).spaId;
+    const store = createSpaRecordStore(appUrls.onemac, spaOptions);
+    targetSpaId = process.env.RAI_SPA_ID ?? (await store.latestPendingRai()).spaId;
+    const record = await store.find(targetSpaId);
+    if (record.spaType === 'chip') throw new Error(`${targetSpaId} is a CHIP SPA; use tests/onemac/chip-spa/workflow/OneMAC-respond-rai.spec.ts.`);
 });
 
 // OneMAC shows the formal response date as "Wed, Nov 4 2026, 09:49:04 AM EST"; the store keeps the M/D/YYYY form.

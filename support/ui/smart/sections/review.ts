@@ -85,10 +85,20 @@ export class SmartReview {
         await expect(this.page.getByRole('dialog')).toHaveCount(0);
     }
 
-    // Opens the RAI record from the RAI field in the Request for Additional Information section of the SPA record. No-op if already on it.
-    async openRaiRecord(spaId: string): Promise<void> {
+    // Opens the RAI record from its link. No-op if already on it.
+    // CHIP numbers each RAI (`{spaId}-RAI-1`, `{spaId}-RAI-2`); MED has a single `{spaId}-RAI`, so raiNumber is omitted there.
+    // CHIP lists its RAIs at the bottom of the Review tab, so Review is checked first and Details stays as the fallback.
+    async openRaiRecord(spaId: string, raiNumber?: number): Promise<void> {
         if (this.page.url().includes('SMART_Request_for_Additional_Information__c')) return;
-        const raiLink = this.page.getByRole('link', { name: `${spaId}-RAI`, exact: true });
+        const raiName = raiNumber ? `${spaId}-RAI-${raiNumber}` : `${spaId}-RAI`;
+        const raiLink = this.page.getByRole('link', { name: raiName, exact: true });
+        await this.openReviewTab();
+        if (await raiLink.first().waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false)) {
+            await raiLink.first().scrollIntoViewIfNeeded();
+            await raiLink.first().click();
+            await this.page.waitForURL(/SMART_Request_for_Additional_Information__c/);
+            return;
+        }
         // The Request for Additional Information section is on the Details tab. Its label also exists hidden on other tabs, so only the visible one is used.
         const detailsTab = this.page.getByRole('tab', { name: 'Details', exact: true });
         const raiSection = this.page.getByText('Request for Additional Information', { exact: true }).filter({ visible: true }).first();
@@ -113,8 +123,9 @@ export class SmartReview {
 
     // Saves RAI Issued Date on the RAI record, reads RAI Request Expires, then returns to the SPA through its ID link.
     // The RAI field sits in the Request for Additional Information section on the SPA record page, which loads after Prepare RAI Questions.
-    async setRaiIssuedDate(date: string, spaId: string): Promise<{ issuedDate: string; expiresDate: string }> {
-        await this.openRaiRecord(spaId);
+    async setRaiIssuedDate(date: string, spaId: string, raiNumber?: number): Promise<{ issuedDate: string; expiresDate: string; sfId: string }> {
+        await this.openRaiRecord(spaId, raiNumber);
+        const sfId = this.page.url().match(/SMART_Request_for_Additional_Information__c\/([^/]+)\//)?.[1] ?? '';
         await this.page.getByRole('button', { name: 'Edit RAI Issued Date', exact: true }).click();
         const issuedDate = this.page.getByRole('textbox', { name: 'RAI Issued Date', exact: true });
         await expect(issuedDate).toHaveCount(1);
@@ -129,7 +140,7 @@ export class SmartReview {
         await expect(spaLink).toHaveCount(1);
         await spaLink.click();
         await this.page.waitForURL(/SMART_CMCS_SPA_Waiver__c/);
-        return { issuedDate: date, expiresDate: expiresText };
+        return { issuedDate: date, expiresDate: expiresText, sfId };
     }
 
     private async saveRaiSection(spaId: string): Promise<void> {

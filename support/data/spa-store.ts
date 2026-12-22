@@ -29,6 +29,8 @@ type SpaRecord = {
     raiReviewsCompleted?: Partial<Record<ReviewRole, string>>;
     details?: SpaSubmissionDetails;
     raiDetails?: SpaRaiDetails;
+    // CHIP can issue several RAIs on one SPA. Each entry is one RAI, in issue order.
+    rais?: SpaRai[];
     formalRaiResponseDate?: string;
     // Split SPAs are nested under the parent so the status pickers, which only read top-level records, never return them.
     splits?: SpaSplit[];
@@ -71,6 +73,13 @@ export type SpaRaiDetails = {
 };
 
 const raiDetailKeys: (keyof SpaRaiDetails)[] = ['issuedDate', 'expiresDate'];
+
+// One CHIP RAI on an SPA. `raiId` is the SMART RAI name, such as `CA-26-0099-XX01-RAI-1`.
+export type SpaRai = SpaRaiDetails & {
+    number: number;
+    raiId: string;
+    sfId: string;
+};
 
 type SequenceData = {
     version: 1;
@@ -115,6 +124,9 @@ function hasInvalidFields(record: SpaRecord | SpaSplit): boolean {
             || detailKeys.some((key) => typeof record.details?.[key] !== 'string')))
         || (record.raiDetails !== undefined && (smart === null
             || raiDetailKeys.some((key) => typeof record.raiDetails?.[key] !== 'string')))
+        || (record.rais !== undefined && (smart === null
+            || record.rais.some((rai) => !Number.isInteger(rai.number) || typeof rai.raiId !== 'string' || typeof rai.sfId !== 'string'
+                || raiDetailKeys.some((key) => typeof rai[key] !== 'string'))))
         || (record.formalRaiResponseDate !== undefined && typeof record.formalRaiResponseDate !== 'string');
 }
 
@@ -345,10 +357,14 @@ export function createSpaRecordStore(
             }
         }),
         // Called after CPOC finishes the RAI steps and the RAI Issued Date is saved. The SPA moves to Pending RAI.
-        markPendingRai: (spaId: string, raiDetails: SpaRaiDetails) => update((data) => {
-            moveSmartStatus(data, spaId, 'pending_first_clock', 'pending_rai');
+        // CHIP has no First Clock, so its RAI is issued straight from Pending. CHIP passes `rai` so each RAI is kept in order.
+        markPendingRai: (spaId: string, raiDetails: SpaRaiDetails, rai?: Omit<SpaRai, keyof SpaRaiDetails>) => update((data) => {
+            const from = (findRecord(data, spaId)?.spaType ?? 'med') === 'chip' ? 'pending' : 'pending_first_clock';
+            moveSmartStatus(data, spaId, from, 'pending_rai');
             const record = findRecord(data, spaId);
-            if (record) record.raiDetails = { ...raiDetails };
+            if (!record) return;
+            record.raiDetails = { issuedDate: raiDetails.issuedDate, expiresDate: raiDetails.expiresDate };
+            if (rai) record.rais = [...(record.rais ?? []), { ...raiDetails, ...rai }];
         }),
         // Called after OneMAC shows Submitted for the formal RAI response, using the date OneMAC displays.
         // OneMAC leaves Under Review once the RAI response is submitted, so the status returns to submitted.
@@ -361,6 +377,8 @@ export function createSpaRecordStore(
         }),
         // Called after SMART shows Pending - Second Clock for the RAI response. The SPA moves from Pending RAI.
         markPendingSecondClock: (spaId: string) => update((data) => moveSmartStatus(data, spaId, 'pending_rai', 'pending_second_clock')),
+        // CHIP has no Second Clock. After OneMAC answers the RAI, SMART returns the SPA to Pending so the next RAI can be issued.
+        markChipRaiResponded: (spaId: string) => update((data) => moveSmartStatus(data, spaId, 'pending_rai', 'pending')),
         // Called after OneMAC withdraws the formal RAI response. The SPA returns to Pending RAI so it can be answered again.
         markRaiWithdrawn: (spaId: string) => update((data) => {
             moveSmartStatus(data, spaId, 'pending_second_clock', 'pending_rai');

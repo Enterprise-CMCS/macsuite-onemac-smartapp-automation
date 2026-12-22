@@ -20,7 +20,6 @@ export async function createChipSpaInSmart(page: Page, input: { spaId: string; s
     const dialog = page.getByRole('dialog');
     await dialog.getByText('CHIP SPA', { exact: true }).click();
     await dialog.getByRole('button', { name: 'Next', exact: true }).click();
-
     await page.locator('input[name="Name"]').fill(input.spaId);
     await page.getByRole('combobox', { name: 'State' }).click();
     await page.getByRole('option', { name: smartStateName(input.state), exact: true }).click();
