@@ -4,7 +4,7 @@
   "state": "GU",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 7,
+  "lastSuffix": 9,
   "latestSubmittedSpaIds": {
     "med": null,
     "chip": null
@@ -153,6 +153,54 @@
       "reviewsCompleted": {
         "srt": "2026-12-18T16:23:03.411Z",
         "cpoc": "2026-12-18T16:23:37.586Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "GU-26-0001-QA08",
+      "spaType": "chip",
+      "reservedAt": "2026-12-22T18:16:22.884Z",
+      "submittedAt": "2026-12-22T18:16:30.991Z",
+      "smartStatusAt": "2026-12-22T18:21:58.441Z",
+      "details": {
+        "state": "Guam",
+        "initialSubmissionDate": "12/22/2026",
+        "proposedEffectiveDate": "January 21, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-22T18:18:18.885Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-22T18:20:34.846Z",
+        "cpoc": "2026-12-22T18:21:06.224Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "disapproved"
+    },
+    {
+      "spaId": "GU-26-0001-QA09",
+      "spaType": "chip",
+      "reservedAt": "2026-12-22T18:22:08.908Z",
+      "submittedAt": "2026-12-22T18:22:16.446Z",
+      "smartStatusAt": "2026-12-22T18:27:49.419Z",
+      "details": {
+        "state": "Guam",
+        "initialSubmissionDate": "12/22/2026",
+        "proposedEffectiveDate": "January 21, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-22T18:24:32.350Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-22T18:26:19.591Z",
+        "cpoc": "2026-12-22T18:26:57.599Z"
       },
       "reviewRecommendations": {
         "srt": "approve",
