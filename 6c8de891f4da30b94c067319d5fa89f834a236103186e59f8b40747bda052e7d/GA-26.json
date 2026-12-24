@@ -4,7 +4,7 @@
   "state": "GA",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 34,
+  "lastSuffix": 37,
   "latestSubmittedSpaIds": {
     "med": null,
     "chip": null
@@ -851,6 +851,82 @@
       },
       "onemacStatus": "approved",
       "smartStatus": "approved"
+    },
+    {
+      "spaId": "GA-26-0001-QA35",
+      "spaType": "chip",
+      "reservedAt": "2026-12-24T17:35:41.569Z",
+      "submittedAt": "2026-12-24T17:35:52.313Z",
+      "smartStatusAt": "2026-12-24T17:39:29.708Z",
+      "details": {
+        "state": "Georgia",
+        "initialSubmissionDate": "12/24/2026",
+        "proposedEffectiveDate": "January 23, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "reviewsCompleted": {
+        "srt": "2026-12-24T17:37:47.783Z",
+        "cpoc": "2026-12-24T17:38:24.535Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "GA-26-0001-QA36",
+      "spaType": "chip",
+      "reservedAt": "2026-12-24T17:40:08.550Z",
+      "submittedAt": "2026-12-24T17:40:19.799Z",
+      "smartStatusAt": "2026-12-24T17:43:41.346Z",
+      "details": {
+        "state": "Georgia",
+        "initialSubmissionDate": "12/24/2026",
+        "proposedEffectiveDate": "January 23, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-24T17:41:50.621Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-24T17:42:11.348Z",
+        "cpoc": "2026-12-24T17:42:38.720Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "disapproved"
+    },
+    {
+      "spaId": "GA-26-0001-QA37",
+      "spaType": "chip",
+      "reservedAt": "2026-12-24T17:43:52.382Z",
+      "submittedAt": "2026-12-24T17:44:01.156Z",
+      "smartStatusAt": "2026-12-24T17:46:40.096Z",
+      "details": {
+        "state": "Georgia",
+        "initialSubmissionDate": "12/24/2026",
+        "proposedEffectiveDate": "January 23, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "raiDetails": {
+        "issuedDate": "12/24/2026",
+        "expiresDate": "3/25/2027"
+      },
+      "rais": [
+        {
+          "issuedDate": "12/24/2026",
+          "expiresDate": "3/25/2027",
+          "sfId": "a0ySL000002AAUnYAO",
+          "number": 1,
+          "raiId": "GA-26-0001-QA37-RAI-1"
+        }
+      ],
+      "formalRaiResponseDate": "12/24/2026",
+      "onemacStatus": "submitted",
+      "smartStatus": "pending"
     }
   ]
 }
