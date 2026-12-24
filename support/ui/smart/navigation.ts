@@ -7,7 +7,7 @@ export class SmartNavigation {
 
     constructor(private readonly page: Page) {
         this.appLauncher = page.getByRole('button', { name: 'App Launcher' });
-        this.smartApp = page.getByRole('option', { name: 'SMART' });
+        this.smartApp = page.getByRole('option', { name: 'SMART', exact: true });
         this.spaWaiversList = page.getByRole('button', { name: 'SPAs or Waivers List' });
     }
 

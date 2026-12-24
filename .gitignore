@@ -20,6 +20,8 @@ playwright/.records/
 playwright/.capture/
 blob-report/
 .playwright-mcp/
+# Local CI artifact downloads for triage. Never commit.
+ci-evidence/
 
 # OS and editor files
 .DS_Store
