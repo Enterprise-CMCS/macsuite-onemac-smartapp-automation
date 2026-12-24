@@ -31,6 +31,17 @@ function requiredBrowser() {
     return browser;
 }
 
+// STEP_FROM and STEP_TO (1-based, inclusive) run part of each suite, for replaying up to a failure. Step numbers keep their full-suite values.
+function stepRange(total) {
+    const from = Number(process.env.STEP_FROM ?? 1);
+    const to = Number(process.env.STEP_TO ?? total);
+    if (!Number.isInteger(from) || !Number.isInteger(to) || from < 1 || to > total || from > to) {
+        console.error(`STEP_FROM and STEP_TO must be whole numbers from 1 to ${total}, with STEP_FROM <= STEP_TO. Got: ${process.env.STEP_FROM ?? '1'}..${process.env.STEP_TO ?? total}`);
+        process.exit(2);
+    }
+    return { from, to };
+}
+
 // Joins each suite's JSON report into one. Each top-level suite is prefixed with the suite name so the summary can group by it.
 function combineReports(parts) {
     const combined = {
@@ -73,9 +84,11 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
         const key = keyFor(suite.name);
         keys.push({ name: suite.name, key });
         console.log(`\n=== ${suite.name} ===`);
+        const { from, to } = stepRange(suite.steps.length);
         let failedStep = null;
         const stepResults = [];
         for (const [index, step] of suite.steps.entries()) {
+            if (index + 1 < from || index + 1 > to) continue;
             console.log(`\n[${index + 1}/${suite.steps.length}] ${step.name}`);
             rmSync(junitFile, { force: true });
             const blobsBefore = blobCount();
@@ -124,7 +137,7 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
         if (!process.env.CI) {
             console.log(`\n--- ${suite.name} summary ---`);
             for (const { step, passed } of stepResults) console.log(`${passed ? 'PASS' : 'FAIL'}  ${step.name}`);
-            const skipped = suite.steps.length - stepResults.length;
+            const skipped = to - from + 1 - stepResults.length;
             if (skipped) console.log(`SKIP  ${skipped} step(s) not run after the failure`);
         }
         if (failedStep) {
@@ -179,7 +192,9 @@ export function runSuites(suites, { title = 'Playwright suite' } = {}) {
     }
     const suiteNames = keys.map((k) => k.name);
     // Lane runs leave posting to scripts/ci/post-regression-summary.mjs, which sends one message for all lanes.
-    if (!process.env.SUITE_LANE?.trim()) {
+    // Partial replays are debugging runs, so they don't post to Teams.
+    const partialRun = Boolean(process.env.STEP_FROM || process.env.STEP_TO);
+    if (!process.env.SUITE_LANE?.trim() && !partialRun) {
         const spaLabel = suites.some((suite) => suite.spaType === 'chip') ? 'CHIP SPA' : 'Med SPA';
         sendTeamsSummary({ suiteNames, jsonFile, spaLabel });
     }

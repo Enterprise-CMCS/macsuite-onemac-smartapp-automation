@@ -145,6 +145,8 @@ jobs:
         cp -r playwright-report report-bundle/ 2>/dev/null || true
         cp test-results/suite-results.json report-bundle/ 2>/dev/null || true
         cp test-results/junit-*.xml report-bundle/ 2>/dev/null || true
+        # Failed-test traces, screenshots, and error-context files. The JSON attachment paths point here.
+        cp -r test-results/suite-reports report-bundle/ 2>/dev/null || true
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
