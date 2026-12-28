@@ -1,0 +1,11 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="21.946098">
+<testsuite name="onemac\chip-spa\status\OneMAC-final-review-approved.spec.ts" timestamp="2026-12-28T15:13:17.413Z" hostname="chromium" tests="1" failures="0" skipped="0" time="21.302" errors="0">
+<testcase name="OneMAC approved CHIP SPAs show final disposition, effective date, and CPOC" classname="onemac\chip-spa\status\OneMAC-final-review-approved.spec.ts" time="21.302">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|onemac-chip-spa-status-One-ed655-ion-effective-date-and-CPOC-chromium\attachments\trace-f3a5954aa7574999b6e1d095be29bc69278585eb.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

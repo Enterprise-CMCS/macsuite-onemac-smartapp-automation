@@ -1,0 +1,19 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="51.67733199999999">
+<testsuite name="smart\chip-spa\intake\chip-intake.spec.ts" timestamp="2026-12-28T15:10:10.676Z" hostname="chromium" tests="1" failures="0" skipped="0" time="50.583" errors="0">
+<testcase name="Intake completes each OneMAC CHIP SPA in the workflow and moves it to Pending" classname="smart\chip-spa\intake\chip-intake.spec.ts" time="50.583">
+<properties>
+<property name="SPA ID" value="GA-26-0001-QA38">
+</property>
+<property name="SMART role" value="INTAKE_CPOC">
+</property>
+</properties>
+<system-out>
+<![CDATA[[smart-login] intakecpocauto@smartqa.com attempt 1 window=59949020 at=2026-12-28T15:10:12.418Z
+[smart-login] intakecpocauto@smartqa.com attempt 1 accepted
+
+[[ATTACHMENT|smart-chip-spa-intake-chip-b0c44-low-and-moves-it-to-Pending-chromium\attachments\trace-ef544a1657e4822db7a119388735882b3f94a93f.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

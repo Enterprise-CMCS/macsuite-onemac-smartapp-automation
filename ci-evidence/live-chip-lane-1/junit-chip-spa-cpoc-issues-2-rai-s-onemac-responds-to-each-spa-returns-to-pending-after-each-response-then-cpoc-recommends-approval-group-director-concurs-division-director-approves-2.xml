@@ -1,0 +1,19 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="51.469621999999994">
+<testsuite name="smart\chip-spa\intake\rai-setup-intake.spec.ts" timestamp="2026-12-28T15:18:54.735Z" hostname="chromium" tests="1" failures="0" skipped="0" time="50.667" errors="0">
+<testcase name="Intake completes each CHIP SPA with a CPOC only and moves it to Pending" classname="smart\chip-spa\intake\rai-setup-intake.spec.ts" time="50.667">
+<properties>
+<property name="SPA ID" value="GA-26-0001-QA40">
+</property>
+<property name="SMART role" value="INTAKE_CPOC">
+</property>
+</properties>
+<system-out>
+<![CDATA[[smart-login] intakecpocauto@smartqa.com attempt 1 window=59949038 at=2026-12-28T15:19:00.502Z
+[smart-login] intakecpocauto@smartqa.com attempt 1 accepted
+
+[[ATTACHMENT|smart-chip-spa-intake-rai--bc660-nly-and-moves-it-to-Pending-chromium\attachments\trace-a4ebc763d439acbfe30ec1a435d763cbededb9a5.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

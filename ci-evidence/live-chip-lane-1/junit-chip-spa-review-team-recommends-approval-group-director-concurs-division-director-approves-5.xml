@@ -1,0 +1,21 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="37.841328999999995">
+<testsuite name="smart\chip-spa\cpoc\recommend-approval.spec.ts" timestamp="2026-12-28T15:11:51.580Z" hostname="chromium" tests="1" failures="0" skipped="0" time="37.054" errors="0">
+<testcase name="CPOC marks initial submission complete and recommends approval for each CHIP Pending SPA in the workflow, parent first, and each moves to Pending Concurrence" classname="smart\chip-spa\cpoc\recommend-approval.spec.ts" time="37.054">
+<properties>
+<property name="SPA ID" value="GA-26-0001-QA38">
+</property>
+<property name="SMART role" value="INTAKE_CPOC">
+</property>
+</properties>
+<system-out>
+<![CDATA[[smart-login] intakecpocauto@smartqa.com attempt 1 window=59949023 at=2026-12-28T15:11:53.134Z
+[smart-login] intakecpocauto@smartqa.com attempt 1 rejected
+[smart-login] intakecpocauto@smartqa.com attempt 2 window=59949024 at=2026-12-28T15:12:01.002Z
+[smart-login] intakecpocauto@smartqa.com attempt 2 accepted
+
+[[ATTACHMENT|smart-chip-spa-cpoc-recomm-dcd14-oves-to-Pending-Concurrence-chromium\attachments\trace-c55259c993d9f5b84b9ec5adf551981bfe67ec3e.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

@@ -1,0 +1,65 @@
+<testsuites id="" name="" tests="1" failures="1" skipped="0" errors="0" time="185.63907999999998">
+<testsuite name="onemac\chip-spa\status\OneMAC-status-under-review.spec.ts" timestamp="2026-12-28T15:19:47.618Z" hostname="chromium" tests="1" failures="1" skipped="0" time="185.048" errors="0">
+<testcase name="OneMAC CHIP SPA is Under Review" classname="onemac\chip-spa\status\OneMAC-status-under-review.spec.ts" time="185.048">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|onemac-chip-spa-status-One-a504d-AC-CHIP-SPA-is-Under-Review-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|onemac-chip-spa-status-One-a504d-AC-CHIP-SPA-is-Under-Review-chromium\attachments\trace-fd22b5a00856cb44d2cb67cd1668efa9ca01d216.zip]]
+
+[[ATTACHMENT|onemac-chip-spa-status-One-a504d-AC-CHIP-SPA-is-Under-Review-chromium\error-context.md]]
+]]>
+</system-out>
+<failure message="expect(page).toHaveURL(expected) failed" type="expect.toHaveURL">
+<![CDATA[  [chromium] › onemac\chip-spa\status\OneMAC-status-under-review.spec.ts:10:1 › OneMAC CHIP SPA is Under Review › OneMAC shows GA-26-0001-QA40 Under Review 
+
+    Error: expect(page).toHaveURL(expected) failed
+
+    Expected pattern: /\/details\/CHIP%20SPA\/GA-26-0001-QA40(?:[?#]|$)/
+    Received string:  "https://mako-dev.cms.gov/"
+    Timeout: 10000ms
+
+    Call log:
+      - Expect "toHaveURL" with timeout 10000ms
+        6 × locator resolved to <html lang="en" class="h-full">…</html>
+          - unexpected value "https://mako-dev.cms.gov/dashboard"
+        17 × locator resolved to <html lang="en" class="h-full">…</html>
+           - unexpected value "https://mako-dev.cms.gov/"
+
+
+    Call Log:
+    - Timeout 180000ms exceeded while waiting on the predicate
+
+       at ..\support\ui\onemac\dashboard.ts:61
+
+      59 |             // OneMAC can add query parameters (code, os) to the details URL, so do not anchor the match at the end.
+      60 |             await expect(this.page).toHaveURL(new RegExp(`/details/${encodeURIComponent(authority)}/${spaId}(?:[?#]|$)`), { timeout: 10_000 });
+    > 61 |         }).toPass({ timeout: 180_000, intervals: [3_000] });
+         |            ^
+      62 |         // The details page is the only source for the status. The dashboard row is used only to open the package.
+      63 |         const statusTerm = this.page.locator('dt').filter({ hasText: new RegExp(`^(${allowed.join('|')})$`) }).first();
+      64 |         // OneMAC can take longer than the default expect timeout to show the status, so reload and retry if it has not appeared.
+        at OneMacDashboard.expectPackageStatus (D:\a\macsuite-onemac-smartapp-automation\macsuite-onemac-smartapp-automation\support\ui\onemac\dashboard.ts:61:12)
+        at D:\a\macsuite-onemac-smartapp-automation\macsuite-onemac-smartapp-automation\tests\onemac\chip-spa\status\OneMAC-status-under-review.spec.ts:14:9
+        at D:\a\macsuite-onemac-smartapp-automation\macsuite-onemac-smartapp-automation\support\ui\smart\each-spa.ts:11:17
+        at eachSpa (D:\a\macsuite-onemac-smartapp-automation\macsuite-onemac-smartapp-automation\support\ui\smart\each-spa.ts:9:13)
+        at D:\a\macsuite-onemac-smartapp-automation\macsuite-onemac-smartapp-automation\tests\onemac\chip-spa\status\OneMAC-status-under-review.spec.ts:13:5
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\test-results\onemac-chip-spa-status-One-a504d-AC-CHIP-SPA-is-Under-Review-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\test-results\onemac-chip-spa-status-One-a504d-AC-CHIP-SPA-is-Under-Review-chromium\attachments\trace-fd22b5a00856cb44d2cb67cd1668efa9ca01d216.zip
+    Usage:
+
+        npx playwright show-trace ..\test-results\onemac-chip-spa-status-One-a504d-AC-CHIP-SPA-is-Under-Review-chromium\attachments\trace-fd22b5a00856cb44d2cb67cd1668efa9ca01d216.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\test-results\onemac-chip-spa-status-One-a504d-AC-CHIP-SPA-is-Under-Review-chromium\error-context.md
+]]>
+</failure>
+</testcase>
+</testsuite>
+</testsuites>

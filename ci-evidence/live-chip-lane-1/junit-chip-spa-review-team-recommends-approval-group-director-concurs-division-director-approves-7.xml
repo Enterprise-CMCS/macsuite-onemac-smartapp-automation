@@ -1,0 +1,19 @@
+<testsuites id="" name="" tests="1" failures="0" skipped="0" errors="0" time="23.043461999999998">
+<testsuite name="smart\chip-spa\division-director\approve.spec.ts" timestamp="2026-12-28T15:12:53.290Z" hostname="chromium" tests="1" failures="0" skipped="0" time="22.34" errors="0">
+<testcase name="Approves CHIP SPA: Division Director approves each SPA in the workflow, parent first, and each moves to Approved" classname="smart\chip-spa\division-director\approve.spec.ts" time="22.34">
+<properties>
+<property name="SPA ID" value="GA-26-0001-QA38">
+</property>
+<property name="SMART role" value="CHIPDIV">
+</property>
+</properties>
+<system-out>
+<![CDATA[[smart-login] ethandscpldir@smartqa.com attempt 1 window=59949025 at=2026-12-28T15:12:54.855Z
+[smart-login] ethandscpldir@smartqa.com attempt 1 accepted
+
+[[ATTACHMENT|smart-chip-spa-division-di-1c4bf--and-each-moves-to-Approved-chromium\attachments\trace-dd114a09be5d5c34fafa3012c949e424b3c1fcf7.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>
