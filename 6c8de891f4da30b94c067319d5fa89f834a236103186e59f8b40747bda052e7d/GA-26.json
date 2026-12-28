@@ -4,7 +4,7 @@
   "state": "GA",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 40,
+  "lastSuffix": 45,
   "latestSubmittedSpaIds": {
     "med": null,
     "chip": null
@@ -978,6 +978,96 @@
         "proposedEffectiveDate": "January 27, 2027",
         "additionalInformation": "this is a test"
       },
+      "onemacStatus": "submitted",
+      "smartStatus": "pending"
+    },
+    {
+      "spaId": "GA-26-0001-QA41",
+      "spaType": "chip",
+      "reservedAt": "2026-12-28T16:05:57.401Z",
+      "onemacStatus": "reserved",
+      "smartStatus": null
+    },
+    {
+      "spaId": "GA-26-0001-QA42",
+      "spaType": "chip",
+      "reservedAt": "2026-12-28T16:05:58.772Z",
+      "onemacStatus": "reserved",
+      "smartStatus": null
+    },
+    {
+      "spaId": "GA-26-0001-QA43",
+      "spaType": "chip",
+      "reservedAt": "2026-12-28T16:05:59.774Z",
+      "submittedAt": "2026-12-28T16:06:12.730Z",
+      "smartStatusAt": "2026-12-28T16:10:02.076Z",
+      "details": {
+        "state": "Georgia",
+        "initialSubmissionDate": "12/28/2026",
+        "proposedEffectiveDate": "January 27, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "reviewsCompleted": {
+        "srt": "2026-12-28T16:08:32.917Z",
+        "cpoc": "2026-12-28T16:09:06.737Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "approved",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "GA-26-0001-QA44",
+      "spaType": "chip",
+      "reservedAt": "2026-12-28T16:10:46.511Z",
+      "submittedAt": "2026-12-28T16:10:59.509Z",
+      "smartStatusAt": "2026-12-28T16:15:21.877Z",
+      "details": {
+        "state": "Georgia",
+        "initialSubmissionDate": "12/28/2026",
+        "proposedEffectiveDate": "January 27, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-28T16:13:02.640Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-28T16:13:29.227Z",
+        "cpoc": "2026-12-28T16:14:03.687Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "disapproved"
+    },
+    {
+      "spaId": "GA-26-0001-QA45",
+      "spaType": "chip",
+      "reservedAt": "2026-12-28T16:15:35.877Z",
+      "submittedAt": "2026-12-28T16:15:49.503Z",
+      "smartStatusAt": "2026-12-28T16:19:26.736Z",
+      "details": {
+        "state": "Georgia",
+        "initialSubmissionDate": "12/28/2026",
+        "proposedEffectiveDate": "January 27, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "raiDetails": {
+        "issuedDate": "12/28/2026",
+        "expiresDate": "3/29/2027"
+      },
+      "rais": [
+        {
+          "issuedDate": "12/28/2026",
+          "expiresDate": "3/29/2027",
+          "sfId": "a0ySL000002AhIfYAK",
+          "number": 1,
+          "raiId": "GA-26-0001-QA45-RAI-1"
+        }
+      ],
+      "formalRaiResponseDate": "12/28/2026",
       "onemacStatus": "submitted",
       "smartStatus": "pending"
     }
