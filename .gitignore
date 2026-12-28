@@ -15,6 +15,8 @@ storage-state*.json
 # Playwright output
 playwright-report/
 test-results/
+# Downloaded CI artifacts for local triage
+ci-evidence/
 playwright/.cache/
 playwright/.records/
 playwright/.capture/
