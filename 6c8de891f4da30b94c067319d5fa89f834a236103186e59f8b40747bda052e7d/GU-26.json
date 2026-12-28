@@ -4,7 +4,7 @@
   "state": "GU",
   "year": "26",
   "lastReserved": 1,
-  "lastSuffix": 17,
+  "lastSuffix": 20,
   "latestSubmittedSpaIds": {
     "med": null,
     "chip": null
@@ -393,6 +393,61 @@
       "reviewsCompleted": {
         "srt": "2026-12-28T15:20:51.046Z",
         "cpoc": "2026-12-28T15:21:27.215Z"
+      },
+      "reviewRecommendations": {
+        "srt": "approve",
+        "cpoc": "approve"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "approved"
+    },
+    {
+      "spaId": "GU-26-0001-QA18",
+      "spaType": "chip",
+      "reservedAt": "2026-12-28T16:06:59.970Z",
+      "onemacStatus": "reserved",
+      "smartStatus": null
+    },
+    {
+      "spaId": "GU-26-0001-QA19",
+      "spaType": "chip",
+      "reservedAt": "2026-12-28T16:07:00.720Z",
+      "submittedAt": "2026-12-28T16:07:10.457Z",
+      "smartStatusAt": "2026-12-28T16:12:36.424Z",
+      "details": {
+        "state": "Guam",
+        "initialSubmissionDate": "12/28/2026",
+        "proposedEffectiveDate": "January 27, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-28T16:08:56.788Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-28T16:11:13.016Z",
+        "cpoc": "2026-12-28T16:11:43.981Z"
+      },
+      "reviewRecommendations": {
+        "srt": "disapprove",
+        "cpoc": "disapprove"
+      },
+      "onemacStatus": "under_review",
+      "smartStatus": "disapproved"
+    },
+    {
+      "spaId": "GU-26-0001-QA20",
+      "spaType": "chip",
+      "reservedAt": "2026-12-28T16:12:47.820Z",
+      "submittedAt": "2026-12-28T16:12:56.900Z",
+      "smartStatusAt": "2026-12-28T16:18:49.581Z",
+      "details": {
+        "state": "Guam",
+        "initialSubmissionDate": "12/28/2026",
+        "proposedEffectiveDate": "January 27, 2027",
+        "additionalInformation": "this is a test"
+      },
+      "underReviewAt": "2026-12-28T16:15:28.420Z",
+      "reviewsCompleted": {
+        "srt": "2026-12-28T16:17:18.429Z",
+        "cpoc": "2026-12-28T16:17:50.043Z"
       },
       "reviewRecommendations": {
         "srt": "approve",
