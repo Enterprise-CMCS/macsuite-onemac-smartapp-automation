@@ -50,10 +50,18 @@ export class OneMacDashboard {
         // The row link can ignore a click while the table is still re-rendering, so retry until the route changes.
         // "Page not found" can replace the page after a click, and the row link is gone then. Search the dashboard again before each click.
         const notFound = this.page.getByText(/Sorry, we couldn.t find that page/);
+        const loading = this.page.getByRole('progressbar', { name: 'three-dots-loading' });
         let link = spaLink!;
         await expect(async () => {
             if (await notFound.isVisible()) {
                 link = await findPackageOnDashboard(this.page, spaId);
+            }
+            // A click made while the dashboard is still loading can be ignored. Reload if the loader never clears.
+            try {
+                await loading.waitFor({ state: 'hidden', timeout: 30_000 });
+            } catch {
+                await this.page.reload();
+                throw new Error(`Dashboard still loading before clicking ${spaId}; reloaded`);
             }
             await link.click();
             // OneMAC can add query parameters (code, os) to the details URL, so do not anchor the match at the end.
