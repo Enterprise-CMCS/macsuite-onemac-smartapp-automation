@@ -25,7 +25,7 @@ Test files (*.spec.ts)
 Custom test fixture (test.extend)
 ├── Option: smartRole (set per spec with test.use)
 ├── Fixtures: spaTarget, spaId, spaStore, onemacSubmission
-├── page: role login, trace starts after login
+├── page: role login, trace starts after login (local runs only; skipped when CI is set)
 ├── Page-object fixtures: navigation, recordSearch, spaRecord
 └── afterEach hook: failure screenshot for TestRail
 Page objects and helpers

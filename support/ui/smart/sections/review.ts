@@ -148,11 +148,14 @@ export class SmartReview {
         await expect(save).toHaveCount(1);
         await save.click();
         const raiNeeded = this.page.getByRole('combobox', { name: 'RAI Needed', exact: true });
-        // A rejected save leaves RAI Needed in edit mode, so SMART's error dialog is reported instead of a generic timeout.
+        // Every edited field must leave edit mode before the SPA link is clicked, or SMART opens its unsaved-changes dialog.
+        // A rejected save leaves these fields in edit mode, so SMART's error dialog is reported instead of a generic timeout.
         await expect(async () => {
             const toast = await readSmartErrorToast(this.page);
             if (toast) throw new Error(formatSmartErrorToast(toast));
             await expect(raiNeeded).toBeHidden({ timeout: 1_000 });
+            await expect(this.page.getByRole('button', { name: 'Edit Review Progress', exact: true })).toBeVisible({ timeout: 1_000 });
+            await expect(this.page.getByText('Edit RAI Questions Completed', { exact: true })).toHaveCount(1, { timeout: 1_000 });
         }).toPass({ timeout: 60_000 });
         const spaLink = this.page.locator('a[href*="SMART_CMCS_SPA_Waiver__c"]', { hasText: spaId }).first();
         await expect(spaLink).toHaveCount(1);

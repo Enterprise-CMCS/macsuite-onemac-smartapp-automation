@@ -1,5 +1,9 @@
 # Automation Conventions
 
+- CI evidence: when the user drops a CI bundle (`lane-N.zip` or a folder under
+  `ci-evidence/`) or asks about CI failures, check `ci-evidence/` first and follow
+  the [ci-failure-triage skill](skills/ci-failure-triage/SKILL.md). Do not ask where
+  the evidence is, and do not use the GitHub API for artifacts (SAML blocks it).
 - Before editing any file, describe the planned change (files and the exact
   edit) and wait for the user's explicit approval. A reported CI failure is not
   approval to change code. Read-only investigation needs no approval.

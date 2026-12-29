@@ -41,8 +41,9 @@ requirement.
 SMART tracing is disabled in the project config and started by the fixture after
 login, so the password and TOTP code are not recorded. OneMAC does the same in
 its spec and reads its login from `ONEMAC_USERNAME` and `ONEMAC_PASSWORD`.
-The trace is still
-attached as `trace` in the HTML report. Traces still contain the authenticated
+Traces are captured for local runs only; CI sets `CI`, which skips them to keep
+artifacts small. The trace is still
+attached as `trace` in the local HTML report. Traces still contain the authenticated
 session's cookies and record data, so keep `test-results/` and
 `playwright-report/` private. If login fails, no trace is produced; use the
 error context instead.

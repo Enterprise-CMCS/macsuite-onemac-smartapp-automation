@@ -48,6 +48,11 @@ export const test = base.extend<SmartFixtures & SmartOptions>({
         testInfo.annotations.push({ type: 'SPA ID', description: spaId });
         testInfo.annotations.push({ type: 'SMART role', description: smartRole });
         await loginAsUser(page, smartCredentials(smartRole));
+        // Traces are local-only; CI skips them to keep artifacts small.
+        if (process.env.CI) {
+            await use(page);
+            return;
+        }
         const tracing = page.context().tracing;
         await tracing.start({ screenshots: true, snapshots: true, sources: true });
         try {
