@@ -21,6 +21,21 @@ export function expectedNinetiethDay(initialSubmissionDate: string): string {
     return `${day.getMonth() + 1}/${day.getDate()}/${day.getFullYear()}`;
 }
 
+// Clock resumes on `resumeDate` after being paused at `dayAtPause`; the 90th Day is the remaining days counted from resume.
+export function ninetiethDayWithPause(resumeDate: Date, dayAtPause: number): Date {
+    let day = addDays(90 - dayAtPause - 1, resumeDate);
+    while (!isBusinessDay(day)) {
+        day = addDays(1, day);
+    }
+    return day;
+}
+
 export function daysRemaining(daysOnClock: number): number {
     return 90 - daysOnClock;
+}
+
+// True at or after 5:00 PM Eastern, regardless of the machine's time zone (CI runners are often UTC).
+export function isAfterCutoffET(date: Date): boolean {
+    const hour = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', hourCycle: 'h23' }).format(date);
+    return Number(hour) >= 17;
 }

@@ -15,12 +15,17 @@ test('OneMAC creates a new Medicaid SPA', async ({ page }, testInfo) => {
     const testStartedAt = new Date();
     const spaOptions = spaOptionsFromEnv();
     const records = createSpaRecordStore(appUrls.onemac, spaOptions);
+    // Each click waits for a link that only exists on the page it leads to, so the next click never runs on a stale page.
     await page.getByRole('link', { name: 'New Submission' }).click();
+    await expect(page.getByRole('link', { name: 'State Plan Amendment (SPA)' })).toBeVisible();
     await page.getByRole('link', { name: 'State Plan Amendment (SPA)' }).click();
+    await expect(page.getByRole('link', { name: 'Medicaid SPA Submit a new' })).toBeVisible();
     await page.getByRole('link', { name: 'Medicaid SPA Submit a new' }).click();
+    await expect(page.getByRole('link', { name: 'All Other Medicaid SPA' })).toBeVisible();
     await page.getByRole('link', { name: 'All Other Medicaid SPA' }).click();
     const spaId = await chooseSpaId(page, spaOptions, records.reserve);
     console.log(`Using SPA ID: ${spaId}`);
+    await expect(page.getByTestId('proposedEffectiveDate-datepicker')).toBeVisible();
     await page.getByTestId('proposedEffectiveDate-datepicker').click();
     await pickDate(page, addDays(30)); // 30 days from today
 

@@ -64,8 +64,8 @@ export class OneMacDashboard {
                 throw new Error(`Dashboard still loading before clicking ${spaId}; reloaded`);
             }
             await link.click();
-            // OneMAC can add query parameters (code, os) to the details URL, so do not anchor the match at the end.
-            await expect(this.page).toHaveURL(new RegExp(`/details/${encodeURIComponent(authority)}/${spaId}(?:[?#]|$)`), { timeout: 10_000 });
+            // Wait for the details page itself. A click that lands on Home never shows this heading, so the retry clicks again.
+            await expect(this.page.getByRole('heading', { name: new RegExp(`${authority} Package Details$`) })).toBeVisible({ timeout: 10_000 });
         }).toPass({ timeout: 180_000, intervals: [3_000] });
         // The details page is the only source for the status. The dashboard row is used only to open the package.
         const statusTerm = this.page.locator('dt').filter({ hasText: new RegExp(`^(${allowed.join('|')})$`) }).first();

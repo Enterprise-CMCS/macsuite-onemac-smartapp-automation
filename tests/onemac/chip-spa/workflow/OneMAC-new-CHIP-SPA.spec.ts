@@ -7,6 +7,7 @@ import { createSpaRecordStore } from '../../../../support/data/spa-store';
 import { appUrls } from '../../../../support/config/urls';
 import { onemacDisplayDate, toSmartDate } from '../../../../support/data/onemac-dates';
 import { findPackageOnDashboard } from '../../../../support/ui/onemac/dashboard';
+import { initialSubmissionFor, isAfterCutoffET } from '../../../../support/data/clock';
 
 const uploadFile = (name: string) => path.resolve(__dirname, '../../../../support/documents/upload', name);
 const additionalInformationText = 'this is a test';
@@ -19,7 +20,6 @@ const onemacAttachments = [
 
 // Run with SPA_TYPE=chip so the next ID is reserved and stored under the CHIP type in the shared state-year store.
 test('OneMAC creates a new CHIP SPA', async ({ page }, testInfo) => {
-    const testStartedAt = new Date();
     const spaOptions = spaOptionsFromEnv();
     const records = createSpaRecordStore(appUrls.onemac, spaOptions);
     await page.getByRole('link', { name: 'New Submission' }).click();
@@ -42,10 +42,15 @@ test('OneMAC creates a new CHIP SPA', async ({ page }, testInfo) => {
     await page.getByRole('textbox', { name: 'Add anything else you would' }).click();
     await page.getByRole('textbox', { name: 'Add anything else you would' }).fill(additionalInformationText);
     await expect(page.getByTestId('submit-action-form')).toBeEnabled({ timeout: 60_000 });
+    // The Initial Submission Date depends on whether the submission lands before or after 5:00 PM ET, so the time is captured around the click.
+    const submittedBefore = new Date();
     await page.getByTestId('submit-action-form').click();
     await expect(page.getByTestId('banner-header')).toBeVisible();
     await expect(page.getByText('Package submitted')).toBeVisible();
+    const submittedAfter = new Date();
     await records.markSubmitted(spaId);
+    expect(isAfterCutoffET(submittedBefore), 'Submission straddled 5:00 PM ET; rerun outside the cutoff minute').toBe(isAfterCutoffET(submittedAfter));
+    const expectedInitialSubmission = initialSubmissionFor(submittedAfter, isAfterCutoffET(submittedAfter));
 
     // Each attempt searches again from Home, so a broken route does not leave the retry clicking a missing link.
     await expect(async () => {
@@ -62,7 +67,7 @@ test('OneMAC creates a new CHIP SPA', async ({ page }, testInfo) => {
     await expect(detailValue('Submission ID')).toHaveText(spaId);
     await expect(page.locator('dt', { hasText: /^Submitted$/ })).toBeVisible();
     const initialSubmissionDateValue = detailValue('Initial Submission Date');
-    await expect(initialSubmissionDateValue).toContainText(onemacDisplayDate(testStartedAt));
+    await expect(initialSubmissionDateValue).toContainText(onemacDisplayDate(expectedInitialSubmission));
     const initialSubmissionDate = toSmartDate(await initialSubmissionDateValue.innerText());
     const stateValue = detailValue('State');
     await expect(stateValue).not.toBeEmpty();
