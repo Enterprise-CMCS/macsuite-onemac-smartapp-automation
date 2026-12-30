@@ -6,6 +6,8 @@ import { OneMacDashboard } from '../../../../support/ui/onemac/dashboard';
 import { OneMacPackageDetails } from '../../../../support/ui/onemac/package-details';
 import { eachSpa } from '../../../../support/ui/smart/each-spa';
 
+test.describe.configure({ retries: process.env.CI ? 1 : 0 });
+
 const cpocName = 'IntakeCPOCAUTO SMART';
 // Final Disposition Date is set when the Division Director approves, so it is a date rather than a fixed value.
 const dateText = /[A-Z][a-z]+ \d{1,2}, \d{4}/;

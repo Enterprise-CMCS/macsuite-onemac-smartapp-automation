@@ -14,7 +14,7 @@ The goal is to create a OneMAC submission once per new sequential SPA ID, persis
 Playwright config
 ├── projects: chromium, msedge, firefox
 ├── reporters: html, junit, blob (suite merge only)
-└── use: trace, screenshots, viewport
+└── use: screenshots (failure only), viewport
 Projects and configs
 ├── OneMAC project (chromium, OneMAC specs only)
 └── Report-merge config (combines step reports)
@@ -25,7 +25,7 @@ Test files (*.spec.ts)
 Custom test fixture (test.extend)
 ├── Option: smartRole (set per spec with test.use)
 ├── Fixtures: spaTarget, spaId, spaStore, onemacSubmission
-├── page: role login, trace starts after login (local runs only; skipped when CI is set)
+├── page: role login (no tracing)
 ├── Page-object fixtures: navigation, recordSearch, spaRecord
 └── afterEach hook: failure screenshot for TestRail
 Page objects and helpers

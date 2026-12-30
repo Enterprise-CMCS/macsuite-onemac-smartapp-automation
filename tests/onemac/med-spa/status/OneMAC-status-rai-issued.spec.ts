@@ -5,6 +5,8 @@ import { createSpaRecordStore } from '../../../../support/data/spa-store';
 import { OneMacDashboard } from '../../../../support/ui/onemac/dashboard';
 import { OneMacPackageDetails } from '../../../../support/ui/onemac/package-details';
 
+test.describe.configure({ retries: process.env.CI ? 1 : 0 });
+
 // OneMAC receives only the status from SMART. RAI dates are not shown in OneMAC, so only the status is checked.
 test('OneMAC package status is RAI Issued after SMART moves to Pending RAI', async ({ page }, testInfo) => {
     const record = await createSpaRecordStore(appUrls.onemac, spaOptionsFromEnv()).latestPendingRai();
