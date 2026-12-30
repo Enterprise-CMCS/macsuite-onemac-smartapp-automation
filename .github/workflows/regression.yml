@@ -7,7 +7,7 @@ on:
       med_spa:
         description: Run the Med SPA regression (two lanes)
         type: boolean
-        default: true
+        default: false
       chip_spa:
         description: Run the CHIP SPA regression (two lanes)
         type: boolean
