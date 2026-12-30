@@ -8,7 +8,6 @@ export default defineConfig({
     retries: 0,
     projects: [{
         name: 'chromium',
-        // The spec starts tracing after login so credentials are not recorded.
-        use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 900 }, trace: 'off' },
+        use: { ...devices['Desktop Chrome'], viewport: { width: 1600, height: 900 } },
     }],
 });

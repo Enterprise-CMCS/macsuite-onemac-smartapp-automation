@@ -38,15 +38,10 @@ There is no explicit UI logout hook. Context cleanup provides browser isolation,
 not server-side session invalidation; add logout only when that is a specific
 requirement.
 
-SMART tracing is disabled in the project config and started by the fixture after
-login, so the password and TOTP code are not recorded. OneMAC does the same in
-its spec and reads its login from `ONEMAC_USERNAME` and `ONEMAC_PASSWORD`.
-Traces are captured for local runs only; CI sets `CI`, which skips them to keep
-artifacts small. The trace is still
-attached as `trace` in the local HTML report. Traces still contain the authenticated
-session's cookies and record data, so keep `test-results/` and
-`playwright-report/` private. If login fails, no trace is produced; use the
-error context instead.
+Tracing is off in every project config and the fixtures do not start it, so
+passwords and TOTP codes are never recorded. OneMAC reads its login from
+`ONEMAC_USERNAME` and `ONEMAC_PASSWORD`. Failures keep a screenshot and error
+context; use those for debugging.
 
 SMART's Chromium project uses a 1920 x 1080 viewport to give the SPA record tabs,
 including Field History Tracking, more room before they overflow into More.

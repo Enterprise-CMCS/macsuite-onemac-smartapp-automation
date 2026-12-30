@@ -40,7 +40,7 @@ export default defineConfig({
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    trace: 'on',
+    trace: 'off',
     screenshot: 'only-on-failure',
   },
 
@@ -51,8 +51,6 @@ export default defineConfig({
       use: {
         ...(process.env.CI ? devices['Desktop Chrome'] : withoutDeviceEmulation(devices['Desktop Chrome'])),
         ...chromiumWindow,
-        // The SMART fixture starts tracing after login so credentials are not recorded.
-        trace: 'off',
       },
     },
 
@@ -72,7 +70,6 @@ export default defineConfig({
         ...(process.env.CI ? devices['Desktop Edge'] : withoutDeviceEmulation(devices['Desktop Edge'])),
         channel: 'msedge',
         ...chromiumWindow,
-        trace: 'off',
       },
     },
 
@@ -81,7 +78,6 @@ export default defineConfig({
       use: {
         ...devices['Desktop Firefox'],
         viewport: { width: 1820, height: 980 },
-        trace: 'off',
       },
     },
 
