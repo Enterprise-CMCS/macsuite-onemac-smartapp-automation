@@ -22,7 +22,8 @@ export class SmartNavigation {
             await this.appLauncher.click();
             await expect(tileOrEmpty).toBeVisible({ timeout: 30_000 });
         }
-        if (!(await this.smartApp.isVisible())) {
+        const tileShown = await this.smartApp.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false);
+        if (!tileShown) {
             throw new Error('SMART tile not found in the App Launcher. Check SMART app access for this user in Salesforce.');
         }
         await this.smartApp.click();
