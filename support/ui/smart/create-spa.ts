@@ -23,8 +23,12 @@ export async function createChipSpaInSmart(page: Page, input: { spaId: string; s
     await page.locator('input[name="Name"]').fill(input.spaId);
     await page.getByRole('combobox', { name: 'State' }).click();
     await page.getByRole('option', { name: smartStateName(input.state), exact: true }).click();
+    // SMART requires a CHIP SPA Type to save. This matches the type OneMAC uses when it creates a CHIP SPA.
+    await page.getByRole('combobox', { name: 'CHIP SPA Type', exact: true }).click();
+    await page.getByRole('option', { name: 'All Other CHIP SPAs', exact: true }).click();
     await page.locator('input[name="SMART_CMCS_Initial_Submission_Date__c"]').fill(input.initialSubmissionDate);
 
     await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(page).toHaveURL(/\/lightning\/r\/SMART_CMCS_SPA_Waiver__c\/[^/]+\/view/);
+    // The record page shows its Details tab once it opens after Save.
+    await expect(page.getByRole('tab', { name: 'Details', exact: true })).toBeVisible();
 }

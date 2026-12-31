@@ -216,6 +216,45 @@ export class SmartDetails {
         await this.expectRowValue(field, answer);
     }
 
+    // Super User only. The editable Initial Submission Date sits under Identifying Information, which
+    // only renders once scrolled into view. The Submission Summary copy is read-only. The pencil
+    // disappears once an RAI is issued.
+    async setInitialSubmissionDate(date: string): Promise<void> {
+        await this.open();
+        const editDate = await this.revealInitialSubmissionDate();
+        await editDate.click();
+        const dateField = this.page.locator('input[name="SMART_CMCS_Initial_Submission_Date__c"]');
+        await expect(dateField).toHaveCount(1);
+        await dateField.fill(date);
+        const save = this.page.getByRole('button', { name: 'Save', exact: true });
+        await expect(save).toHaveCount(1);
+        await save.click();
+        await expect(dateField).toBeHidden();
+        await this.expectInitialSubmissionDate(date);
+    }
+
+    // Scrolls with End until the Identifying Information edit control renders, then returns it.
+    private async revealInitialSubmissionDate(): Promise<Locator> {
+        const editDate = this.page.getByRole('button', { name: 'Edit Initial Submission Date', exact: true });
+        await this.page.getByRole('tab', { name: 'Details', exact: true }).click();
+        for (let i = 0; i < 20 && (await editDate.count()) === 0; i++) {
+            await this.page.keyboard.press('End');
+            await expect(editDate).toHaveCount(1, { timeout: 2_000 }).catch(() => undefined);
+        }
+        await expect(editDate).toHaveCount(1);
+        await editDate.scrollIntoViewIfNeeded();
+        return editDate;
+    }
+
+    // The label appears twice on this page (Submission Summary is read-only), so check the row that owns the edit control.
+    async expectInitialSubmissionDate(date: string): Promise<void> {
+        await this.revealInitialSubmissionDate();
+        const editableRow = this.page.getByRole('listitem')
+            .filter({ has: this.page.getByRole('button', { name: 'Edit Initial Submission Date', exact: true }) });
+        await expect(editableRow).toHaveCount(1);
+        await expect(editableRow).toContainText(date);
+    }
+
     async markIntakeComplete(): Promise<void> {
         const tab = this.page.getByRole('tab', { name: 'Review', exact: true });
         await expect(tab).toHaveCount(1);
